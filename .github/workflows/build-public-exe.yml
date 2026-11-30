@@ -1,0 +1,84 @@
+name: Build & Release Public Zero-Data Win64 EXE
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-win64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Go 1.23
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Regenerate & audit zero-data desktop HTML
+        run: |
+          python3 build_frontend.py --zero-data-only
+
+      - name: Run Go unit tests
+        working-directory: desktop_exe
+        run: |
+          go test -v ./...
+
+      - name: Cross-compile Windows 64-bit GUI EXE (zero-CGO, zero-PII)
+        working-directory: desktop_exe
+        run: |
+          VERSION="${GITHUB_REF_NAME:-dev}"
+          if [[ "$VERSION" != v* ]]; then VERSION="v1.1.0"; fi
+          mkdir -p ../dist
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build \
+            -ldflags="-s -w -H windowsgui -X main.AppVersion=${VERSION}" \
+            -o ../dist/MemberHierarchyTree-win64.exe .
+          cp ../使用说明.txt ../dist/使用说明.txt
+          cd ../dist
+          sha256sum MemberHierarchyTree-win64.exe > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MemberHierarchyTree-win64
+          path: dist/*
+
+      - name: Publish Public GitHub Release (on v* tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "会员层级树状图 Windows 桌面版 ${{ github.ref_name }}（零数据纯净版）"
+          body: |
+            ## 🌳 会员层级树状图与团队战力诊断系统 · Windows 独立版 `${{ github.ref_name }}`
+
+            > 🔒 **零数据纯净公开版**：本仓库与 EXE 均不包含任何客户数据，支持 **免填 GitHub Token 自动检测并一键在线更新**，更新前强制落盘双重本地备份，绝不影响本地数据！
+
+            ### ✨ 核心亮点
+            1. **无限制滑轮缩放 + 全貌鸟瞰（1.5% ～ 800%）**：彻底解除 25%~200% 缩放限制，点顶栏「⊡ 全貌」一键俯瞰整棵上千人层级树，`< 22%` 自动切换 60fps 彩色鸟瞰模式。
+            2. **`Backspace` / `Delete` 快捷删节点/分支**：叶子节点一键秒删；带下级节点弹出快捷删除窗（默认安全防断链上移，可一键切级联删整支，`Enter` 确认 / `Esc` 取消）。
+            3. **50 步精准「↩️ 撤销」/「↪️ 重做」（`Ctrl+Z` / `Ctrl+Y`）**：多人同时编辑时仅精准还原本人改动的分支，绝不误伤同事在其他分支的同步编辑。
+            4. **多人实时协作（类腾讯文档 / Google Docs）**：
+               - ☁️ 支持海外团队直连私有 Google Sheets（零服务器费、3 秒增量同步、`CacheService` 在线状态、32 位强口令 + `MHT-ROOM-...` 一键邀请码）；
+               - 🏠 内置 50ms 毫秒级局域网 / 自建 SSE 协作主机一键建房。
+            5. **免 Token 在线一键更新 + 4 阶段进度条 + 历史自动备份一键恢复**：支持拖放 `.xlsx`/`.json` 打开并自动记住上次文件，仍严格坚持手动 `Ctrl+S` 保存。
+
+            ### 📥 下载与使用
+            - 直接下载 `MemberHierarchyTree-win64.exe`（可改回中文名 `会员层级树状图.exe`），双击即用；
+            - 校验哈希请对照 `SHA256SUMS.txt`。
+          files: |
+            dist/MemberHierarchyTree-win64.exe
+            dist/SHA256SUMS.txt
+            dist/使用说明.txt

@@ -1,0 +1,782 @@
+package main
+
+import (
+	"bytes"
+	_ "embed"
+	"encoding/base64"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed assets/desktop_app.html
+var embeddedDesktopHTML []byte
+
+type DesktopServer struct {
+	mu                   sync.Mutex
+	cfgDir               string
+	githubApiBase        string
+	testOutDir           string
+	testOpenFile         string
+	testSimSelfUpdate    bool
+	records              []MemberRecord
+	docFilePath          string
+	docFileName          string
+	isDirty              bool
+	recoveredAfterUpdate bool
+	progress             *UpdateProgressTracker
+	hub                  *CollabHub
+}
+
+func newDesktopServer(cfgDir, githubApiBase, testOutDir, testOpenFile string, testSimSelfUpdate bool) *DesktopServer {
+	return &DesktopServer{
+		cfgDir:            cfgDir,
+		githubApiBase:     githubApiBase,
+		testOutDir:        testOutDir,
+		testOpenFile:      testOpenFile,
+		testSimSelfUpdate: testSimSelfUpdate,
+		docFileName:       "",
+		progress:          &UpdateProgressTracker{},
+		hub:               newCollabHub(),
+	}
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func (s *DesktopServer) routes() http.Handler {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(embeddedDesktopHTML)
+	})
+
+	mux.HandleFunc("/api/state", func(w http.ResponseWriter, r *http.Request) {
+		cfg := loadAppConfig(s.cfgDir)
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":                   true,
+			"appVersion":           AppVersion,
+			"records":              s.records,
+			"filePath":             s.docFilePath,
+			"fileName":             s.docFileName,
+			"isDirty":              s.isDirty,
+			"recoveredAfterUpdate": s.recoveredAfterUpdate,
+			"collabConfig": map[string]any{
+				"mode":     cfg.CollabMode,
+				"url":      cfg.CollabUrl,
+				"hasKey":   cfg.CollabKey != "",
+				"nickname": cfg.CollabNickname,
+			},
+			"hostStatus": s.hub.Status(),
+		})
+		s.recoveredAfterUpdate = false
+	})
+
+	mux.HandleFunc("/api/init-baseline", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Records []MemberRecord `json:"records"`
+			Sha     string         `json:"sha"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		created := ensureInitialBaseline(s.cfgDir, req.Records, req.Sha)
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "created": created})
+	})
+
+	mux.HandleFunc("/api/dirty", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Dirty    bool   `json:"dirty"`
+			FileName string `json:"fileName"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		s.mu.Lock()
+		s.isDirty = req.Dirty
+		if req.FileName != "" {
+			s.docFileName = req.FileName
+		}
+		s.mu.Unlock()
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	})
+
+	mux.HandleFunc("/api/open-file", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			FilePath string `json:"filePath"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		chosen := strings.TrimSpace(req.FilePath)
+		if chosen == "" {
+			var canceled bool
+			var err error
+			chosen, canceled, err = showOpenDocumentDialog(s.testOpenFile)
+			if err != nil {
+				writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+				return
+			}
+			if canceled || chosen == "" {
+				writeJSON(w, http.StatusOK, map[string]any{"ok": true, "canceled": true})
+				return
+			}
+		}
+		recs, err := ReadDocumentFile(chosen)
+		if err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		ensureInitialBaseline(s.cfgDir, recs, "")
+		cfg := loadAppConfig(s.cfgDir)
+		cfg.LastDocPath = chosen
+		_ = saveAppConfig(s.cfgDir, cfg)
+
+		s.mu.Lock()
+		s.records = recs
+		s.docFilePath = chosen
+		s.docFileName = filepath.Base(chosen)
+		s.isDirty = false
+		s.mu.Unlock()
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":       true,
+			"filePath": chosen,
+			"fileName": filepath.Base(chosen),
+			"records":  recs,
+		})
+	})
+
+	mux.HandleFunc("/api/open-dropped-file", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			FileName   string `json:"fileName"`
+			DataBase64 string `json:"dataBase64"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求体"})
+			return
+		}
+		raw, err := base64.StdEncoding.DecodeString(req.DataBase64)
+		if err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": "文件解码失败"})
+			return
+		}
+		recs, err := ReadDocumentBytes(req.FileName, raw)
+		if err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		ensureInitialBaseline(s.cfgDir, recs, "")
+		s.mu.Lock()
+		s.records = recs
+		s.docFilePath = ""
+		s.docFileName = filepath.Base(req.FileName)
+		s.isDirty = false
+		s.mu.Unlock()
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":       true,
+			"filePath": "",
+			"fileName": filepath.Base(req.FileName),
+			"records":  recs,
+		})
+	})
+
+	mux.HandleFunc("/api/save-file", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			FilePath string         `json:"filePath"`
+			Records  []MemberRecord `json:"records"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求体"})
+			return
+		}
+		target := strings.TrimSpace(req.FilePath)
+		if target == "" {
+			s.mu.Lock()
+			target = s.docFilePath
+			s.mu.Unlock()
+		}
+		if target == "" {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": "请使用另存为选择目标文件路径"})
+			return
+		}
+		if err := WriteDocumentFile(target, req.Records); err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		cfg := loadAppConfig(s.cfgDir)
+		cfg.LastDocPath = target
+		_ = saveAppConfig(s.cfgDir, cfg)
+
+		s.mu.Lock()
+		s.records = normalizeRecords(req.Records)
+		s.docFilePath = target
+		s.docFileName = filepath.Base(target)
+		s.isDirty = false
+		s.mu.Unlock()
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":       true,
+			"filePath": target,
+			"fileName": filepath.Base(target),
+		})
+	})
+
+	mux.HandleFunc("/api/save-as", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			SuggestedName string         `json:"suggestedName"`
+			Records       []MemberRecord `json:"records"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求体"})
+			return
+		}
+		chosen, canceled, err := showSaveDocumentDialog(req.SuggestedName, s.testOutDir)
+		if err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		if canceled || chosen == "" {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": true, "canceled": true})
+			return
+		}
+		if err := WriteDocumentFile(chosen, req.Records); err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		cfg := loadAppConfig(s.cfgDir)
+		cfg.LastDocPath = chosen
+		_ = saveAppConfig(s.cfgDir, cfg)
+
+		s.mu.Lock()
+		s.records = normalizeRecords(req.Records)
+		s.docFilePath = chosen
+		s.docFileName = filepath.Base(chosen)
+		s.isDirty = false
+		s.mu.Unlock()
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":       true,
+			"filePath": chosen,
+			"fileName": filepath.Base(chosen),
+		})
+	})
+
+	mux.HandleFunc("/api/save-png", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Filename   string `json:"filename"`
+			DataBase64 string `json:"dataBase64"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求体"})
+			return
+		}
+		pngBytes, err := base64.StdEncoding.DecodeString(req.DataBase64)
+		if err != nil || len(pngBytes) < 16 {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": "PNG 图像数据解码失败"})
+			return
+		}
+		chosen, canceled, err := showSavePngDialog(req.Filename, s.testOutDir)
+		if err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		if canceled || chosen == "" {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": true, "canceled": true})
+			return
+		}
+		if err := atomicWriteFile(chosen, pngBytes, 0o644); err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "path": chosen, "bytes": len(pngBytes)})
+	})
+
+	mux.HandleFunc("/api/open-folder", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Path string `json:"path"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		_ = revealInFileManager(req.Path)
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	})
+
+	// Local automatic backups (list & 1-click restore)
+	mux.HandleFunc("/api/backups/list", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":      true,
+			"backups": listBackups(s.cfgDir),
+		})
+	})
+
+	mux.HandleFunc("/api/backups/restore", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Name string `json:"name"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求"})
+			return
+		}
+		snap, err := loadBackupByName(s.cfgDir, req.Name)
+		if err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":      true,
+			"savedAt": snap.SavedAt,
+			"reason":  snap.Reason,
+			"docName": snap.DocName,
+			"records": snap.Records,
+		})
+	})
+
+	// GitHub dual-repo config, check, test-connection, streaming progress self-update & 3-way merge
+	mux.HandleFunc("/api/github/config", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			cfg := loadAppConfig(s.cfgDir)
+			writeJSON(w, http.StatusOK, map[string]any{
+				"ok":         true,
+				"appVersion": AppVersion,
+				"config": map[string]any{
+					"appUpdateRepo":  cfg.AppUpdateRepo,
+					"dataRepo":       cfg.DataRepo,
+					"githubRepo":     cfg.DataRepo,
+					"githubDataPath": cfg.GithubDataPath,
+					"hasToken":       cfg.GithubToken != "",
+					"gsheetUrl":      cfg.GsheetUrl,
+					"hasGsheetKey":   cfg.GsheetSyncKey != "",
+					"lastDataSha":    cfg.LastDataSha,
+					"lastDocPath":    cfg.LastDocPath,
+				},
+			})
+			return
+		}
+		var req struct {
+			AppUpdateRepo  string  `json:"appUpdateRepo"`
+			DataRepo       string  `json:"dataRepo"`
+			GithubRepo     string  `json:"githubRepo"`
+			GithubDataPath string  `json:"githubDataPath"`
+			GithubToken    *string `json:"githubToken"`
+			GsheetUrl      string  `json:"gsheetUrl"`
+			GsheetSyncKey  *string `json:"gsheetSyncKey"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效配置格式"})
+			return
+		}
+		cfg := loadAppConfig(s.cfgDir)
+		if strings.TrimSpace(req.AppUpdateRepo) != "" {
+			cfg.AppUpdateRepo = strings.TrimSpace(req.AppUpdateRepo)
+		}
+		dr := strings.TrimSpace(req.DataRepo)
+		if dr == "" {
+			dr = strings.TrimSpace(req.GithubRepo)
+		}
+		if dr != "" {
+			cfg.DataRepo = dr
+		}
+		if strings.TrimSpace(req.GithubDataPath) != "" {
+			cfg.GithubDataPath = strings.TrimSpace(req.GithubDataPath)
+		}
+		if req.GithubToken != nil {
+			cfg.GithubToken = strings.TrimSpace(*req.GithubToken)
+		}
+		if req.GsheetUrl != "" || req.GsheetSyncKey != nil {
+			cfg.GsheetUrl = strings.TrimSpace(req.GsheetUrl)
+		}
+		if req.GsheetSyncKey != nil {
+			cfg.GsheetSyncKey = strings.TrimSpace(*req.GsheetSyncKey)
+		}
+		if err := saveAppConfig(s.cfgDir, cfg); err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	})
+
+	mux.HandleFunc("/api/github/check", func(w http.ResponseWriter, r *http.Request) {
+		cfg := loadAppConfig(s.cfgDir)
+		res := CheckGithubUpdates(cfg, s.githubApiBase)
+		writeJSON(w, http.StatusOK, res)
+	})
+
+	mux.HandleFunc("/api/github/test-connection", func(w http.ResponseWriter, r *http.Request) {
+		cfg := loadAppConfig(s.cfgDir)
+		res := CheckGithubUpdates(cfg, s.githubApiBase)
+		writeJSON(w, http.StatusOK, res)
+	})
+
+	mux.HandleFunc("/api/github/update-progress", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, s.progress.Get())
+	})
+
+	mux.HandleFunc("/api/github/self-update", func(w http.ResponseWriter, r *http.Request) {
+		var req SelfUpdateRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效更新请求"})
+			return
+		}
+		cfg := loadAppConfig(s.cfgDir)
+		if err := PerformSelfUpdateWithProgress(req, cfg, s.cfgDir, s.testSimSelfUpdate, s.progress); err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+		if !s.testSimSelfUpdate {
+			go func() {
+				time.Sleep(500 * time.Millisecond)
+				os.Exit(0)
+			}()
+		}
+	})
+
+	mux.HandleFunc("/api/github/pull-data", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			LocalRecords []MemberRecord `json:"localRecords"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求体"})
+			return
+		}
+		cfg := loadAppConfig(s.cfgDir)
+		res := PullAndThreeWayMerge(req.LocalRecords, cfg, s.cfgDir, s.githubApiBase)
+		writeJSON(w, http.StatusOK, res)
+	})
+
+	mux.HandleFunc("/api/github/apply-merge", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			RemoteSha     string         `json:"remoteSha"`
+			RemoteRecords []MemberRecord `json:"remoteRecords"`
+			BeforeRecords []MemberRecord `json:"beforeRecords"`
+			DocName       string         `json:"docName"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求体"})
+			return
+		}
+		if len(req.BeforeRecords) > 0 {
+			_, _ = saveAutoBackup(s.cfgDir, "pre_merge", req.DocName, req.BeforeRecords)
+		}
+		cfg := loadAppConfig(s.cfgDir)
+		if req.RemoteSha != "" {
+			cfg.LastDataSha = req.RemoteSha
+			_ = saveAppConfig(s.cfgDir, cfg)
+		}
+		if len(req.RemoteRecords) > 0 {
+			_ = saveBaseSnapshot(s.cfgDir, BaseSnapshot{
+				SHA:     req.RemoteSha,
+				SavedAt: nowDateTimeStr(),
+				Records: req.RemoteRecords,
+			})
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	})
+
+	// Google Sheets real-time collab & backup sync
+	mux.HandleFunc("/api/gsheet/sync", func(w http.ResponseWriter, r *http.Request) {
+		var req GSheetSyncRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效同步请求"})
+			return
+		}
+		cfg := loadAppConfig(s.cfgDir)
+		res := SyncWithGoogleSheets(cfg, req)
+		writeJSON(w, http.StatusOK, res)
+	})
+
+	// Multi-user Real-Time Collaboration Room endpoints (Google Sheets + Built-in LAN/Server SSE Hub)
+	mux.HandleFunc("/api/collab/config", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			cfg := loadAppConfig(s.cfgDir)
+			writeJSON(w, http.StatusOK, map[string]any{
+				"ok": true,
+				"config": map[string]any{
+					"mode":     cfg.CollabMode,
+					"url":      cfg.CollabUrl,
+					"key":      cfg.CollabKey,
+					"nickname": cfg.CollabNickname,
+				},
+				"hostStatus": s.hub.Status(),
+			})
+			return
+		}
+		var req struct {
+			Mode     string `json:"mode"`
+			Url      string `json:"url"`
+			Key      string `json:"key"`
+			Nickname string `json:"nickname"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效协作配置"})
+			return
+		}
+		cfg := loadAppConfig(s.cfgDir)
+		cfg.CollabMode = strings.TrimSpace(req.Mode)
+		cfg.CollabUrl = strings.TrimSpace(req.Url)
+		cfg.CollabKey = strings.TrimSpace(req.Key)
+		cfg.CollabNickname = strings.TrimSpace(req.Nickname)
+		if cfg.CollabMode == "gsheet" && cfg.CollabUrl != "" {
+			cfg.GsheetUrl = cfg.CollabUrl
+			if cfg.CollabKey != "" {
+				cfg.GsheetSyncKey = cfg.CollabKey
+			}
+		}
+		_ = saveAppConfig(s.cfgDir, cfg)
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	})
+
+	mux.HandleFunc("/api/collab/host-start", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Port        int            `json:"port"`
+			RoomKey     string         `json:"roomKey"`
+			Records     []MemberRecord `json:"records"`
+			PersistPath string         `json:"persistPath"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		bind := fmt.Sprintf("0.0.0.0:%d", req.Port)
+		if s.testSimSelfUpdate {
+			bind = fmt.Sprintf("127.0.0.1:%d", req.Port)
+		}
+		persist := strings.TrimSpace(req.PersistPath)
+		if persist == "" {
+			s.mu.Lock()
+			persist = s.docFilePath
+			s.mu.Unlock()
+		}
+		info, err := s.hub.Start(bind, req.RoomKey, req.Records, persist)
+		if err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, info)
+	})
+
+	mux.HandleFunc("/api/collab/host-stop", func(w http.ResponseWriter, r *http.Request) {
+		s.hub.Stop()
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "running": false})
+	})
+
+	mux.HandleFunc("/api/collab/host-status", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, s.hub.Status())
+	})
+
+	mux.HandleFunc("/api/collab/proxy-op", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			ServerUrl string         `json:"serverUrl"`
+			Body      map[string]any `json:"body"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求"})
+			return
+		}
+		target := strings.TrimRight(strings.TrimSpace(req.ServerUrl), "/")
+		if target == "" {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": "缺少协作服务器地址"})
+			return
+		}
+		b, _ := json.Marshal(req.Body)
+		client := &http.Client{Timeout: 20 * time.Second}
+		resp, err := client.Post(target+"/collab/op", "application/json", bytes.NewReader(b))
+		if err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": "连接协作主机失败：" + err.Error()})
+			return
+		}
+		defer resp.Body.Close()
+		raw, _ := io.ReadAll(resp.Body)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(resp.StatusCode)
+		_, _ = w.Write(raw)
+	})
+
+	mux.HandleFunc("/api/collab/proxy-events", func(w http.ResponseWriter, r *http.Request) {
+		serverURL := strings.TrimRight(strings.TrimSpace(r.URL.Query().Get("serverUrl")), "/")
+		if serverURL == "" {
+			http.Error(w, "missing serverUrl", http.StatusBadRequest)
+			return
+		}
+		q := url.Values{}
+		q.Set("key", r.URL.Query().Get("key"))
+		q.Set("clientId", r.URL.Query().Get("clientId"))
+		q.Set("nickname", r.URL.Query().Get("nickname"))
+		upstreamURL := serverURL + "/collab/events?" + q.Encode()
+
+		upReq, err := http.NewRequestWithContext(r.Context(), "GET", upstreamURL, nil)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		resp, err := http.DefaultClient.Do(upReq)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadGateway)
+			return
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			http.Error(w, "upstream auth/status error", resp.StatusCode)
+			return
+		}
+		flusher, ok := w.(http.Flusher)
+		if !ok {
+			http.Error(w, "streaming unsupported", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "text/event-stream; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("Connection", "keep-alive")
+		buf := make([]byte, 4096)
+		for {
+			n, rerr := resp.Body.Read(buf)
+			if n > 0 {
+				_, _ = w.Write(buf[:n])
+				flusher.Flush()
+			}
+			if rerr != nil {
+				return
+			}
+		}
+	})
+
+	return mux
+}
+
+func main() {
+	headless := flag.Bool("headless-test-server", false, "Run loopback HTTP server without GUI window for automated testing")
+	serveHub := flag.Bool("serve-collab-hub", false, "Run standalone real-time SSE collaboration hub server")
+	port := flag.Int("port", 0, "TCP port (0 = ephemeral)")
+	roomKeyFlag := flag.String("room-key", "", "Room key for standalone --serve-collab-hub")
+	dataFileFlag := flag.String("data-file", "", "Excel/JSON backing file for standalone --serve-collab-hub")
+	configDirFlag := flag.String("config-dir", "", "Override AppData config directory")
+	testOutDir := flag.String("test-out-dir", "", "Directory for headless save dialogs")
+	testOpenFile := flag.String("test-open-file", "", "File path for headless open dialog")
+	githubApiBase := flag.String("github-api-base", "", "Override GitHub API base URL (for mock update tests)")
+	waitPid := flag.Int("wait-pid", 0, "Wait for previous process PID to exit before opening window")
+	recoverFlag := flag.Bool("recover-after-update", false, "Recover unsaved edits after self-update restart")
+	cleanupOld := flag.String("cleanup-old", "", "Path of old .exe.old to remove after self-update")
+	flag.Parse()
+
+	if *serveHub {
+		hub := newCollabHub()
+		var initRecs []MemberRecord
+		if *dataFileFlag != "" {
+			if recs, err := ReadDocumentFile(*dataFileFlag); err == nil {
+				initRecs = recs
+			}
+		}
+		p := *port
+		if p == 0 {
+			p = 18888
+		}
+		info, err := hub.Start(fmt.Sprintf("0.0.0.0:%d", p), *roomKeyFlag, initRecs, *dataFileFlag)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "启动实时协作服务端失败：%v\n", err)
+			os.Exit(1)
+		}
+		b, _ := json.MarshalIndent(info, "", "  ")
+		fmt.Printf("COLLAB_HUB_READY %s\n", string(b))
+		_ = runDesktopWindow(fmt.Sprintf("%v", info["primaryUrl"]), "")
+		return
+	}
+
+	// Wait gracefully for old EXE process to exit so WebView2Cache and .old file are unlocked cleanly
+	if *waitPid > 0 {
+		waitForProcessExit(*waitPid, 5000)
+	}
+	if *cleanupOld != "" {
+		for i := 0; i < 15; i++ {
+			if err := os.Remove(*cleanupOld); err == nil || os.IsNotExist(err) {
+				break
+			}
+			time.Sleep(150 * time.Millisecond)
+		}
+	}
+	if exePath, err := os.Executable(); err == nil {
+		_ = os.Remove(exePath + ".old")
+	}
+
+	cfgDir := resolveConfigDir(*configDirFlag)
+	srv := newDesktopServer(cfgDir, *githubApiBase, *testOutDir, *testOpenFile, *headless)
+
+	// Priority 1: CLI dragged/double-clicked file
+	loadedInitial := false
+	if flag.NArg() > 0 {
+		argPath := flag.Arg(0)
+		if st, err := os.Stat(argPath); err == nil && !st.IsDir() {
+			if recs, err := ReadDocumentFile(argPath); err == nil {
+				srv.records = recs
+				srv.docFilePath = argPath
+				srv.docFileName = filepath.Base(argPath)
+				srv.isDirty = false
+				loadedInitial = true
+				ensureInitialBaseline(cfgDir, recs, "")
+				cfg := loadAppConfig(cfgDir)
+				cfg.LastDocPath = argPath
+				_ = saveAppConfig(cfgDir, cfg)
+			}
+		}
+	}
+
+	// Priority 2: Post-self-update pending recovery (100% restores unsaved edits & original file path)
+	if !loadedInitial && *recoverFlag {
+		if rec, err := consumePendingRecovery(cfgDir); err == nil && rec != nil {
+			srv.records = rec.Records
+			srv.isDirty = rec.IsDirty
+			srv.docFilePath = rec.DocFilePath
+			srv.docFileName = rec.DocFileName
+			srv.recoveredAfterUpdate = true
+			loadedInitial = true
+		}
+	}
+
+	// Priority 3: Automatically reopen last opened/saved local document (still strictly manual Ctrl+S save!)
+	if !loadedInitial {
+		cfg := loadAppConfig(cfgDir)
+		if strings.TrimSpace(cfg.LastDocPath) != "" {
+			if st, err := os.Stat(cfg.LastDocPath); err == nil && !st.IsDir() {
+				if recs, err := ReadDocumentFile(cfg.LastDocPath); err == nil {
+					srv.records = recs
+					srv.docFilePath = cfg.LastDocPath
+					srv.docFileName = filepath.Base(cfg.LastDocPath)
+					srv.isDirty = false
+					ensureInitialBaseline(cfgDir, recs, "")
+				}
+			}
+		}
+	}
+
+	addr := fmt.Sprintf("127.0.0.1:%d", *port)
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		showNativeMessageBox("启动失败", fmt.Sprintf("本地端口监听失败：%v", err))
+		os.Exit(1)
+	}
+	listenURL := "http://" + ln.Addr().String() + "/"
+	httpSrv := &http.Server{
+		Handler:           srv.routes(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+
+	go func() {
+		_ = httpSrv.Serve(ln)
+	}()
+
+	if *headless {
+		fmt.Printf("READY %s\n", listenURL)
+		_ = runDesktopWindow(listenURL, cfgDir)
+		return
+	}
+
+	_ = runDesktopWindow(listenURL, cfgDir)
+}

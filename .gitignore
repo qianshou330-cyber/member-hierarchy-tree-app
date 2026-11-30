@@ -1,0 +1,10 @@
+*.xlsx
+*.xls
+*.csv
+*.exe
+dist/
+backups/
+*.bak
+.DS_Store
+__pycache__/
+*.pyc
