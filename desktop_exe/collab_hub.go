@@ -314,6 +314,42 @@ func (h *CollabHub) wouldCreateCycle(records []MemberRecord, childPhone, newPare
 	return false
 }
 
+func (h *CollabHub) hasGlobalCycle(records []MemberRecord) bool {
+	parentOf := make(map[string]string, len(records))
+	for _, r := range records {
+		if r.Phone != "" {
+			parentOf[r.Phone] = r.Parent
+		}
+	}
+	// 0 = unvisited, 1 = visiting, 2 = done
+	state := make(map[string]int, len(parentOf))
+	for phone := range parentOf {
+		if state[phone] != 0 {
+			continue
+		}
+		path := make([]string, 0, 8)
+		cur := phone
+		for cur != "" {
+			if st, exists := state[cur]; exists && st == 1 {
+				return true
+			}
+			if st, exists := state[cur]; exists && st == 2 {
+				break
+			}
+			if _, isMember := parentOf[cur]; !isMember {
+				break
+			}
+			state[cur] = 1
+			path = append(path, cur)
+			cur = parentOf[cur]
+		}
+		for _, p := range path {
+			state[p] = 2
+		}
+	}
+	return false
+}
+
 func (h *CollabHub) handleOp(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
@@ -595,6 +631,10 @@ func (h *CollabHub) handleOp(w http.ResponseWriter, r *http.Request) {
 				next = append(next, u)
 				seen[u.Phone] = true
 			}
+		}
+		if h.hasGlobalCycle(next) {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "errorCode": "CYCLE_DETECTED", "message": "批量移动或撤销操作会导致上下级环路，已拦截"})
+			return
 		}
 		h.records = next
 		h.version++

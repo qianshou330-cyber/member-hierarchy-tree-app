@@ -25,6 +25,7 @@ type DesktopServer struct {
 	mu                   sync.Mutex
 	cfgDir               string
 	githubApiBase        string
+	geoApiEndpoint       string
 	testOutDir           string
 	testOpenFile         string
 	testSimSelfUpdate    bool
@@ -41,6 +42,7 @@ func newDesktopServer(cfgDir, githubApiBase, testOutDir, testOpenFile string, te
 	return &DesktopServer{
 		cfgDir:            cfgDir,
 		githubApiBase:     githubApiBase,
+		geoApiEndpoint:    defaultGeoBatchEndpoint,
 		testOutDir:        testOutDir,
 		testOpenFile:      testOpenFile,
 		testSimSelfUpdate: testSimSelfUpdate,
@@ -649,6 +651,72 @@ func (s *DesktopServer) routes() http.Handler {
 		}
 	})
 
+	mux.HandleFunc("/api/doc/bootstrap-embedded", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Records []MemberRecord `json:"records"`
+			DocName string         `json:"docName"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求体"})
+			return
+		}
+		norm := normalizeRecords(req.Records)
+		if len(norm) == 0 {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": true, "skipped": true})
+			return
+		}
+		cfg := loadAppConfig(s.cfgDir)
+		if strings.TrimSpace(cfg.LastDocPath) != "" {
+			if st, err := os.Stat(cfg.LastDocPath); err == nil && !st.IsDir() {
+				writeJSON(w, http.StatusOK, map[string]any{
+					"ok":       true,
+					"skipped":  true,
+					"filePath": cfg.LastDocPath,
+					"fileName": filepath.Base(cfg.LastDocPath),
+				})
+				return
+			}
+		}
+		_ = os.MkdirAll(s.cfgDir, 0700)
+		target := filepath.Join(s.cfgDir, "local_workspace.xlsx")
+		if err := WriteDocumentFile(target, norm); err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		ensureInitialBaseline(s.cfgDir, norm, "")
+		cfg.LastDocPath = target
+		_ = saveAppConfig(s.cfgDir, cfg)
+		s.mu.Lock()
+		s.records = norm
+		s.docFilePath = target
+		s.docFileName = filepath.Base(target)
+		s.isDirty = false
+		s.mu.Unlock()
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":       true,
+			"created":  true,
+			"filePath": target,
+			"fileName": filepath.Base(target),
+		})
+	})
+
+	mux.HandleFunc("/api/geo/resolve-ips", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			IPs []string `json:"ips"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求体"})
+			return
+		}
+		geoMap, cachedHits, remoteResolved := resolveIPRegions(s.cfgDir, req.IPs, s.geoApiEndpoint)
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":             true,
+			"regions":        geoMap,
+			"cachedHits":     cachedHits,
+			"remoteResolved": remoteResolved,
+		})
+	})
+
 	return mux
 }
 
@@ -662,6 +730,7 @@ func main() {
 	testOutDir := flag.String("test-out-dir", "", "Directory for headless save dialogs")
 	testOpenFile := flag.String("test-open-file", "", "File path for headless open dialog")
 	githubApiBase := flag.String("github-api-base", "", "Override GitHub API base URL (for mock update tests)")
+	geoApiUrl := flag.String("geo-api-url", "", "Override IP batch geolocation endpoint URL (for offline tests)")
 	waitPid := flag.Int("wait-pid", 0, "Wait for previous process PID to exit before opening window")
 	recoverFlag := flag.Bool("recover-after-update", false, "Recover unsaved edits after self-update restart")
 	cleanupOld := flag.String("cleanup-old", "", "Path of old .exe.old to remove after self-update")
@@ -708,6 +777,9 @@ func main() {
 
 	cfgDir := resolveConfigDir(*configDirFlag)
 	srv := newDesktopServer(cfgDir, *githubApiBase, *testOutDir, *testOpenFile, *headless)
+	if strings.TrimSpace(*geoApiUrl) != "" {
+		srv.geoApiEndpoint = strings.TrimSpace(*geoApiUrl)
+	}
 
 	// Priority 1: CLI dragged/double-clicked file
 	loadedInitial := false

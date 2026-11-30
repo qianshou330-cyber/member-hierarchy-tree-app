@@ -428,3 +428,141 @@ func TestManualSaveAsDoesNotOverwriteOriginal(t *testing.T) {
 		t.Fatalf("original file was mutated by save-as!")
 	}
 }
+
+func TestCollabHubRestorePatchCycleBlockingAndBatchReparent(t *testing.T) {
+	hub := newCollabHub()
+	info, err := hub.Start("127.0.0.1:0", "CYCKEY", []MemberRecord{
+		{Phone: "13800001001", Parent: "代理01A线", Name: "大队长", Deposit: 10000},
+		{Phone: "13800001002", Parent: "13800001001", Name: "副队长", Deposit: 5000},
+		{Phone: "13800001003", Parent: "13800001002", Name: "队员", Deposit: 2000},
+		{Phone: "13800001004", Parent: "代理05B线", Name: "B线头", Deposit: 3000},
+	}, "")
+	if err != nil {
+		t.Fatalf("hub start failed: %v", err)
+	}
+	defer hub.Stop()
+	baseURL := info["localUrl"].(string)
+
+	postOp := func(body map[string]any) map[string]any {
+		body["key"] = "CYCKEY"
+		b, _ := json.Marshal(body)
+		resp, err := http.Post(baseURL+"/collab/op", "application/json", bytes.NewReader(b))
+		if err != nil {
+			t.Fatalf("postOp failed: %v", err)
+		}
+		defer resp.Body.Close()
+		var out map[string]any
+		_ = json.NewDecoder(resp.Body).Decode(&out)
+		return out
+	}
+
+	cycRes := postOp(map[string]any{
+		"action":   "restorePatch",
+		"clientId": "A",
+		"opLabel":  "非法环路移动",
+		"upsertRecords": []MemberRecord{
+			{Phone: "13800001001", Parent: "13800001003", Name: "大队长", Deposit: 10000},
+		},
+	})
+	if ok, _ := cycRes["ok"].(bool); ok || cycRes["errorCode"] != "CYCLE_DETECTED" {
+		t.Fatalf("expected CYCLE_DETECTED, got %+v", cycRes)
+	}
+
+	okRes := postOp(map[string]any{
+		"action":   "restorePatch",
+		"clientId": "A",
+		"opLabel":  "批量移动分支",
+		"upsertRecords": []MemberRecord{
+			{Phone: "13800001002", Parent: "13800001004", Name: "副队长", Deposit: 5000},
+		},
+	})
+	if ok, _ := okRes["ok"].(bool); !ok {
+		t.Fatalf("expected valid batch reparent ok, got %+v", okRes)
+	}
+}
+
+func TestBootstrapEmbeddedWorkspaceAndGeoIPCacheSynthetic(t *testing.T) {
+	tmp := t.TempDir()
+	geoCalls := 0
+	mockGeo := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		geoCalls++
+		var ips []string
+		_ = json.NewDecoder(r.Body).Decode(&ips)
+		out := []geoBatchItem{}
+		for _, ip := range ips {
+			switch ip {
+			case "1.1.1.1":
+				out = append(out, geoBatchItem{Status: "success", Country: "中国", CountryCode: "CN", RegionName: "江苏省", City: "南京市", Query: ip})
+			case "2606:4700:4700::1111":
+				out = append(out, geoBatchItem{Status: "success", Country: "中国", CountryCode: "CN", RegionName: "北京市", City: "北京", Query: ip})
+			case "8.8.8.8":
+				out = append(out, geoBatchItem{Status: "success", Country: "美国", CountryCode: "US", RegionName: "California", City: "Mountain View", Query: ip})
+			}
+		}
+		_ = json.NewEncoder(w).Encode(out)
+	}))
+	defer mockGeo.Close()
+
+	srv := newDesktopServer(tmp, "", tmp, "", true)
+	srv.geoApiEndpoint = mockGeo.URL
+	ts := httptest.NewServer(srv.routes())
+	defer ts.Close()
+
+	bPayload, _ := json.Marshal(map[string]any{
+		"records": []MemberRecord{
+			{Phone: "13800009001", Parent: "代理01A线", Deposit: 5000, Note: "[#teal:📍江苏·南京]"},
+			{Phone: "13800009002", Parent: "13800009001", Deposit: 2000, Note: "[#blue:📌北京]"},
+		},
+	})
+	resp, err := http.Post(ts.URL+"/api/doc/bootstrap-embedded", "application/json", bytes.NewReader(bPayload))
+	if err != nil {
+		t.Fatalf("bootstrap request failed: %v", err)
+	}
+	var bOut map[string]any
+	_ = json.NewDecoder(resp.Body).Decode(&bOut)
+	resp.Body.Close()
+	if ok, _ := bOut["ok"].(bool); !ok || bOut["created"] != true {
+		t.Fatalf("bootstrap failed: %+v", bOut)
+	}
+	cfg := loadAppConfig(tmp)
+	if cfg.LastDocPath == "" || !strings.HasSuffix(cfg.LastDocPath, "local_workspace.xlsx") {
+		t.Fatalf("expected LastDocPath bound to local_workspace.xlsx, got %q", cfg.LastDocPath)
+	}
+	reloaded, err := ReadDocumentFile(cfg.LastDocPath)
+	if err != nil || len(reloaded) != 2 || reloaded[1].Note != "[#blue:📌北京]" {
+		t.Fatalf("reloaded local_workspace.xlsx mismatch: len=%d err=%v", len(reloaded), err)
+	}
+
+	gPayload, _ := json.Marshal(map[string]any{
+		"ips": []string{"1.1.1.1", "2606:4700:4700::1111", "8.8.8.8", "192.168.1.1"},
+	})
+	gResp1, err := http.Post(ts.URL+"/api/geo/resolve-ips", "application/json", bytes.NewReader(gPayload))
+	if err != nil {
+		t.Fatalf("geo resolve 1 failed: %v", err)
+	}
+	var gOut1 struct {
+		Ok             bool              `json:"ok"`
+		Regions        map[string]string `json:"regions"`
+		CachedHits     int               `json:"cachedHits"`
+		RemoteResolved int               `json:"remoteResolved"`
+	}
+	_ = json.NewDecoder(gResp1.Body).Decode(&gOut1)
+	gResp1.Body.Close()
+	if !gOut1.Ok || gOut1.Regions["1.1.1.1"] != "江苏·南京" || gOut1.Regions["2606:4700:4700::1111"] != "北京" || gOut1.Regions["8.8.8.8"] != "美国" {
+		t.Fatalf("unexpected geo regions: %+v", gOut1)
+	}
+	if _, hasPrivate := gOut1.Regions["192.168.1.1"]; hasPrivate {
+		t.Fatalf("private LAN IP should not be resolved")
+	}
+
+	gResp2, _ := http.Post(ts.URL+"/api/geo/resolve-ips", "application/json", bytes.NewReader(gPayload))
+	var gOut2 struct {
+		Ok         bool `json:"ok"`
+		CachedHits int  `json:"cachedHits"`
+	}
+	_ = json.NewDecoder(gResp2.Body).Decode(&gOut2)
+	gResp2.Body.Close()
+	if geoCalls != 1 || gOut2.CachedHits != 3 {
+		t.Fatalf("expected 1 remote batch call and 3 disk cache hits, got calls=%d hits=%d", geoCalls, gOut2.CachedHits)
+	}
+}
