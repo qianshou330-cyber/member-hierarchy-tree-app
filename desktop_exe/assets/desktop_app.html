@@ -4984,8 +4984,16 @@ window.__INITIAL_COMPACT__ = [];
 
   const MIN_ZOOM = 0.015;
   const MAX_ZOOM = 8.0;
-  const LOD_THRESHOLD = 0.22;
+  const LOD_OVERVIEW_THRESHOLD = 0.08;
+  const LOD_SUMMARY_THRESHOLD = 0.28;
+  const LOD_THRESHOLD = LOD_OVERVIEW_THRESHOLD;
   const MAX_UNDO_STEPS = 50;
+
+  function getLodModeForScale(scale) {
+    if (scale < LOD_OVERVIEW_THRESHOLD) return 'overview';
+    if (scale < LOD_SUMMARY_THRESHOLD) return 'summary';
+    return 'detail';
+  }
 
   /* v4 Topology, Subtree Pruning & Tag/Region Filter Helpers */
   function collectSubtreePhones(rootPhones) {
@@ -7127,6 +7135,149 @@ window.__INITIAL_COMPACT__ = [];
     return g;
   }
 
+  function fmtCompactWan(val) {
+    const num = Number(val || 0);
+    if (!Number.isFinite(num) || Math.abs(num) < 0.01) return '0';
+    const sign = num > 0 ? '+' : '-';
+    const abs = Math.abs(num);
+    if (abs >= 10000) return sign + (abs / 10000).toFixed(1) + '万';
+    return sign + Math.round(abs).toLocaleString('en-US');
+  }
+
+  // v4.1 (v1.2.1): Mid-Zoom White-BG Large-Font Summary Card (8% ~ 28%)
+  // Keeps cards crisp, pure white/dark, rainbow-accented, and instantly readable even when zoomed out 4x-12x!
+  function buildSummaryLodNode(node, opts) {
+    const isRoot = !!node.isRoot;
+    const m = node.metric;
+    const isSel = isRoot
+      ? (state.selectedIsRoot && state.selectedKey === m.rootName)
+      : (!state.selectedIsRoot && (state.selectedKey === m.phone || state.selectedPhone === m.phone));
+    const isMultiSel = !isRoot && state.multiSelectedPhones && state.multiSelectedPhones.has(m.phone);
+    const isHi = isRoot ? state.highlightedLineage.has(m.rootName) : state.highlightedLineage.has(m.phone);
+    const tagMatchSet = opts && opts.tagMatchSet;
+    const cutSubtreeSet = opts && opts.cutSubtreeSet;
+    const key = isRoot ? m.rootName : m.phone;
+    const dimTag = !!(tagMatchSet && !tagMatchSet.has(key) && !isSel && !isMultiSel);
+    const isCut = !!(cutSubtreeSet && !isRoot && cutSubtreeSet.has(m.phone));
+
+    const accentCol = isRoot
+      ? (m.isAnomalyRoot ? '#d97706' : (state.activeLens === 'full' && state.rainbowBranches ? getAgencyRainbowColor(m.rootName) : '#2563eb'))
+      : (state.activeLens !== 'full'
+        ? getAccentColorForMetric(m)
+        : (state.rainbowBranches ? getAgencyRainbowColor(m.topAgency) : (m.directCount > 0 ? '#10b981' : '#64748b')));
+
+    const isTeam = !isRoot && m.directCount > 0;
+    const cardH = Math.max(node.h, isRoot ? 64 : (isTeam ? 62 : 34));
+    const curScale = Math.max(state.viewport.scale, LOD_OVERVIEW_THRESHOLD);
+    const borderW = (isSel || isMultiSel || isHi)
+      ? Math.max(3.2, Math.min(9, 2.2 / curScale))
+      : Math.max(1.8, Math.min(4.8, 0.9 / curScale));
+
+    const attrs = {
+      class: 'tree-card-group' + (isCut ? ' cut-source-node' : ''),
+      'data-depth': String(node.depth),
+      'data-selected': (isSel || isMultiSel) ? 'true' : 'false',
+      'data-multi-selected': isMultiSel ? 'true' : 'false',
+      'data-highlighted': isHi ? 'true' : 'false',
+      'data-lod-node': 'summary',
+      transform: 'translate(' + node.x + ',' + node.y + ')',
+      opacity: dimTag ? '0.18' : (isCut ? '0.52' : '1')
+    };
+    if (isRoot) attrs['data-root-name'] = m.rootName;
+    else attrs['data-node-phone'] = m.phone;
+    const g = svgEl('g', attrs);
+
+    // Pure crisp white/dark card background (zero solid-green wall!)
+    g.appendChild(svgEl('rect', {
+      class: 'card-bg-rect',
+      x: 0,
+      y: 0,
+      width: node.w,
+      height: cardH,
+      rx: 8,
+      fill: 'var(--card, #ffffff)',
+      stroke: (isSel || isMultiSel || isHi) ? '#2563eb' : accentCol,
+      'stroke-opacity': (isSel || isMultiSel || isHi) ? '1' : '0.78',
+      'stroke-width': borderW,
+      'stroke-dasharray': isCut ? '10,6' : null
+    }));
+
+    // Left rainbow / lens accent stripe for instant branch identity
+    const stripeW = isRoot ? 16 : (isTeam ? 14 : 10);
+    g.appendChild(svgEl('rect', {
+      x: 0,
+      y: 0,
+      width: stripeW,
+      height: cardH,
+      rx: 4,
+      fill: accentCol,
+      'fill-opacity': isRoot ? '0.96' : (isTeam ? '0.90' : '0.72')
+    }));
+
+    // High-contrast large world-space summary label (stays crisp & legible at 8% ~ 28%)
+    const fontSize = isRoot ? 42 : (isTeam ? 38 : 25);
+    const fontWeight = isRoot ? 800 : (isTeam ? 700 : 600);
+    const textX = stripeW + 14;
+    const baselineY = Math.round(cardH * 0.5 + fontSize * 0.36);
+
+    let mainLabel = '';
+    let suffixText = '';
+    let suffixColor = 'var(--muted-foreground, #64748b)';
+    if (isRoot) {
+      mainLabel = m.rootName + ' · ' + m.teamSize + '人';
+      const cf = Number(m.teamCashflow || 0);
+      if (Math.abs(cf) >= 1) {
+        suffixText = fmtCompactWan(cf);
+        suffixColor = cf >= 0 ? '#059669' : '#dc2626';
+      }
+    } else if (isTeam) {
+      const idStr = m.name ? (m.name + ' ' + m.phone) : m.phone;
+      const ri = getNodeRegionInfo(m.note);
+      const regShort = ri.region ? (' · ' + ri.region.split('·')[0]) : '';
+      mainLabel = idStr + ' · ' + m.teamSize + '人' + regShort;
+      const cf = Number(m.teamCashflow || 0);
+      if (Math.abs(cf) >= 1) {
+        suffixText = fmtCompactWan(cf);
+        suffixColor = cf >= 0 ? '#059669' : '#dc2626';
+      }
+    } else {
+      const idStr = m.name ? (m.name + ' ' + m.phone) : m.phone;
+      const ri = getNodeRegionInfo(m.note);
+      mainLabel = idStr + (ri.region ? (' · ' + ri.region) : '');
+    }
+
+    let suffixW = 0;
+    const suffixFontSize = isRoot ? 34 : 30;
+    if (suffixText && node.w >= 340) {
+      suffixW = measureSvgTextPx(suffixText, suffixFontSize, 700) + 18;
+    } else {
+      suffixText = '';
+    }
+
+    const availW = Math.max(40, node.w - textX - 12 - suffixW);
+    const fittedMain = truncateSvgText(mainLabel, { maxPx: availW, fontSize, fontWeight });
+    g.appendChild(svgEl('text', {
+      x: textX,
+      y: baselineY,
+      'font-size': fontSize,
+      'font-weight': fontWeight,
+      fill: 'var(--foreground, #0f172a)'
+    }, fittedMain));
+
+    if (suffixText) {
+      g.appendChild(svgEl('text', {
+        x: node.w - 14,
+        y: Math.round(cardH * 0.5 + suffixFontSize * 0.35),
+        'text-anchor': 'end',
+        'font-size': suffixFontSize,
+        'font-weight': 700,
+        fill: suffixColor
+      }, suffixText));
+    }
+
+    return g;
+  }
+
   // M4: High-DPI 60fps Bottom-Right Radar Minimap
   let minimapTransform = null;
   function syncMinimapVisibility() {
@@ -7238,7 +7389,9 @@ window.__INITIAL_COMPACT__ = [];
       const pct = state.viewport.scale < 0.1
         ? (state.viewport.scale * 100).toFixed(1) + '%'
         : Math.round(state.viewport.scale * 100) + '%';
-      const lodTag = state.lodMode === 'overview' ? ' · 🔭 全景鸟瞰' : '';
+      const lodTag = state.lodMode === 'overview'
+        ? ' · 🔭 全景鸟瞰'
+        : (state.lodMode === 'summary' ? ' · 🔍 大字概览' : '');
       statusEl.textContent = '已展开 ' + state.lastLayout.nodes.length + ' 节点（渲染 ' + rendered + '） · 全表 ' +
         state.metrics.summary.totalMembers + ' 人 · 缩放 ' + pct + lodTag;
     }
@@ -7351,10 +7504,12 @@ window.__INITIAL_COMPACT__ = [];
     if (!svg || !linksLayer || !nodesLayer) return;
     syncMeasureFontFamily(true);
 
-    const isOverviewLod = state.viewport.scale < LOD_THRESHOLD;
-    state.lodMode = isOverviewLod ? 'overview' : 'detail';
+    const curLod = getLodModeForScale(state.viewport.scale);
+    const isOverviewLod = curLod === 'overview';
+    const isSummaryLod = curLod === 'summary';
+    state.lodMode = curLod;
 
-    // In panoramic LOD overview mode (<22%), disable culling so the ENTIRE tree renders seamlessly at 60fps
+    // In extreme panoramic LOD overview mode (<8%), disable culling so the ENTIRE tree renders seamlessly at 60fps
     const useCulling = !isOverviewLod && layout.nodes.length > 250;
     let visMinX = -Infinity, visMaxX = Infinity, visMinY = -Infinity, visMaxY = Infinity;
     if (useCulling) {
@@ -7390,7 +7545,9 @@ window.__INITIAL_COMPACT__ = [];
     const cutSubtreeSet = (state.cutBranchPhones && state.cutBranchPhones.length > 0) ? collectSubtreePhones(state.cutBranchPhones) : null;
 
     const linksFrag = document.createDocumentFragment();
-    const lodStrokeW = isOverviewLod ? Math.max(2.5, Math.min(18, 1.35 / Math.max(state.viewport.scale, 0.015))) : 0;
+    const lodStrokeW = isOverviewLod
+      ? Math.max(2.5, Math.min(18, 1.35 / Math.max(state.viewport.scale, 0.015)))
+      : (isSummaryLod ? Math.max(2.0, Math.min(5.5, 1.15 / Math.max(state.viewport.scale, 0.08))) : 0);
     for (const lk of layout.links) {
       if (useCulling && !visibleKeySet.has(lk.parent.key) && !visibleKeySet.has(lk.child.key)) continue;
       const st = getLinkStyle(lk.child);
@@ -7400,9 +7557,9 @@ window.__INITIAL_COMPACT__ = [];
         d,
         fill: 'none',
         stroke: st.stroke,
-        'stroke-width': isOverviewLod ? Math.max(st.width, lodStrokeW) : st.width,
+        'stroke-width': (isOverviewLod || isSummaryLod) ? Math.max(st.width, lodStrokeW) : st.width,
         'stroke-dasharray': isOverviewLod ? null : (st.dash || null),
-        opacity: dimLink ? 0.14 : (isOverviewLod ? 0.85 : st.opacity)
+        opacity: dimLink ? 0.14 : (isOverviewLod ? 0.85 : (isSummaryLod ? 0.92 : st.opacity))
       }));
     }
 
@@ -7417,7 +7574,7 @@ window.__INITIAL_COMPACT__ = [];
           stroke: 'var(--warning, #d97706)', 'stroke-dasharray': '5,3'
         }));
         dg.appendChild(svgEl('text', {
-          x: 12, y: 20, 'font-size': 12, 'font-weight': 700, fill: accentTextColor('--warning', '#d97706')
+          x: 12, y: 20, 'font-size': isSummaryLod ? 20 : 12, 'font-weight': 700, fill: accentTextColor('--warning', '#d97706')
         }, div.label + ' (' + div.count + ')'));
         nodesFrag.appendChild(dg);
       }
@@ -7431,6 +7588,8 @@ window.__INITIAL_COMPACT__ = [];
         cardEl = buildDraftNodeEl(n);
       } else if (isOverviewLod) {
         cardEl = buildOverviewLodNode(n, cardOpts);
+      } else if (isSummaryLod) {
+        cardEl = buildSummaryLodNode(n, cardOpts);
       } else if (isMindmap) {
         cardEl = n.isRoot ? buildMindMapRootNode(n, cardOpts) : buildMindMapMemberNode(n, cardOpts);
       } else if (state.cardDensity === 'compact') {
@@ -7467,9 +7626,9 @@ window.__INITIAL_COMPACT__ = [];
 
   function scheduleCullIfNeeded() {
     if (!state.lastLayout) return;
-    const wantsOverview = state.viewport.scale < LOD_THRESHOLD;
-    const crossedLod = (wantsOverview && state.lodMode !== 'overview') || (!wantsOverview && state.lodMode === 'overview');
-    if (!crossedLod && (wantsOverview || state.lastLayout.nodes.length <= 250)) return;
+    const wantsLod = getLodModeForScale(state.viewport.scale);
+    const crossedLod = wantsLod !== state.lodMode;
+    if (!crossedLod && (wantsLod === 'overview' || state.lastLayout.nodes.length <= 250)) return;
     if (!crossedLod) {
       const dx = Math.abs(state.viewport.tx - state.cullAnchor.tx);
       const dy = Math.abs(state.viewport.ty - state.cullAnchor.ty);
@@ -13136,12 +13295,11 @@ window.__INITIAL_COMPACT__ = [];
       if (newK === oldK) return;
       const wx = (mx - state.viewport.tx) / oldK;
       const wy = (my - state.viewport.ty) / oldK;
-      const wasOverview = oldK < LOD_THRESHOLD;
-      const nowOverview = newK < LOD_THRESHOLD;
+      const crossedLod = getLodModeForScale(oldK) !== getLodModeForScale(newK);
       state.viewport.scale = newK;
       state.viewport.tx = mx - wx * newK;
       state.viewport.ty = my - wy * newK;
-      if (wasOverview !== nowOverview) {
+      if (crossedLod) {
         renderTreeSvg(false);
       } else {
         applyViewportTransformOnly();
@@ -13409,7 +13567,7 @@ window.__INITIAL_COMPACT__ = [];
       if (newK === oldK) return;
       const wx = (cx - state.viewport.tx) / oldK;
       const wy = (cy - state.viewport.ty) / oldK;
-      const crossed = (oldK < LOD_THRESHOLD) !== (newK < LOD_THRESHOLD);
+      const crossed = getLodModeForScale(oldK) !== getLodModeForScale(newK);
       state.viewport.scale = newK;
       state.viewport.tx = cx - wx * newK;
       state.viewport.ty = cy - wy * newK;
