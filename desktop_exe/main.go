@@ -34,6 +34,7 @@ type DesktopServer struct {
 	docFileName          string
 	isDirty              bool
 	recoveredAfterUpdate bool
+	hasPendingRecovery   bool
 	progress             *UpdateProgressTracker
 	hub                  *CollabHub
 }
@@ -49,6 +50,65 @@ func newDesktopServer(cfgDir, githubApiBase, testOutDir, testOpenFile string, te
 		docFileName:       "",
 		progress:          &UpdateProgressTracker{},
 		hub:               newCollabHub(),
+	}
+}
+
+func (s *DesktopServer) loadInitialDocument(argPath string) {
+	// Priority 1: CLI dragged/double-clicked file
+	loadedInitial := false
+	if strings.TrimSpace(argPath) != "" {
+		if st, err := os.Stat(argPath); err == nil && !st.IsDir() {
+			if recs, err := ReadDocumentFile(argPath); err == nil {
+				s.records = recs
+				s.docFilePath = argPath
+				s.docFileName = filepath.Base(argPath)
+				s.isDirty = false
+				loadedInitial = true
+				ensureInitialBaseline(s.cfgDir, recs, "")
+				cfg := loadAppConfig(s.cfgDir)
+				cfg.LastDocPath = argPath
+				_ = saveAppConfig(s.cfgDir, cfg)
+			}
+		}
+	}
+
+	// Priority 2: Durable post-update pending recovery (works on BOTH auto-restart AND manual double-click!)
+	// Never deletes pending_recovery.json until user saves/opens/dismisses unless clean AND backing disk file is intact.
+	if !loadedInitial {
+		if rec, err := peekPendingRecovery(s.cfgDir); err == nil && rec != nil && len(rec.Records) > 0 {
+			s.records = rec.Records
+			s.isDirty = rec.IsDirty
+			s.docFilePath = rec.DocFilePath
+			s.docFileName = rec.DocFileName
+			if s.docFileName == "" && s.docFilePath != "" {
+				s.docFileName = filepath.Base(s.docFilePath)
+			}
+			s.recoveredAfterUpdate = true
+			s.hasPendingRecovery = true
+			loadedInitial = true
+			if !rec.IsDirty && strings.TrimSpace(rec.DocFilePath) != "" {
+				if st, statErr := os.Stat(rec.DocFilePath); statErr == nil && !st.IsDir() {
+					clearPendingRecovery(s.cfgDir)
+					s.hasPendingRecovery = false
+				}
+			}
+		}
+	}
+
+	// Priority 3: Automatically reopen last opened/saved local document (still strictly manual Ctrl+S save!)
+	if !loadedInitial {
+		cfg := loadAppConfig(s.cfgDir)
+		if strings.TrimSpace(cfg.LastDocPath) != "" {
+			if st, err := os.Stat(cfg.LastDocPath); err == nil && !st.IsDir() {
+				if recs, err := ReadDocumentFile(cfg.LastDocPath); err == nil {
+					s.records = recs
+					s.docFilePath = cfg.LastDocPath
+					s.docFileName = filepath.Base(cfg.LastDocPath)
+					s.isDirty = false
+					ensureInitialBaseline(s.cfgDir, recs, "")
+				}
+			}
+		}
 	}
 }
 
@@ -84,6 +144,7 @@ func (s *DesktopServer) routes() http.Handler {
 			"fileName":             s.docFileName,
 			"isDirty":              s.isDirty,
 			"recoveredAfterUpdate": s.recoveredAfterUpdate,
+			"hasPendingRecovery":   s.hasPendingRecovery,
 			"collabConfig": map[string]any{
 				"mode":     cfg.CollabMode,
 				"url":      cfg.CollabUrl,
@@ -148,12 +209,14 @@ func (s *DesktopServer) routes() http.Handler {
 		cfg := loadAppConfig(s.cfgDir)
 		cfg.LastDocPath = chosen
 		_ = saveAppConfig(s.cfgDir, cfg)
+		clearPendingRecovery(s.cfgDir)
 
 		s.mu.Lock()
 		s.records = recs
 		s.docFilePath = chosen
 		s.docFileName = filepath.Base(chosen)
 		s.isDirty = false
+		s.hasPendingRecovery = false
 		s.mu.Unlock()
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok":       true,
@@ -223,12 +286,14 @@ func (s *DesktopServer) routes() http.Handler {
 		cfg := loadAppConfig(s.cfgDir)
 		cfg.LastDocPath = target
 		_ = saveAppConfig(s.cfgDir, cfg)
+		clearPendingRecovery(s.cfgDir)
 
 		s.mu.Lock()
 		s.records = normalizeRecords(req.Records)
 		s.docFilePath = target
 		s.docFileName = filepath.Base(target)
 		s.isDirty = false
+		s.hasPendingRecovery = false
 		s.mu.Unlock()
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok":       true,
@@ -262,18 +327,28 @@ func (s *DesktopServer) routes() http.Handler {
 		cfg := loadAppConfig(s.cfgDir)
 		cfg.LastDocPath = chosen
 		_ = saveAppConfig(s.cfgDir, cfg)
+		clearPendingRecovery(s.cfgDir)
 
 		s.mu.Lock()
 		s.records = normalizeRecords(req.Records)
 		s.docFilePath = chosen
 		s.docFileName = filepath.Base(chosen)
 		s.isDirty = false
+		s.hasPendingRecovery = false
 		s.mu.Unlock()
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok":       true,
 			"filePath": chosen,
 			"fileName": filepath.Base(chosen),
 		})
+	})
+
+	mux.HandleFunc("/api/recovery/dismiss", func(w http.ResponseWriter, r *http.Request) {
+		clearPendingRecovery(s.cfgDir)
+		s.mu.Lock()
+		s.hasPendingRecovery = false
+		s.mu.Unlock()
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 	})
 
 	mux.HandleFunc("/api/save-png", func(w http.ResponseWriter, r *http.Request) {
@@ -431,6 +506,18 @@ func (s *DesktopServer) routes() http.Handler {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效更新请求"})
 			return
 		}
+		s.mu.Lock()
+		if len(req.UnsavedRecords) == 0 && len(s.records) > 0 {
+			req.UnsavedRecords = append([]MemberRecord(nil), s.records...)
+			if strings.TrimSpace(req.DocFilePath) == "" {
+				req.DocFilePath = s.docFilePath
+			}
+			if strings.TrimSpace(req.DocFileName) == "" {
+				req.DocFileName = s.docFileName
+			}
+			req.IsDocDirty = req.IsDocDirty || s.isDirty
+		}
+		s.mu.Unlock()
 		cfg := loadAppConfig(s.cfgDir)
 		if err := PerformSelfUpdateWithProgress(req, cfg, s.cfgDir, s.testSimSelfUpdate, s.progress); err != nil {
 			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
@@ -781,52 +868,12 @@ func main() {
 		srv.geoApiEndpoint = strings.TrimSpace(*geoApiUrl)
 	}
 
-	// Priority 1: CLI dragged/double-clicked file
-	loadedInitial := false
+	_ = *recoverFlag // kept for CLI backward compatibility; Priority 2 now recovers pending_recovery.json even on manual double-click!
+	argPath := ""
 	if flag.NArg() > 0 {
-		argPath := flag.Arg(0)
-		if st, err := os.Stat(argPath); err == nil && !st.IsDir() {
-			if recs, err := ReadDocumentFile(argPath); err == nil {
-				srv.records = recs
-				srv.docFilePath = argPath
-				srv.docFileName = filepath.Base(argPath)
-				srv.isDirty = false
-				loadedInitial = true
-				ensureInitialBaseline(cfgDir, recs, "")
-				cfg := loadAppConfig(cfgDir)
-				cfg.LastDocPath = argPath
-				_ = saveAppConfig(cfgDir, cfg)
-			}
-		}
+		argPath = flag.Arg(0)
 	}
-
-	// Priority 2: Post-self-update pending recovery (100% restores unsaved edits & original file path)
-	if !loadedInitial && *recoverFlag {
-		if rec, err := consumePendingRecovery(cfgDir); err == nil && rec != nil {
-			srv.records = rec.Records
-			srv.isDirty = rec.IsDirty
-			srv.docFilePath = rec.DocFilePath
-			srv.docFileName = rec.DocFileName
-			srv.recoveredAfterUpdate = true
-			loadedInitial = true
-		}
-	}
-
-	// Priority 3: Automatically reopen last opened/saved local document (still strictly manual Ctrl+S save!)
-	if !loadedInitial {
-		cfg := loadAppConfig(cfgDir)
-		if strings.TrimSpace(cfg.LastDocPath) != "" {
-			if st, err := os.Stat(cfg.LastDocPath); err == nil && !st.IsDir() {
-				if recs, err := ReadDocumentFile(cfg.LastDocPath); err == nil {
-					srv.records = recs
-					srv.docFilePath = cfg.LastDocPath
-					srv.docFileName = filepath.Base(cfg.LastDocPath)
-					srv.isDirty = false
-					ensureInitialBaseline(cfgDir, recs, "")
-				}
-			}
-		}
-	}
+	srv.loadInitialDocument(argPath)
 
 	addr := fmt.Sprintf("127.0.0.1:%d", *port)
 	ln, err := net.Listen("tcp", addr)

@@ -193,7 +193,7 @@ func savePendingRecovery(cfgDir string, rec PendingRecovery) error {
 	return atomicWriteFile(filepath.Join(cfgDir, "pending_recovery.json"), b, 0o600)
 }
 
-func consumePendingRecovery(cfgDir string) (*PendingRecovery, error) {
+func peekPendingRecovery(cfgDir string) (*PendingRecovery, error) {
 	p := filepath.Join(cfgDir, "pending_recovery.json")
 	raw, err := os.ReadFile(p)
 	if err != nil {
@@ -203,9 +203,21 @@ func consumePendingRecovery(cfgDir string) (*PendingRecovery, error) {
 	if err := json.Unmarshal(raw, &rec); err != nil {
 		return nil, err
 	}
-	_ = os.Remove(p)
 	rec.Records = normalizeRecords(rec.Records)
 	return &rec, nil
+}
+
+func clearPendingRecovery(cfgDir string) {
+	_ = os.Remove(filepath.Join(cfgDir, "pending_recovery.json"))
+}
+
+func consumePendingRecovery(cfgDir string) (*PendingRecovery, error) {
+	rec, err := peekPendingRecovery(cfgDir)
+	if err != nil {
+		return nil, err
+	}
+	clearPendingRecovery(cfgDir)
+	return rec, nil
 }
 
 func saveAutoBackup(cfgDir string, reason string, docName string, records []MemberRecord) (string, error) {

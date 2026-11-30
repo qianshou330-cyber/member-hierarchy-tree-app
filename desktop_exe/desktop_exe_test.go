@@ -566,3 +566,113 @@ func TestBootstrapEmbeddedWorkspaceAndGeoIPCacheSynthetic(t *testing.T) {
 		t.Fatalf("expected 1 remote batch call and 3 disk cache hits, got calls=%d hits=%d", geoCalls, gOut2.CachedHits)
 	}
 }
+
+func TestSelfUpdateRecoverySurvivesDoubleRestartAndManualLaunch(t *testing.T) {
+	fakeExe := append([]byte("MZ"), bytes.Repeat([]byte("V122"), 256)...)
+	sum := sha256.Sum256(fakeExe)
+	fakeSha := hex.EncodeToString(sum[:])
+	dlSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(fakeExe)
+	}))
+	defer dlSrv.Close()
+
+	cfgDir1 := t.TempDir()
+	diskFile := filepath.Join(cfgDir1, "team_disk.xlsx")
+	origDiskRecs := []MemberRecord{
+		{Phone: "13800001101", Parent: "代理01A线", Name: "原名老张", Deposit: 10000},
+	}
+	if err := WriteDocumentFile(diskFile, origDiskRecs); err != nil {
+		t.Fatalf("write orig disk file failed: %v", err)
+	}
+	editedUnsaved := []MemberRecord{
+		{Phone: "13800001101", Parent: "代理01A线", Name: "未保存新名张总", Deposit: 18888, Note: "[#blue:📌江苏·南京]"},
+		{Phone: "13800001102", Parent: "13800001101", Name: "新加未保存下级", Deposit: 5000},
+	}
+	cfg1 := loadAppConfig(cfgDir1)
+	if err := PerformSelfUpdateWithProgress(SelfUpdateRequest{
+		DownloadUrl:    dlSrv.URL + "/app.exe",
+		SHA256:         fakeSha,
+		TargetVersion:  "v1.2.2",
+		UnsavedRecords: editedUnsaved,
+		IsDocDirty:     true,
+		DocFilePath:    diskFile,
+		DocFileName:    "team_disk.xlsx",
+	}, cfg1, cfgDir1, true, nil); err != nil {
+		t.Fatalf("scenario 1 self-update failed: %v", err)
+	}
+
+	s1 := newDesktopServer(cfgDir1, "", cfgDir1, "", true)
+	s1.loadInitialDocument("")
+	if len(s1.records) != 2 || s1.records[0].Name != "未保存新名张总" || !s1.isDirty || !s1.hasPendingRecovery {
+		t.Fatalf("restart #1 failed to recover dirty edits: len=%d dirty=%v pend=%v", len(s1.records), s1.isDirty, s1.hasPendingRecovery)
+	}
+	s2 := newDesktopServer(cfgDir1, "", cfgDir1, "", true)
+	s2.loadInitialDocument("")
+	if len(s2.records) != 2 || s2.records[0].Name != "未保存新名张总" || !s2.isDirty || !s2.hasPendingRecovery {
+		t.Fatalf("restart #2 lost unsaved edits: len=%d dirty=%v", len(s2.records), s2.isDirty)
+	}
+	ts2 := httptest.NewServer(s2.routes())
+	saveBody, _ := json.Marshal(map[string]any{"filePath": diskFile, "records": s2.records})
+	resp, err := http.Post(ts2.URL+"/api/save-file", "application/json", bytes.NewReader(saveBody))
+	if err != nil {
+		t.Fatalf("save-file failed: %v", err)
+	}
+	resp.Body.Close()
+	ts2.Close()
+	if _, err := os.Stat(filepath.Join(cfgDir1, "pending_recovery.json")); !os.IsNotExist(err) {
+		t.Fatalf("expected pending_recovery.json cleared after Ctrl+S save")
+	}
+
+	cfgDir2 := t.TempDir()
+	droppedRecs := []MemberRecord{
+		{Phone: "13900002201", Parent: "代理02A线", Name: "拖放用户", Deposit: 9900},
+	}
+	if err := PerformSelfUpdateWithProgress(SelfUpdateRequest{
+		DownloadUrl:    dlSrv.URL + "/app.exe",
+		SHA256:         fakeSha,
+		TargetVersion:  "v1.2.2",
+		UnsavedRecords: droppedRecs,
+		IsDocDirty:     false,
+		DocFilePath:    "",
+		DocFileName:    "拖入表.xlsx",
+	}, loadAppConfig(cfgDir2), cfgDir2, true, nil); err != nil {
+		t.Fatalf("scenario 2 self-update failed: %v", err)
+	}
+	d1 := newDesktopServer(cfgDir2, "", cfgDir2, "", true)
+	d1.loadInitialDocument("")
+	if len(d1.records) != 1 || d1.records[0].Name != "拖放用户" || d1.docFilePath == "" {
+		t.Fatalf("drag-drop restart #1 lost data: len=%d path=%q", len(d1.records), d1.docFilePath)
+	}
+	d2 := newDesktopServer(cfgDir2, "", cfgDir2, "", true)
+	d2.loadInitialDocument("")
+	if len(d2.records) != 1 || d2.records[0].Name != "拖放用户" {
+		t.Fatalf("drag-drop restart #2 dropped to blank welcome screen! len=%d", len(d2.records))
+	}
+
+	cfgDir3 := t.TempDir()
+	existingFile := filepath.Join(cfgDir3, "existing_last.xlsx")
+	if err := WriteDocumentFile(existingFile, origDiskRecs); err != nil {
+		t.Fatalf("write existing file failed: %v", err)
+	}
+	cfg3 := loadAppConfig(cfgDir3)
+	cfg3.LastDocPath = existingFile
+	_ = saveAppConfig(cfgDir3, cfg3)
+	if err := PerformSelfUpdateWithProgress(SelfUpdateRequest{
+		DownloadUrl:    dlSrv.URL + "/app.exe",
+		SHA256:         fakeSha,
+		TargetVersion:  "v1.2.2",
+		UnsavedRecords: []MemberRecord{},
+		IsDocDirty:     false,
+	}, cfg3, cfgDir3, true, nil); err != nil {
+		t.Fatalf("scenario 3 self-update failed: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(cfgDir3, "pending_recovery.json")); !os.IsNotExist(err) {
+		t.Fatalf("empty-screen update must NOT create pending_recovery.json")
+	}
+	e1 := newDesktopServer(cfgDir3, "", cfgDir3, "", true)
+	e1.loadInitialDocument("")
+	if len(e1.records) != 1 || e1.records[0].Name != "原名老张" {
+		t.Fatalf("empty-screen update masked existing LastDocPath! len=%d", len(e1.records))
+	}
+}

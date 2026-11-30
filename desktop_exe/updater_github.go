@@ -396,24 +396,54 @@ func PerformSelfUpdateWithProgress(
 		return fmt.Errorf("缺少新版下载地址")
 	}
 
-	// Stage 1: Dual backup (permanent timestamped backup + pending_recovery.json) BEFORE touching binary
+	// Stage 1: Dual backup (permanent timestamped backup + durable pending_recovery.json) BEFORE touching binary
 	setP("backup", 10, 0, 0, "1/4 正在自动备份本地数据与未保存修改…", false, "")
-	if len(req.UnsavedRecords) > 0 {
-		if _, err := saveAutoBackup(cfgDir, "pre_update", req.DocFileName, req.UnsavedRecords); err != nil {
+	normRecs := normalizeRecords(req.UnsavedRecords)
+	if len(normRecs) > 0 {
+		docPath := strings.TrimSpace(req.DocFilePath)
+		docName := strings.TrimSpace(req.DocFileName)
+		if _, err := saveAutoBackup(cfgDir, "pre_update", docName, normRecs); err != nil {
 			setP("error", 10, 0, 0, err.Error(), false, err.Error())
 			return fmt.Errorf("创建更新前本地备份失败：%w", err)
 		}
-	}
-	if err := savePendingRecovery(cfgDir, PendingRecovery{
-		Records:     req.UnsavedRecords,
-		IsDirty:     req.IsDocDirty,
-		DocFilePath: req.DocFilePath,
-		DocFileName: req.DocFileName,
-		FromVersion: AppVersion,
-		SavedAt:     nowDateTimeStr(),
-	}); err != nil {
-		setP("error", 10, 0, 0, err.Error(), false, err.Error())
-		return fmt.Errorf("保存未保存草稿快照失败：%w", err)
+		// Unbound session (e.g. drag-dropped file, collab room, or legacy embedded EXE without LastDocPath):
+		// persist a durable 5-sheet workbook under %APPDATA% so multiple restarts can NEVER drop back to a blank screen!
+		if docPath == "" {
+			recoveredPath := filepath.Join(cfgDir, "recovered_workspace.xlsx")
+			if err := WriteDocumentFile(recoveredPath, normRecs); err != nil {
+				setP("error", 10, 0, 0, err.Error(), false, err.Error())
+				return fmt.Errorf("落盘更新前工作区副本失败：%w", err)
+			}
+			docPath = recoveredPath
+			if docName == "" || docName == "空白工作区" || docName == "内置初始数据" {
+				docName = filepath.Base(recoveredPath)
+			}
+			curCfg := loadAppConfig(cfgDir)
+			if strings.TrimSpace(curCfg.LastDocPath) == "" {
+				curCfg.LastDocPath = recoveredPath
+				_ = saveAppConfig(cfgDir, curCfg)
+			} else if st, statErr := os.Stat(curCfg.LastDocPath); statErr != nil || st.IsDir() {
+				curCfg.LastDocPath = recoveredPath
+				_ = saveAppConfig(cfgDir, curCfg)
+			}
+		} else if st, statErr := os.Stat(docPath); statErr == nil && !st.IsDir() {
+			curCfg := loadAppConfig(cfgDir)
+			if curCfg.LastDocPath != docPath {
+				curCfg.LastDocPath = docPath
+				_ = saveAppConfig(cfgDir, curCfg)
+			}
+		}
+		if err := savePendingRecovery(cfgDir, PendingRecovery{
+			Records:     normRecs,
+			IsDirty:     req.IsDocDirty,
+			DocFilePath: docPath,
+			DocFileName: docName,
+			FromVersion: AppVersion,
+			SavedAt:     nowDateTimeStr(),
+		}); err != nil {
+			setP("error", 10, 0, 0, err.Error(), false, err.Error())
+			return fmt.Errorf("保存未保存草稿快照失败：%w", err)
+		}
 	}
 
 	// Stage 2: Streaming download with S3-safe CheckRedirect & 180s timeout

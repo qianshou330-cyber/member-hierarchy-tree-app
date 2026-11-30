@@ -1339,6 +1339,22 @@ def _build_html_body(mode: str) -> str:
     </div>
   </header>
 
+  <!-- Durable Post-Update Unsaved Draft Recovery Banner (Stays visible until user saves or dismisses) -->
+  <div
+    data-testid="pending-recovery-banner"
+    id="pending-recovery-banner"
+    role="status"
+    class="hidden shrink-0 px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 min-w-0 max-w-full overflow-x-hidden border-b border-[var(--border,#e2e8f0)]"
+    style="background-color: color-mix(in srgb, var(--warning, #d97706) 15%, var(--card, #ffffff));"
+  >
+    <div id="pending-recovery-text" class="font-semibold text-[var(--foreground,#0f172a)] min-w-0 max-w-full"></div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" data-testid="btn-recovery-save-now" id="btn-recovery-save-now" class="pill-btn btn-primary">💾 立即保存到本地 (Ctrl+S)</button>
+      <button type="button" data-testid="btn-recovery-save-as" id="btn-recovery-save-as" class="pill-btn">📄 另存为</button>
+      <button type="button" data-testid="btn-recovery-dismiss" id="btn-recovery-dismiss" class="pill-btn">✕ 忽略草稿</button>
+    </div>
+  </div>
+
   <!-- GitHub Software Update Banner (Desktop EXE - Public Zero-Data Repo, No Token Required) -->
   <div
     data-testid="gh-app-update-banner"
@@ -5069,7 +5085,7 @@ def _build_app_js() -> str:
     docFileName: '空白工作区',
     isDocDirty: false,
     isSelfUpdating: false,
-    appVersion: 'v1.2.0',
+    appVersion: 'v1.2.2',
     ghAppUpdate: null,
     ghDataUpdate: null,
     pendingGhMerge: null,
@@ -5314,6 +5330,10 @@ def _build_app_js() -> str:
 
   function markDocDirty(dirty, fileName, filePath) {
     state.isDocDirty = !!dirty;
+    if (!state.isDocDirty) {
+      const rb = document.getElementById('pending-recovery-banner');
+      if (rb) rb.classList.add('hidden');
+    }
     if (fileName !== undefined) state.docFileName = fileName || '空白工作区';
     if (filePath !== undefined) state.docFilePath = filePath || '';
     const badge = document.getElementById('doc-filename-badge');
@@ -9725,7 +9745,14 @@ def _build_app_js() -> str:
       return true;
     }
 
-    const ok = await commitMemberFields(phone, updates, '原位编辑 ' + phone);
+    const okPromise = commitMemberFields(phone, updates, '原位编辑 ' + phone);
+    state.pendingInlineCommitPromise = okPromise;
+    let ok = false;
+    try {
+      ok = await okPromise;
+    } finally {
+      if (state.pendingInlineCommitPromise === okPromise) state.pendingInlineCommitPromise = null;
+    }
     if (ok) {
       let rollupNote = '';
       if (state.metrics && state.metrics.byPhone[phone]) {
@@ -12186,7 +12213,20 @@ def _build_app_js() -> str:
     if (btn) btn.disabled = true;
     state.isSelfUpdating = true;
     if (modal) modal.classList.remove('hidden');
-    renderUpdateProgressUi({ active: true, stage: 'backup', percent: 5, message: '1/4 正在创建双重本地备份…' });
+    renderUpdateProgressUi({ active: true, stage: 'backup', percent: 5, message: '1/4 正在保存当前编辑并创建双重本地备份…' });
+
+    // Flush any in-progress inline card editor (including mousedown-triggered async collab commit) or dirty drawer!
+    try {
+      if (state.inlineEdit) {
+        await closeInlineCardEditor(true);
+      }
+      if (state.pendingInlineCommitPromise) {
+        await state.pendingInlineCommitPromise;
+      }
+      if (state.isDrawerOpen && state.isDrawerDirty) {
+        await saveDrawerForm();
+      }
+    } catch (_flushErr) {}
 
     if (state.updProgressTimer) window.clearInterval(state.updProgressTimer);
     state.updProgressTimer = window.setInterval(async () => {
@@ -13865,6 +13905,14 @@ def _build_app_js() -> str:
       const b = document.getElementById('gh-app-update-banner');
       if (b) b.classList.add('hidden');
     });
+    bindClick('btn-recovery-save-now', () => desktopSaveFile());
+    bindClick('btn-recovery-save-as', () => desktopSaveAsFile());
+    bindClick('btn-recovery-dismiss', async () => {
+      try { await desktopApi('/api/recovery/dismiss', {}); } catch (_e) {}
+      const b = document.getElementById('pending-recovery-banner');
+      if (b) b.classList.add('hidden');
+      showToast('已忽略本次更新恢复草稿提醒（历史自动备份仍永久保留在设置中）');
+    });
     bindClick('btn-gh-pull-merge', desktopPullGithubData);
     bindClick('btn-gh-dismiss-data', () => {
       const b = document.getElementById('gh-data-update-banner');
@@ -15189,8 +15237,19 @@ def _build_app_js() -> str:
               }
             } catch (_be) {}
           }
+          if (res.hasPendingRecovery) {
+            const rb = document.getElementById('pending-recovery-banner');
+            const rt = document.getElementById('pending-recovery-text');
+            if (rt) {
+              rt.textContent = '🛡️ 已从更新前持久快照完整恢复 ' + state.records.length + ' 条会员数据' +
+                (res.isDirty ? '（含未保存修改，重复重启亦不丢失，请按 Ctrl+S 保存到本地表格）' : '（当前来自更新前工作区副本，可点「另存为」保存到您指定的目录）');
+            }
+            if (rb) rb.classList.remove('hidden');
+          }
           if (res.recoveredAfterUpdate) {
-            showToast('🎉 软件已自动更新至 ' + state.appVersion + '，并已完整恢复您更新前未保存的编辑进度！');
+            showToast(res.isDirty
+              ? ('🎉 软件已自动更新至 ' + state.appVersion + '，并已完整恢复您更新前未保存的编辑进度（请按 Ctrl+S 保存）！')
+              : ('🎉 软件已自动更新至 ' + state.appVersion + '，原有 ' + state.records.length + ' 条数据已完整载入！'));
           }
         }
       } catch (_err) {}
