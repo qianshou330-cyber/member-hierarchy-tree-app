@@ -149,10 +149,13 @@ func (s *DesktopServer) routes() http.Handler {
 			"recoveredAfterUpdate": s.recoveredAfterUpdate,
 			"hasPendingRecovery":   s.hasPendingRecovery,
 			"collabConfig": map[string]any{
-				"mode":     cfg.CollabMode,
-				"url":      cfg.CollabUrl,
-				"hasKey":   cfg.CollabKey != "",
-				"nickname": cfg.CollabNickname,
+				"mode":                cfg.CollabMode,
+				"url":                 cfg.CollabUrl,
+				"key":                 cfg.CollabKey,
+				"hasKey":              cfg.CollabKey != "",
+				"nickname":            cfg.CollabNickname,
+				"autoConnectDisabled": cfg.CollabAutoConnectDisabled,
+				"autoConnect":         cfg.CollabMode == "lan" && strings.TrimSpace(cfg.CollabUrl) != "" && strings.TrimSpace(cfg.CollabKey) != "" && !cfg.CollabAutoConnectDisabled,
 			},
 			"hostStatus": s.hub.Status(),
 		})
@@ -613,37 +616,58 @@ func (s *DesktopServer) routes() http.Handler {
 		writeJSON(w, http.StatusOK, res)
 	})
 
-	// Multi-user Real-Time Collaboration Room endpoints (Google Sheets + Built-in LAN/Server SSE Hub)
+	// Multi-user Real-Time Collaboration Room endpoints (Cloud Server + Built-in LAN SSE Hub + Google Sheets)
 	mux.HandleFunc("/api/collab/config", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 			cfg := loadAppConfig(s.cfgDir)
 			writeJSON(w, http.StatusOK, map[string]any{
 				"ok": true,
 				"config": map[string]any{
-					"mode":     cfg.CollabMode,
-					"url":      cfg.CollabUrl,
-					"key":      cfg.CollabKey,
-					"nickname": cfg.CollabNickname,
+					"mode":                cfg.CollabMode,
+					"url":                 cfg.CollabUrl,
+					"key":                 cfg.CollabKey,
+					"nickname":            cfg.CollabNickname,
+					"autoConnectDisabled": cfg.CollabAutoConnectDisabled,
+					"autoConnect":         cfg.CollabMode == "lan" && strings.TrimSpace(cfg.CollabUrl) != "" && strings.TrimSpace(cfg.CollabKey) != "" && !cfg.CollabAutoConnectDisabled,
 				},
 				"hostStatus": s.hub.Status(),
 			})
 			return
 		}
 		var req struct {
-			Mode     string `json:"mode"`
-			Url      string `json:"url"`
-			Key      string `json:"key"`
-			Nickname string `json:"nickname"`
+			Mode                string `json:"mode"`
+			Url                 string `json:"url"`
+			Key                 string `json:"key"`
+			Nickname            string `json:"nickname"`
+			AutoConnectDisabled *bool  `json:"autoConnectDisabled"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效协作配置"})
 			return
 		}
 		cfg := loadAppConfig(s.cfgDir)
-		cfg.CollabMode = strings.TrimSpace(req.Mode)
-		cfg.CollabUrl = strings.TrimSpace(req.Url)
-		cfg.CollabKey = strings.TrimSpace(req.Key)
-		cfg.CollabNickname = strings.TrimSpace(req.Nickname)
+		if req.AutoConnectDisabled != nil {
+			cfg.CollabAutoConnectDisabled = *req.AutoConnectDisabled
+		}
+		if req.AutoConnectDisabled == nil || !*req.AutoConnectDisabled {
+			if strings.TrimSpace(req.Mode) != "" {
+				cfg.CollabMode = strings.TrimSpace(req.Mode)
+			}
+			if strings.TrimSpace(req.Url) != "" {
+				cfg.CollabUrl = strings.TrimRight(strings.TrimSpace(req.Url), "/")
+			}
+			if strings.TrimSpace(req.Key) != "" {
+				cfg.CollabKey = strings.TrimSpace(req.Key)
+			}
+			if strings.TrimSpace(req.Nickname) != "" {
+				cfg.CollabNickname = strings.TrimSpace(req.Nickname)
+			}
+			if req.AutoConnectDisabled == nil && cfg.CollabMode != "" {
+				cfg.CollabAutoConnectDisabled = false
+			}
+		} else if strings.TrimSpace(req.Nickname) != "" {
+			cfg.CollabNickname = strings.TrimSpace(req.Nickname)
+		}
 		if cfg.CollabMode == "gsheet" && cfg.CollabUrl != "" {
 			cfg.GsheetUrl = cfg.CollabUrl
 			if cfg.CollabKey != "" {
@@ -652,6 +676,73 @@ func (s *DesktopServer) routes() http.Handler {
 		}
 		_ = saveAppConfig(s.cfgDir, cfg)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	})
+
+	// Proxy cloud share-link management & redemption from Desktop EXE frontend without CORS restrictions
+	mux.HandleFunc("/api/collab/proxy-share", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			ServerUrl string         `json:"serverUrl"`
+			Endpoint  string         `json:"endpoint"` // "info" | "reset" | "toggle" | "redeem"
+			Body      map[string]any `json:"body"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效分享请求"})
+			return
+		}
+		target := strings.TrimRight(strings.TrimSpace(req.ServerUrl), "/")
+		if target == "" {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": "缺少云服务器地址"})
+			return
+		}
+		ep := strings.ToLower(strings.TrimSpace(req.Endpoint))
+		if ep != "info" && ep != "reset" && ep != "toggle" && ep != "redeem" {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "不支持的分享接口：" + ep})
+			return
+		}
+		if req.Body == nil {
+			req.Body = map[string]any{}
+		}
+		b, _ := json.Marshal(req.Body)
+		client := &http.Client{Timeout: 15 * time.Second}
+		resp, err := client.Post(target+"/api/share/"+ep, "application/json", bytes.NewReader(b))
+		if err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": "连接云服务器失败：" + err.Error()})
+			return
+		}
+		defer resp.Body.Close()
+		raw, _ := io.ReadAll(resp.Body)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(resp.StatusCode)
+		_, _ = w.Write(raw)
+	})
+
+	// Silently cache latest cloud-synced snapshot to local_workspace.xlsx for seamless offline resilience
+	mux.HandleFunc("/api/doc/mirror-cloud", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Records []MemberRecord `json:"records"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "无效请求"})
+			return
+		}
+		norm := normalizeRecords(req.Records)
+		if len(norm) == 0 {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": true, "skipped": true})
+			return
+		}
+		cachePath := filepath.Join(s.cfgDir, "local_workspace.xlsx")
+		if err := WriteDocumentFile(cachePath, norm); err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "message": err.Error()})
+			return
+		}
+		s.mu.Lock()
+		s.records = norm
+		if s.docFilePath == "" {
+			s.docFilePath = cachePath
+			s.docFileName = "local_workspace.xlsx"
+		}
+		s.mu.Unlock()
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "rowCount": len(norm)})
 	})
 
 	mux.HandleFunc("/api/collab/host-start", func(w http.ResponseWriter, r *http.Request) {
@@ -842,7 +933,7 @@ func main() {
 	roomKeyFlag := flag.String("room-key", "", "Room/access key (prefer MHT_ROOM_KEY env var in production)")
 	dataDirFlag := flag.String("data-dir", "", "Persistent data directory for --serve-web-hub (master.xlsx, ip_geo_cache.json, backups/)")
 	dataFileFlag := flag.String("data-file", "", "Excel/JSON backing file for standalone --serve-collab-hub or --serve-web-hub")
-	publicURLFlag := flag.String("public-url", "", "Public base URL (e.g. http://177.201.235.194:18888) for desktop invite codes")
+	publicURLFlag := flag.String("public-url", "", "Public base URL (e.g. http://your-server-ip:18888) for desktop invite codes")
 	configDirFlag := flag.String("config-dir", "", "Override AppData config directory")
 	testOutDir := flag.String("test-out-dir", "", "Directory for headless save dialogs")
 	testOpenFile := flag.String("test-open-file", "", "File path for headless open dialog")

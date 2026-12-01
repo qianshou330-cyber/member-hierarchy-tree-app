@@ -455,7 +455,7 @@ body {
 #tree-svg.marquee-selecting { cursor: crosshair; }
 #tree-svg text, .text-measure-svg text {
   font-variant-numeric: tabular-nums;
-  text-rendering: geometricPrecision;
+  text-rendering: auto;
   user-select: none;
 }
 .tree-card-group { cursor: pointer; }
@@ -1115,7 +1115,7 @@ body {
   </div>
   <!-- Compact Top Header -->
   <header class="shrink-0 bg-[var(--card,#ffffff)] border-b border-[var(--border,#e2e8f0)] px-3 py-1 flex flex-col gap-1">
-    <div id="desktop-file-bar" data-testid="desktop-file-bar" class="flex flex-wrap items-center gap-1.5 pb-1 border-b border-[var(--border,#e2e8f0)]"><button type="button" data-testid="btn-file-open" id="btn-file-open" class="pill-btn" title="打开本地 .xlsx 或 .json (Ctrl+O)">📂 打开</button><button type="button" data-testid="btn-file-save" id="btn-file-save" class="pill-btn btn-primary" title="保存到当前文件 (Ctrl+S)">💾 保存</button><button type="button" data-testid="btn-file-save-as" id="btn-file-save-as" class="pill-btn" title="另存为标准 5 工作表 Excel 或 JSON (Ctrl+Shift+S)">💾 另存为</button><button type="button" data-testid="btn-topbar-import-backend" id="btn-topbar-import-backend" class="pill-btn" style="border-color:color-mix(in srgb,var(--success,#16a34a) 45%,var(--border,#e2e8f0));color:var(--success,#15803d);font-weight:700;" title="导入后台导出的用户数据 .xlsx/.csv：自动识别新增分支与更新资金，100% 保护原姓名/地区/标签">📥 导入后台新表</button><span id="doc-filename-badge" data-testid="doc-filename-badge" class="badge badge-neutral">空白工作区</span><span id="doc-dirty-dot" data-testid="doc-dirty-dot" class="dirty-dot hidden">● 未保存</span><span id="web-server-badge" data-testid="web-server-badge" class="badge badge-pos hidden" title="所有修改已通过 50ms SSE 实时写入服务器 master.xlsx">🌐 云端权威主库 · 50ms 实时同步</span><span class="flex-1"></span><button type="button" data-testid="collab-presence-pill" id="collab-presence-pill" class="hidden" title="点击查看在线协作成员或管理协作房间">🟢 实时同步中 · 1人在线</button><button type="button" data-testid="btn-web-download-xlsx" id="btn-web-download-xlsx" class="pill-btn btn-primary hidden" title="下载服务器当前最新完整 5 工作表 Excel 主表">📥 下载最新 Excel</button><button type="button" data-testid="btn-web-copy-invite" id="btn-web-copy-invite" class="pill-btn hidden" title="获取桌面 EXE 一键接入本服务器的实时协作邀请码">📋 复制桌面版邀请码</button><button type="button" data-testid="btn-web-backups" id="btn-web-backups" class="pill-btn hidden" title="查看服务器自动快照并一键回滚">⏪ 历史备份回滚</button><button type="button" data-testid="btn-web-logout" id="btn-web-logout" class="pill-btn hidden" title="清除登录状态并退出当前会话">🚪 退出登录</button><button type="button" data-testid="btn-open-collab" id="btn-open-collab" class="pill-btn" title="多人同时打开实时同步（Google Sheets 云端 / 局域网 50ms 主机）">🌐 多人协作</button><button type="button" data-testid="btn-gh-check-update" id="btn-gh-check-update" class="pill-btn" title="检查公开软件版本（免Token）与私有源表格">🔄 检查更新</button><button type="button" data-testid="btn-open-gsheet-sync" id="btn-open-gsheet-sync" class="pill-btn" title="同步到私有 Google Sheets 云端备份">☁️ Google Sheets</button><button type="button" data-testid="btn-open-gh-settings" id="btn-open-gh-settings" class="pill-btn" title="配置软件更新、私有仓库、云端备份与历史备份恢复">⚙️ 更新与设置</button></div>
+    <div id="desktop-file-bar" data-testid="desktop-file-bar" class="flex flex-wrap items-center gap-1.5 pb-1 border-b border-[var(--border,#e2e8f0)]"><button type="button" data-testid="btn-file-open" id="btn-file-open" class="pill-btn" title="打开本地 .xlsx 或 .json (Ctrl+O)">📂 打开</button><button type="button" data-testid="btn-file-save" id="btn-file-save" class="pill-btn btn-primary" title="保存到当前文件 (Ctrl+S)">💾 保存</button><button type="button" data-testid="btn-file-save-as" id="btn-file-save-as" class="pill-btn" title="另存为标准 5 工作表 Excel 或 JSON (Ctrl+Shift+S)">💾 另存为</button><button type="button" data-testid="btn-topbar-import-backend" id="btn-topbar-import-backend" class="pill-btn" style="border-color:color-mix(in srgb,var(--success,#16a34a) 45%,var(--border,#e2e8f0));color:var(--success,#15803d);font-weight:700;" title="导入后台导出的用户数据 .xlsx/.csv：自动识别新增分支与更新资金，100% 保护原姓名/地区/标签">📥 导入后台新表</button><span id="doc-filename-badge" data-testid="doc-filename-badge" class="badge badge-neutral">空白工作区</span><span id="doc-dirty-dot" data-testid="doc-dirty-dot" class="dirty-dot hidden">● 未保存</span><span id="web-server-badge" data-testid="web-server-badge" class="badge badge-pos hidden" title="所有修改已通过 50ms SSE 实时写入服务器 master.xlsx">🌐 云端权威主库 · 50ms 实时同步</span><span id="web-readonly-badge" data-testid="web-readonly-badge" class="badge badge-warn hidden" title="当前通过仅查看只读链接进入，50ms 实时跟随最新数据但禁止修改">👁️ 仅查看只读模式</span><span class="flex-1"></span><button type="button" data-testid="btn-web-change-nick" id="btn-web-change-nick" class="pill-btn hidden" title="点击修改在线同事看到的协作昵称">👤 协作成员 ✎</button><button type="button" data-testid="collab-presence-pill" id="collab-presence-pill" class="hidden" title="点击查看在线协作成员或管理协作房间">🟢 实时同步中 · 1人在线</button><button type="button" data-testid="btn-share-collab-link" id="btn-share-collab-link" class="pill-btn btn-primary" title="一键生成免密分享链接（含同步编辑链接 + 仅查看只读链接），点开即 50ms 同步协作">🔗 分享链接</button><button type="button" data-testid="btn-web-download-xlsx" id="btn-web-download-xlsx" class="pill-btn hidden" title="下载服务器当前最新完整 5 工作表 Excel 主表">📥 下载最新 Excel</button><button type="button" data-testid="btn-web-copy-invite" id="btn-web-copy-invite" class="pill-btn hidden" title="获取桌面 EXE 一键接入本服务器的实时协作邀请码">📋 复制桌面版邀请码</button><button type="button" data-testid="btn-web-backups" id="btn-web-backups" class="pill-btn hidden" title="查看服务器自动快照并一键回滚">⏪ 历史备份回滚</button><button type="button" data-testid="btn-web-logout" id="btn-web-logout" class="pill-btn hidden" title="清除登录状态并退出当前会话">🚪 退出登录</button><button type="button" data-testid="btn-open-collab" id="btn-open-collab" class="pill-btn" title="管理专属云服务器连接、局域网主机或 Google Sheets 房间">🌐 多人协作</button><button type="button" data-testid="btn-gh-check-update" id="btn-gh-check-update" class="pill-btn" title="检查公开软件版本（免Token）与私有源表格">🔄 检查更新</button><button type="button" data-testid="btn-open-gsheet-sync" id="btn-open-gsheet-sync" class="pill-btn" title="同步到私有 Google Sheets 云端备份">☁️ Google Sheets</button><button type="button" data-testid="btn-open-gh-settings" id="btn-open-gh-settings" class="pill-btn" title="配置软件更新、私有仓库、云端备份与历史备份恢复">⚙️ 更新与设置</button></div>
     <!-- Row 1: Title + Live KPI Summary + Search + Mobile Controls Toggle -->
     <div id="header-row-1" class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 min-w-0">
       <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -2083,7 +2083,7 @@ body {
   <div data-testid="collab-room-modal" id="collab-room-modal" role="dialog" aria-modal="true" aria-label="多人实时协作房间" class="modal-backdrop hidden">
     <div class="modal-card max-w-xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2 border-b border-[var(--border,#e2e8f0)] pb-2">
-        <h3 class="text-sm font-bold">🌐 多人实时协作房间（类腾讯文档 / Google Docs 同步）</h3>
+        <h3 class="text-sm font-bold">🌐 多人实时协作（专属云服务器 50ms 实时同步）</h3>
         <button type="button" data-testid="btn-close-collab-modal" id="btn-close-collab-modal" class="pill-btn">✕</button>
       </div>
 
@@ -2091,7 +2091,8 @@ body {
       <div id="collab-modal-status-box" class="rounded-lg p-2.5 text-xs surface-secondary border border-[var(--border,#e2e8f0)] space-y-1.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="collab-modal-status" data-testid="collab-modal-status" class="font-semibold">⚪ 当前未加入协作房间（单机离线模式）</span>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-testid="btn-collab-open-share" id="btn-collab-open-share" class="pill-btn btn-primary hidden">🔗 获取分享链接</button>
             <button type="button" data-testid="btn-collab-copy-invite" id="btn-collab-copy-invite" class="pill-btn hidden">📋 复制邀请码</button>
             <button type="button" data-testid="btn-collab-disconnect" id="btn-collab-disconnect" class="pill-btn btn-danger-outline hidden">🔌 断开协作</button>
           </div>
@@ -2100,30 +2101,58 @@ body {
         <div id="collab-invite-display" data-testid="collab-invite-display" class="hidden font-semibold text-prim break-all"></div>
       </div>
 
-      <!-- Nickname & 1-Click Invite Paste -->
+      <!-- Nickname & 1-Click Share URL / Invite Paste -->
       <div class="grid grid-cols-2 gap-2 text-xs">
         <label class="flex flex-col gap-1">
           <span class="font-semibold">我的协作昵称（同事可见）*</span>
           <input type="text" id="collab-nickname" data-testid="collab-nickname" class="field-input" placeholder="如：张总 / 小李 / 王姐" />
         </label>
         <label class="flex flex-col gap-1">
-          <span class="font-semibold">⚡ 粘贴同事发来的邀请码一键加入</span>
+          <span class="font-semibold">⚡ 粘贴分享链接或邀请码一键加入</span>
           <div class="flex items-center gap-1">
-            <input type="text" id="collab-invite-input" data-testid="collab-invite-input" class="field-input flex-1" placeholder="MHT-ROOM-..." />
+            <input type="text" id="collab-invite-input" data-testid="collab-invite-input" class="field-input flex-1" placeholder="http://.../s/... 或 MHT-ROOM-..." />
             <button type="button" id="btn-collab-apply-invite" data-testid="btn-collab-apply-invite" class="pill-btn btn-primary shrink-0">加入</button>
           </div>
         </label>
       </div>
 
-      <!-- Backend Mode Tabs -->
+      <!-- Backend Mode Tabs (Cloud Server / 50ms Host is Tab 1 Default!) -->
       <div class="flex items-center gap-1.5 border-b border-[var(--border,#e2e8f0)] pb-2 text-xs">
-        <button type="button" id="collab-tab-gsheet" data-testid="collab-tab-gsheet" data-active="true" class="pill-btn">☁️ Google Sheets 云端实时房间（海外推荐）</button>
-        <button type="button" id="collab-tab-lan" data-testid="collab-tab-lan" data-active="false" class="pill-btn">🏠 局域网 / 自建 50ms 毫秒级主机</button>
+        <button type="button" id="collab-tab-lan" data-testid="collab-tab-lan" data-active="true" class="pill-btn">🚀 我的专属云服务器 / 50ms 主机（推荐）</button>
+        <button type="button" id="collab-tab-gsheet" data-testid="collab-tab-gsheet" data-active="false" class="pill-btn">☁️ Google Sheets 备用房间</button>
       </div>
 
-      <!-- Panel A: Google Sheets Real-Time Room -->
-      <div id="collab-panel-gsheet" class="space-y-2 text-xs">
-        <p class="text-muted">以团队私有 Google Sheets 为云端唯一真源（零服务器费 · 3秒高频增量同步 · 32位强口令保护 · 支持多人局部安全撤销）。</p>
+      <!-- Panel A (Default): Dedicated Cloud Server / Built-in LAN 50ms SSE Hub -->
+      <div id="collab-panel-lan" class="space-y-2.5 text-xs">
+        <div class="p-2.5 rounded-lg surface-secondary border border-[var(--border,#e2e8f0)] space-y-2">
+          <div class="font-bold text-pos">1) 连接您的专属云服务器（开机自动重连 · 50ms 全端双向同步）</div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex flex-col gap-1">
+              <span>云服务器 / 局域网主机地址</span>
+              <input type="text" id="collab-lan-url" data-testid="collab-lan-url" class="field-input" placeholder="http://您的服务器IP:18888" />
+            </label>
+            <label class="flex flex-col gap-1">
+              <span>房间口令 / 分享令牌</span>
+              <input type="password" id="collab-lan-key" data-testid="collab-lan-key" class="field-input" placeholder="服务器口令或自动填充" />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-collab-join-lan" data-testid="btn-collab-join-lan" class="pill-btn btn-primary">🟢 连接并同步 50ms 实时房间</button>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-lg surface-secondary border border-[var(--border,#e2e8f0)] space-y-2">
+          <div class="font-bold text-prim">2) 备用：把当前电脑临时变成局域网 50ms 协作主机</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-collab-host-start" data-testid="btn-collab-host-start" class="pill-btn">🏠 开启本机实时协作主机</button>
+            <button type="button" id="btn-collab-host-stop" data-testid="btn-collab-host-stop" class="pill-btn btn-danger-outline hidden">⏹ 停止主机</button>
+          </div>
+          <div id="collab-host-info" data-testid="collab-host-info" class="text-muted"></div>
+        </div>
+      </div>
+
+      <!-- Panel B (Secondary): Google Sheets Real-Time Room -->
+      <div id="collab-panel-gsheet" class="hidden space-y-2 text-xs">
+        <p class="text-muted">备用方案：以团队私有 Google Sheets 为云端真源（3秒增量同步 · 32位强口令保护）。</p>
         <div class="grid grid-cols-2 gap-2">
           <label class="flex flex-col gap-1 col-span-2">
             <span>Apps Script Web App 链接</span>
@@ -2140,36 +2169,79 @@ body {
         </div>
       </div>
 
-      <!-- Panel B: Built-in LAN / Self-Hosted 50ms SSE Hub -->
-      <div id="collab-panel-lan" class="hidden space-y-2.5 text-xs">
-        <div class="p-2.5 rounded-lg surface-secondary border border-[var(--border,#e2e8f0)] space-y-2">
-          <div class="font-bold text-prim">1) 一键把当前电脑变成局域网 50ms 实时协作主机</div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btn-collab-host-start" data-testid="btn-collab-host-start" class="pill-btn btn-primary">🏠 开启本机实时协作主机</button>
-            <button type="button" id="btn-collab-host-stop" data-testid="btn-collab-host-stop" class="pill-btn btn-danger-outline hidden">⏹ 停止主机</button>
-          </div>
-          <div id="collab-host-info" data-testid="collab-host-info" class="text-muted"></div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border,#e2e8f0)]">
+        <button type="button" id="btn-cancel-collab-modal" class="pill-btn">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dual-Mode Cloud Share Link Modal (Desktop EXE & Web Hub) -->
+  <div data-testid="share-link-modal" id="share-link-modal" role="dialog" aria-modal="true" aria-label="分享实时协作链接" class="modal-backdrop hidden">
+    <div class="modal-card max-w-xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border,#e2e8f0)] pb-2">
+        <h3 class="text-sm font-bold text-prim">🔗 分享实时协作链接（点开免密码 · 50ms 全端同步）</h3>
+        <button type="button" data-testid="btn-close-share-modal" id="btn-close-share-modal" class="pill-btn">✕</button>
+      </div>
+      <div id="share-modal-online-summary" data-testid="share-modal-online-summary" class="text-xs rounded-lg p-2 surface-secondary border border-[var(--border,#e2e8f0)] text-muted">
+        正在连接云服务器获取分享链接…
+      </div>
+
+      <!-- Card 1: Co-Edit Share Link -->
+      <div id="share-edit-card" data-testid="share-edit-card" class="rounded-lg p-3 border border-[var(--border,#e2e8f0)] space-y-2 text-xs" style="background:color-mix(in srgb,var(--primary,#2563eb) 5%,var(--card,#ffffff));">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-prim">✏️ 同步编辑链接（微信 / 浏览器点开即同步编辑 · 支持粘贴进 EXE）</div>
+          <span id="share-edit-status" data-testid="share-edit-status" class="badge badge-pos">✅ 生效中 · 长期有效</span>
         </div>
-        <div class="p-2.5 rounded-lg surface-secondary border border-[var(--border,#e2e8f0)] space-y-2">
-          <div class="font-bold text-pos">2) 加入同事开启的局域网 / 服务器 SSE 房间</div>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="flex flex-col gap-1">
-              <span>协作主机地址</span>
-              <input type="text" id="collab-lan-url" data-testid="collab-lan-url" class="field-input" placeholder="http://192.168.1.10:18888" />
-            </label>
-            <label class="flex flex-col gap-1">
-              <span>6位房间口令</span>
-              <input type="text" id="collab-lan-key" data-testid="collab-lan-key" class="field-input" placeholder="例如 AB3K9P" />
-            </label>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btn-collab-join-lan" data-testid="btn-collab-join-lan" class="pill-btn btn-primary">🟢 加入 50ms 实时房间</button>
-          </div>
+        <p class="text-muted">同事用手机或电脑点开即可 0 密码进入实时树状图并同步编辑、导入新表、下载 Excel 与回滚快照（不含管理员重置权限）。</p>
+        <div class="flex items-center gap-1.5">
+          <input type="text" id="share-edit-url" data-testid="share-edit-url" readonly class="field-input flex-1 font-mono text-[11.5px]" value="" />
+          <button type="button" id="btn-share-copy-edit" data-testid="btn-share-copy-edit" class="pill-btn btn-primary shrink-0">📋 复制编辑链接</button>
+        </div>
+        <div id="share-edit-admin-controls" data-testid="share-edit-admin-controls" class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--border,#e2e8f0)] hidden">
+          <label class="flex items-center gap-1 text-muted">
+            <span class="whitespace-nowrap shrink-0">重置有效期：</span>
+            <select id="share-edit-ttl" data-testid="share-edit-ttl" class="field-input !h-7 !py-0 !px-2 !w-auto text-xs">
+              <option value="0">长期有效</option>
+              <option value="168">7 天有效</option>
+              <option value="24">24 小时有效</option>
+            </select>
+          </label>
+          <button type="button" id="btn-share-reset-edit" data-testid="btn-share-reset-edit" class="pill-btn btn-danger-outline">🔄 作废旧链接重生成</button>
+          <button type="button" id="btn-share-toggle-edit" data-testid="btn-share-toggle-edit" class="pill-btn">⏸️ 暂停此链接</button>
         </div>
       </div>
 
+      <!-- Card 2: Read-Only View Share Link -->
+      <div id="share-view-card" data-testid="share-view-card" class="rounded-lg p-3 border border-[var(--border,#e2e8f0)] space-y-2 text-xs surface-secondary">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold">👁️ 仅查看只读链接（实时看图与战力雷达 · 前后端双锁不可修改）</div>
+          <span id="share-view-status" data-testid="share-view-status" class="badge badge-pos">✅ 生效中 · 长期有效</span>
+        </div>
+        <p class="text-muted">适合发给老板或外部人员只看树状图与地区战力雷达：50ms 实时跟随最新变化，禁止修改、删改、导入与导出整表。</p>
+        <div class="flex items-center gap-1.5">
+          <input type="text" id="share-view-url" data-testid="share-view-url" readonly class="field-input flex-1 font-mono text-[11.5px]" value="" />
+          <button type="button" id="btn-share-copy-view" data-testid="btn-share-copy-view" class="pill-btn shrink-0">📋 复制只读链接</button>
+        </div>
+        <div id="share-view-admin-controls" data-testid="share-view-admin-controls" class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--border,#e2e8f0)] hidden">
+          <label class="flex items-center gap-1 text-muted">
+            <span class="whitespace-nowrap shrink-0">重置有效期：</span>
+            <select id="share-view-ttl" data-testid="share-view-ttl" class="field-input !h-7 !py-0 !px-2 !w-auto text-xs">
+              <option value="0">长期有效</option>
+              <option value="168">7 天有效</option>
+              <option value="24">24 小时有效</option>
+            </select>
+          </label>
+          <button type="button" id="btn-share-reset-view" data-testid="btn-share-reset-view" class="pill-btn btn-danger-outline">🔄 作废旧链接重生成</button>
+          <button type="button" id="btn-share-toggle-view" data-testid="btn-share-toggle-view" class="pill-btn">⏸️ 暂停此链接</button>
+        </div>
+      </div>
+
+      <div id="share-guest-hint" class="hidden text-[11.5px] text-muted">
+        ℹ️ 提示：您当前通过分享链接接入，可直接复制链接分享给同事；作废/重置或暂停链接仅限管理员本人操作。
+      </div>
+
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border,#e2e8f0)]">
-        <button type="button" id="btn-cancel-collab-modal" class="pill-btn">关闭</button>
+        <button type="button" id="btn-cancel-share-modal" class="pill-btn">关闭</button>
       </div>
     </div>
   </div>
@@ -5068,6 +5140,8 @@ window.__INITIAL_COMPACT__ = [];
    * ========================================================================= */
   const APP_MODE = window.__APP_MODE__ || window.__RUNTIME_MODE__ || 'artifact';
   const IS_WEB_SERVER = !!(typeof window !== 'undefined' && window.__WEB_SERVER_MODE__);
+  const IS_WEB_ROLE = (typeof window !== 'undefined' && window.__WEB_ROLE__) ? String(window.__WEB_ROLE__) : (IS_WEB_SERVER ? 'admin' : '');
+  const IS_WEB_READONLY = !!(typeof window !== 'undefined' && window.__WEB_READONLY__);
 
   const state = {
     mode: APP_MODE,
@@ -5136,7 +5210,7 @@ window.__INITIAL_COMPACT__ = [];
     docFileName: '空白工作区',
     isDocDirty: false,
     isSelfUpdating: false,
-    appVersion: (typeof window !== 'undefined' && window.__APP_VERSION__) ? String(window.__APP_VERSION__) : 'v1.2.4',
+    appVersion: (typeof window !== 'undefined' && window.__APP_VERSION__) ? String(window.__APP_VERSION__) : 'v1.2.5',
     ghAppUpdate: null,
     ghDataUpdate: null,
     pendingGhMerge: null,
@@ -5159,7 +5233,12 @@ window.__INITIAL_COMPACT__ = [];
       onlineUsers: [],
       eventSource: null,
       pollTimer: null,
-      heartbeatInFlight: false
+      heartbeatInFlight: false,
+      supportsShare: false,
+      isAdmin: false,
+      isReadOnly: IS_WEB_READONLY,
+      lastMirrorTs: 0,
+      shareInfo: null
     },
     // Apps Script runtime state
     version: null,
@@ -5721,10 +5800,89 @@ window.__INITIAL_COMPACT__ = [];
     }, 1950);
   }
 
+  function isReadOnlySession() {
+    return !!(IS_WEB_READONLY || (state.collab && state.collab.active && state.collab.isReadOnly));
+  }
+
+  function guardWritable(actionLabel) {
+    if (isReadOnlySession()) {
+      showToast('👁️ 当前为仅查看只读链接，禁止' + (actionLabel || '修改数据'), true);
+      return false;
+    }
+    return true;
+  }
+
+  function applyReadOnlyUiState() {
+    const ro = isReadOnlySession();
+    const roBadge = document.getElementById('web-readonly-badge');
+    if (roBadge) {
+      roBadge.textContent = '👁️ 仅查看只读模式 · 50ms 实时跟随';
+      roBadge.classList.toggle('hidden', !ro);
+    }
+    const webBadge = document.getElementById('web-server-badge');
+    if (webBadge && IS_WEB_SERVER) {
+      webBadge.classList.toggle('hidden', ro);
+    }
+    const writeControlIds = [
+      'btn-topbar-import-backend', 'btn-add-member', 'btn-open-merge',
+      'btn-open-batch-profile', 'btn-export-csv',
+      'btn-undo', 'btn-redo', 'btn-paste-branch',
+      'btn-batch-reparent', 'btn-batch-tag', 'btn-batch-lock-region', 'btn-batch-delete',
+      'btn-drawer-save', 'btn-drawer-delete', 'btn-drawer-add-child'
+    ];
+    for (const id of writeControlIds) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', ro);
+    }
+    if (IS_WEB_SERVER) {
+      const adminOrEditOnlyWebIds = ['btn-web-download-xlsx', 'btn-web-backups', 'btn-web-copy-invite'];
+      for (const id of adminOrEditOnlyWebIds) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', ro);
+      }
+    }
+    const shareBtn = document.getElementById('btn-share-collab-link');
+    if (shareBtn && IS_WEB_SERVER) {
+      shareBtn.textContent = ro ? '🔗 分享只读链接' : '🔗 分享链接';
+    }
+  }
+
+  function syncWebNicknameButton() {
+    const btn = document.getElementById('btn-web-change-nick');
+    if (!btn) return;
+    if (IS_WEB_SERVER) {
+      btn.classList.remove('hidden');
+      const nick = state.collab.nickname || (window.__WEB_NICKNAME__ || '协作成员');
+      btn.textContent = '👤 ' + nick + ' ✎';
+    } else {
+      btn.classList.add('hidden');
+    }
+  }
+
+  function mirrorCloudSnapshotToLocal(records, force) {
+    if (state.mode !== 'desktop_exe' || IS_WEB_SERVER) return;
+    if (!Array.isArray(records) || records.length === 0) return;
+    const now = Date.now();
+    if (!force && (now - (state.collab.lastMirrorTs || 0)) < 4000) return;
+    state.collab.lastMirrorTs = now;
+    desktopApi('/api/doc/mirror-cloud', { records }).catch(() => {});
+  }
+
+  function handleShareSessionRevoked() {
+    collabDisconnect(true);
+    if (IS_WEB_SERVER) {
+      showToast('🔒 管理员已重置或暂停此分享链接，请向管理员获取最新链接', true);
+      window.setTimeout(() => { window.location.replace('/'); }, 1400);
+    } else {
+      showToast('🔒 该分享链接已被管理员重置或暂停，已切换回本地模式（请重新粘贴最新链接）', true);
+    }
+  }
+
   function renderCollabPresenceUi() {
     const pill = document.getElementById('collab-presence-pill');
     const stEl = document.getElementById('collab-modal-status');
     const listEl = document.getElementById('collab-online-list');
+    const shareModalBtn = document.getElementById('btn-collab-open-share');
     const copyBtn = document.getElementById('btn-collab-copy-invite');
     const discBtn = document.getElementById('btn-collab-disconnect');
     const invDisp = document.getElementById('collab-invite-display');
@@ -5739,10 +5897,11 @@ window.__INITIAL_COMPACT__ = [];
         pill.classList.remove('hidden');
         pill.setAttribute('data-online-count', String(count));
         const suffix = shortNames.length ? ('：' + shortNames.slice(0, 3).join('、') + (shortNames.length > 3 ? '…' : '')) : '';
-        pill.textContent = '🟢 实时同步中 · ' + count + '人在线' + suffix;
+        const prefix = isReadOnlySession() ? '👁️ 只读同步中 · ' : '🟢 实时同步中 · ';
+        pill.textContent = prefix + count + '人在线' + suffix;
         const modeDesc = state.collab.mode === 'web_server'
           ? '云端主库 50ms SSE'
-          : (state.collab.mode === 'lan' ? '局域网 50ms SSE' : 'Google Sheets 云端 3秒同步');
+          : (state.collab.mode === 'lan' ? (state.collab.supportsShare ? '专属云服务器 50ms SSE' : '局域网 50ms SSE') : 'Google Sheets 云端 3秒同步');
         pill.title = '当前房间（' + modeDesc + ' · v' + state.collab.version + '）\n在线成员：' + (names.join('、') || state.collab.nickname);
       } else {
         pill.classList.add('hidden');
@@ -5753,8 +5912,10 @@ window.__INITIAL_COMPACT__ = [];
       if (active) {
         const modeTxt = state.collab.mode === 'web_server'
           ? '云端服务器 50ms SSE 实时工作台'
-          : (state.collab.mode === 'lan' ? '局域网/自建 50ms SSE 房间' : 'Google Sheets 云端实时房间');
-        stEl.textContent = '🟢 已连接 ' + modeTxt + '（v' + state.collab.version + ' · ' + count + ' 人在线）';
+          : (state.collab.mode === 'lan'
+            ? (state.collab.supportsShare ? '专属云服务器 50ms 实时同步（' + state.collab.url + '）' : '局域网/自建 50ms SSE 房间')
+            : 'Google Sheets 云端实时房间');
+        stEl.textContent = (isReadOnlySession() ? '👁️ 只读连接 ' : '🟢 已连接 ') + modeTxt + '（v' + state.collab.version + ' · ' + count + ' 人在线）';
       } else {
         stEl.textContent = '⚪ 当前未加入协作房间（单机离线模式）';
       }
@@ -5762,15 +5923,18 @@ window.__INITIAL_COMPACT__ = [];
     if (listEl) {
       listEl.textContent = active ? ('在线成员：' + (names.length ? names.join(' · ') : (state.collab.nickname || '我'))) : '';
     }
-    if (copyBtn) copyBtn.classList.toggle('hidden', !active);
+    if (shareModalBtn) shareModalBtn.classList.toggle('hidden', !(active && (state.collab.supportsShare || state.collab.mode === 'web_server')));
+    if (copyBtn) copyBtn.classList.toggle('hidden', !active || isReadOnlySession());
     if (discBtn) discBtn.classList.toggle('hidden', !active);
-    if (invDisp && active && state.collab.mode !== 'web_server') {
+    if (invDisp && active && state.collab.mode !== 'web_server' && !state.collab.supportsShare) {
       const code = encodeCollabInviteCode(state.collab);
       invDisp.textContent = '房间邀请码：' + code;
       invDisp.classList.remove('hidden');
     } else if (invDisp) {
       invDisp.classList.add('hidden');
     }
+    syncWebNicknameButton();
+    applyReadOnlyUiState();
   }
 
   async function notifyCollabActivePhone(activePhone) {
@@ -5837,6 +6001,7 @@ window.__INITIAL_COMPACT__ = [];
     if (touchedPhones.length > 0) flashRemotePhones(touchedPhones);
     recomputeAndRenderAll();
     renderCollabPresenceUi();
+    mirrorCloudSnapshotToLocal(state.records, msg.type === 'hello' || msg.type === 'full');
     if (msg.type === 'hello') {
       resetViewportToOrigin();
     } else if (msg.clientId !== state.collab.clientId) {
@@ -5851,6 +6016,9 @@ window.__INITIAL_COMPACT__ = [];
   }
 
   async function collabDispatchMutation(action, extra) {
+    if (isReadOnlySession()) {
+      return { ok: false, errorCode: 'READ_ONLY', message: '当前为仅查看只读链接，禁止修改数据' };
+    }
     const baseBody = Object.assign({
       action,
       key: state.collab.key,
@@ -5860,22 +6028,24 @@ window.__INITIAL_COMPACT__ = [];
       operator: state.collab.nickname || '协作成员',
       activePhone: state.isDrawerOpen && state.drawerPhone ? state.drawerPhone : (state.selectedPhone || '')
     }, extra || {});
+    let res = { ok: false, message: '未连接到协作房间' };
     if (state.collab.mode === 'web_server') {
-      return desktopApi('/collab/op', baseBody);
-    }
-    if (state.collab.mode === 'lan') {
-      return desktopApi('/api/collab/proxy-op', {
+      res = await desktopApi('/collab/op', baseBody);
+    } else if (state.collab.mode === 'lan') {
+      res = await desktopApi('/api/collab/proxy-op', {
         serverUrl: state.collab.url,
         body: baseBody
       });
-    }
-    if (state.collab.mode === 'gsheet') {
-      return desktopApi('/api/gsheet/sync', Object.assign({
+    } else if (state.collab.mode === 'gsheet') {
+      res = await desktopApi('/api/gsheet/sync', Object.assign({
         url: state.collab.url,
         syncKey: state.collab.key
       }, baseBody));
     }
-    return { ok: false, message: '未连接到协作房间' };
+    if (res && res.ok && state.mode === 'desktop_exe' && !IS_WEB_SERVER && Array.isArray(res.records)) {
+      mirrorCloudSnapshotToLocal(res.records, false);
+    }
+    return res;
   }
 
   function collabDisconnect(silent) {
@@ -5890,9 +6060,18 @@ window.__INITIAL_COMPACT__ = [];
     state.collab.active = false;
     state.collab.mode = '';
     state.collab.onlineUsers = [];
+    state.collab.supportsShare = false;
+    state.collab.isAdmin = false;
+    state.collab.isReadOnly = IS_WEB_READONLY;
+    state.collab.shareInfo = null;
     renderCollabPresenceUi();
     if (state.activeView === 'tree') renderTreeSvg(false);
-    if (!silent) showToast('已断开多人实时协作房间，回到单机模式');
+    if (!silent) {
+      if (state.mode === 'desktop_exe' && !IS_WEB_SERVER) {
+        desktopApi('/api/collab/config', { autoConnectDisabled: true }).catch(() => {});
+      }
+      showToast('已断开多人实时协作房间，回到单机模式');
+    }
   }
 
   async function collabConnectWebServer(nickname) {
@@ -5912,6 +6091,9 @@ window.__INITIAL_COMPACT__ = [];
     state.collab.url = window.location.origin;
     state.collab.key = '';
     state.collab.nickname = nick;
+    state.collab.supportsShare = true;
+    state.collab.isAdmin = !!pullRes.isAdmin || IS_WEB_ROLE === 'admin';
+    state.collab.isReadOnly = !!pullRes.isReadOnly || IS_WEB_READONLY;
     state.collab.version = Number(pullRes.version || 1);
     state.collab.onlineUsers = Array.isArray(pullRes.onlineUsers)
       ? pullRes.onlineUsers
@@ -5955,32 +6137,50 @@ window.__INITIAL_COMPACT__ = [];
     es.addEventListener('full', (ev) => {
       try { applyRemoteCollabPayload(JSON.parse(ev.data)); } catch (_e) {}
     });
+    es.addEventListener('revoked', () => {
+      handleShareSessionRevoked();
+    });
     state.collab.eventSource = es;
     state.collab.pollTimer = window.setInterval(() => {
       if (!document.hidden && state.collab.active && state.collab.mode === 'web_server') {
         notifyCollabActivePhone(state.isDrawerOpen && state.drawerPhone ? state.drawerPhone : (state.selectedPhone || ''));
       }
     }, 25000);
-    markDocDirty(false, '云端权威主库', '');
+    markDocDirty(false, state.collab.isReadOnly ? '云端只读主库' : '云端权威主库', '');
     renderCollabPresenceUi();
-    showToast('🟢 已接入云端主库 50ms 实时同步（昵称：' + nick + ' · ' + state.records.length + ' 人）');
+    showToast(state.collab.isReadOnly
+      ? ('👁️ 已进入云端实时只读视图（' + state.records.length + ' 人 · 50ms 实时跟随更新）')
+      : ('🟢 已接入云端主库 50ms 实时同步（昵称：' + nick + ' · ' + state.records.length + ' 人）'));
     return true;
   }
 
-  async function collabJoinLanRoom(serverUrl, roomKey, nickname) {
+  async function collabJoinLanRoom(serverUrl, roomKey, nickname, opts) {
+    const silentAuto = !!(opts && opts.silentAuto);
     const cleanUrl = String(serverUrl || '').trim().replace(/\/+$/, '');
     const cleanKey = String(roomKey || '').trim();
     const nick = String(nickname || '').trim() || '协作成员';
-    if (!cleanUrl) { showToast('请填写协作主机地址', true); return false; }
+    if (!cleanUrl) {
+      if (!silentAuto) showToast('请填写云服务器或局域网主机地址', true);
+      return false;
+    }
 
     collabDisconnect(true);
     // Validate connectivity & room key with pull first
-    const pullRes = await desktopApi('/api/collab/proxy-op', {
-      serverUrl: cleanUrl,
-      body: { action: 'pull', key: cleanKey, clientId: state.collab.clientId, nickname: nick }
-    });
+    let pullRes = null;
+    try {
+      pullRes = await desktopApi('/api/collab/proxy-op', {
+        serverUrl: cleanUrl,
+        body: { action: 'pull', key: cleanKey, clientId: state.collab.clientId, nickname: nick }
+      });
+    } catch (_err) {
+      pullRes = null;
+    }
     if (!pullRes || !pullRes.ok) {
-      showToast('加入 50ms 实时房间失败：' + (pullRes && pullRes.message ? pullRes.message : '地址或口令无效'), true);
+      if (silentAuto) {
+        showToast('⚠️ 暂未连上云服务器（当前离线浏览本地缓存数据，恢复网络后可点顶栏「🌐 多人协作」重连）');
+      } else {
+        showToast('连接 50ms 实时服务器失败：' + (pullRes && pullRes.message ? pullRes.message : '地址或口令无效'), true);
+      }
       return false;
     }
     state.collab.active = true;
@@ -5988,6 +6188,9 @@ window.__INITIAL_COMPACT__ = [];
     state.collab.url = cleanUrl;
     state.collab.key = cleanKey;
     state.collab.nickname = nick;
+    state.collab.supportsShare = !!pullRes.supportsShare;
+    state.collab.isAdmin = !!pullRes.isAdmin;
+    state.collab.isReadOnly = !!pullRes.isReadOnly;
     state.collab.version = Number(pullRes.version || 1);
     state.collab.onlineUsers = Array.isArray(pullRes.onlineUsers) ? pullRes.onlineUsers : [{ clientId: state.collab.clientId, nickname: nick, activePhone: '' }];
     state.undoStack = [];
@@ -6000,8 +6203,14 @@ window.__INITIAL_COMPACT__ = [];
       onlineUsers: state.collab.onlineUsers
     });
 
-    // Save config cleanly
-    desktopApi('/api/collab/config', { mode: 'lan', url: cleanUrl, key: cleanKey, nickname: nick }).catch(() => {});
+    // Save config cleanly (and re-enable auto-connect for next launch)
+    desktopApi('/api/collab/config', {
+      mode: 'lan',
+      url: cleanUrl,
+      key: cleanKey,
+      nickname: nick,
+      autoConnectDisabled: false
+    }).catch(() => {});
 
     // Open persistent SSE stream via local Go proxy
     const qs = new URLSearchParams({
@@ -6035,10 +6244,22 @@ window.__INITIAL_COMPACT__ = [];
     es.addEventListener('full', (ev) => {
       try { applyRemoteCollabPayload(JSON.parse(ev.data)); } catch (_e) {}
     });
+    es.addEventListener('revoked', () => {
+      handleShareSessionRevoked();
+    });
     state.collab.eventSource = es;
-    markDocDirty(false, '实时协作房间', state.docFilePath);
+    state.collab.pollTimer = window.setInterval(() => {
+      if (!document.hidden && state.collab.active && state.collab.mode === 'lan') {
+        notifyCollabActivePhone(state.isDrawerOpen && state.drawerPhone ? state.drawerPhone : (state.selectedPhone || ''));
+      }
+    }, 25000);
+    markDocDirty(false, state.collab.supportsShare ? '云端实时同步主库' : '实时协作房间', state.docFilePath);
     renderCollabPresenceUi();
-    showToast('🟢 已加入 50ms 实时协作房间（昵称：' + nick + '）');
+    showToast(state.collab.isReadOnly
+      ? ('👁️ 已以只读模式连上云服务器（' + state.records.length + ' 人 · 50ms 实时跟随）')
+      : (state.collab.supportsShare
+        ? ('🟢 已自动连接专属云服务器 50ms 实时同步（' + state.records.length + ' 人 · 点顶栏「🔗 分享链接」可邀请同事）')
+        : ('🟢 已加入 50ms 实时协作房间（昵称：' + nick + '）')));
     return true;
   }
 
@@ -7599,10 +7820,17 @@ window.__INITIAL_COMPACT__ = [];
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const dpr = Math.max(2, Math.min(4, Number(window.devicePixelRatio) || 1));
+    const targetW = Math.round(212 * dpr);
+    const targetH = Math.round(136 * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
     const cw = canvas.width;
     const ch = canvas.height;
     const layout = state.lastLayout;
-    const pad = 12;
+    const pad = Math.round(6 * dpr);
     const worldW = Math.max(100, layout.maxX - layout.minX);
     const worldH = Math.max(100, layout.maxY - layout.minY);
     const scale = Math.min((cw - pad * 2) / worldW, (ch - pad * 2) / worldH);
@@ -9194,6 +9422,7 @@ window.__INITIAL_COMPACT__ = [];
   }
 
   function openAddDrawer(prefillParent) {
+    if (!guardWritable('新增会员')) return;
     state.drawerSessionSeq++;
     state.drawerOpenSeq++;
     state.drawerMode = 'add';
@@ -9731,6 +9960,7 @@ window.__INITIAL_COMPACT__ = [];
   }
 
   async function openInlineCardEditor(phone) {
+    if (!guardWritable('编辑会员资料')) return;
     const m = state.metrics;
     if (!m || !m.byPhone[phone]) return;
     if (state.inlineEdit && state.inlineEdit.phone === phone) {
@@ -9939,6 +10169,7 @@ window.__INITIAL_COMPACT__ = [];
 
   /* Safe Delete Modal (Single & Multi-Select Batch Mode) */
   function openDeleteModal(phone) {
+    if (!guardWritable('删除会员')) return;
     const m = state.metrics;
     if (!m || !m.byPhone[phone]) return;
     state.deleteModalBatchPhones = null;
@@ -10541,6 +10772,7 @@ window.__INITIAL_COMPACT__ = [];
    *     Batch Profile Modal & CSV Export
    * ========================================================================= */
   function openMergeModal() {
+    if (!guardWritable('导入后台表格')) return;
     state.mergeParseSeq++;
     state.mergeParsed = null;
     const modal = document.getElementById('merge-modal');
@@ -10561,12 +10793,14 @@ window.__INITIAL_COMPACT__ = [];
   }
 
   function openMergeModalWithFile(file, noticeToast) {
+    if (!guardWritable('导入后台表格')) return;
     openMergeModal();
     if (noticeToast) showToast(noticeToast);
     if (file) handleMergeFileChange(file);
   }
 
   function openMergeModalWithParsed(parsed, sourceLabel, noticeToast) {
+    if (!guardWritable('导入后台表格')) return;
     openMergeModal();
     const seq = ++state.mergeParseSeq;
     state.mergeParsed = Object.assign({ sourceLabel: sourceLabel || '导入表格', geoMap: {}, geoResolvedIps: new Set(), geoLoading: false, geoSkipped: false }, parsed);
@@ -13028,9 +13262,212 @@ window.__INITIAL_COMPACT__ = [];
     }
   }
 
+  function formatShareStatusBadge(active, rawEnable, expiresAt) {
+    if (!rawEnable) return { text: '⏸️ 已暂停访问', cls: 'badge badge-neg' };
+    const exp = Number(expiresAt || 0);
+    if (exp > 0) {
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (nowSec > exp) return { text: '⌛ 已过期', cls: 'badge badge-neg' };
+      const d = new Date(exp * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      const untilStr = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      return { text: '✅ 生效中 · 截至 ' + untilStr, cls: 'badge badge-pos' };
+    }
+    return { text: active ? '✅ 生效中 · 长期有效' : '⏸️ 已暂停访问', cls: active ? 'badge badge-pos' : 'badge badge-neg' };
+  }
+
+  async function callCloudShareApi(endpoint, payload) {
+    const body = Object.assign({}, payload || {});
+    if (IS_WEB_SERVER) {
+      return desktopApi('/api/share/' + endpoint, body);
+    }
+    if (!state.collab.active || state.collab.mode !== 'lan' || !state.collab.url) {
+      return { ok: false, message: '尚未连接到专属云服务器' };
+    }
+    body.key = state.collab.key;
+    return desktopApi('/api/collab/proxy-share', {
+      serverUrl: state.collab.url,
+      endpoint,
+      body
+    });
+  }
+
+  function renderShareModalState(res) {
+    if (!res || !res.ok) return;
+    state.collab.shareInfo = res;
+    const isAdmin = !!res.isAdmin;
+    const isRO = !!res.isReadOnly;
+
+    const sumEl = document.getElementById('share-modal-online-summary');
+    if (sumEl) {
+      const users = Array.isArray(state.collab.onlineUsers) ? state.collab.onlineUsers : [];
+      const names = users.map((u) => u.nickname || '协作成员');
+      const srv = res.serverUrl || state.collab.url || window.location.origin;
+      sumEl.textContent = '云服务器：' + srv + ' · 当前在线（' + Math.max(1, users.length) + '人）：' + (names.join('、') || state.collab.nickname || '我');
+    }
+
+    const editCard = document.getElementById('share-edit-card');
+    if (editCard) editCard.classList.toggle('hidden', isRO || !res.editUrl);
+
+    const editInp = document.getElementById('share-edit-url');
+    if (editInp) editInp.value = res.editUrl || '';
+    const editSt = document.getElementById('share-edit-status');
+    if (editSt) {
+      const st = formatShareStatusBadge(!!res.editEnabled, res.editRawEnable !== false, res.editExpiresAt);
+      editSt.textContent = st.text;
+      editSt.className = st.cls;
+    }
+    const editAdminBox = document.getElementById('share-edit-admin-controls');
+    if (editAdminBox) editAdminBox.classList.toggle('hidden', !isAdmin);
+    const editToggleBtn = document.getElementById('btn-share-toggle-edit');
+    if (editToggleBtn) {
+      const on = res.editRawEnable !== false;
+      editToggleBtn.textContent = on ? '⏸️ 暂停此链接' : '▶️ 恢复此链接';
+      editToggleBtn.setAttribute('data-next-enabled', on ? 'false' : 'true');
+    }
+
+    const viewInp = document.getElementById('share-view-url');
+    if (viewInp) viewInp.value = res.viewUrl || '';
+    const viewSt = document.getElementById('share-view-status');
+    if (viewSt) {
+      const st = formatShareStatusBadge(!!res.viewEnabled, res.viewRawEnable !== false, res.viewExpiresAt);
+      viewSt.textContent = st.text;
+      viewSt.className = st.cls;
+    }
+    const viewAdminBox = document.getElementById('share-view-admin-controls');
+    if (viewAdminBox) viewAdminBox.classList.toggle('hidden', !isAdmin);
+    const viewToggleBtn = document.getElementById('btn-share-toggle-view');
+    if (viewToggleBtn) {
+      const on = res.viewRawEnable !== false;
+      viewToggleBtn.textContent = on ? '⏸️ 暂停此链接' : '▶️ 恢复此链接';
+      viewToggleBtn.setAttribute('data-next-enabled', on ? 'false' : 'true');
+    }
+
+    const guestHint = document.getElementById('share-guest-hint');
+    if (guestHint) guestHint.classList.toggle('hidden', isAdmin);
+  }
+
+  async function openShareLinkModal() {
+    if (!IS_WEB_SERVER) {
+      if (!state.collab.active || state.collab.mode !== 'lan') {
+        showToast('请先在「🌐 多人协作」中连接您的专属云服务器，再一键生成分享链接');
+        return openCollabRoomModal();
+      }
+      if (!state.collab.supportsShare) {
+        showToast('当前连接的是临时局域网主机，已打开协作房间供复制邀请码');
+        return openCollabRoomModal();
+      }
+    }
+    const modal = document.getElementById('share-link-modal');
+    if (!modal) return;
+    closeCollabRoomModal();
+    modal.classList.remove('hidden');
+    const sumEl = document.getElementById('share-modal-online-summary');
+    if (sumEl) sumEl.textContent = '⏳ 正在向云服务器获取最新分享链接…';
+    try {
+      const res = await callCloudShareApi('info', {});
+      if (!res || !res.ok) {
+        if (sumEl) sumEl.textContent = '❌ 获取分享链接失败：' + (res && res.message ? res.message : '服务器未响应');
+        showToast('获取分享链接失败：' + (res && res.message ? res.message : '请检查服务器连接'), true);
+        return;
+      }
+      renderShareModalState(res);
+      // Auto-copy primary link immediately on click (edit link by default; view link if read-only guest)
+      const primaryUrl = res.editUrl || res.viewUrl || '';
+      if (primaryUrl) {
+        const primaryInp = document.getElementById(res.editUrl ? 'share-edit-url' : 'share-view-url');
+        if (primaryInp) { primaryInp.focus(); primaryInp.select(); }
+        const copied = await copyTextWithFallback(primaryUrl);
+        if (copied) {
+          showToast(res.editUrl
+            ? '🔗 已自动复制「✏️ 同步编辑链接」，发给微信/电脑同事点开即刻同步编辑！'
+            : '🔗 已自动复制「👁️ 仅查看只读链接」！');
+        }
+      }
+    } catch (err) {
+      if (sumEl) sumEl.textContent = '❌ 请求异常：' + (err && err.message ? err.message : err);
+      showToast('获取分享链接异常：' + (err && err.message ? err.message : err), true);
+    }
+  }
+
+  function closeShareLinkModal() {
+    const modal = document.getElementById('share-link-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  async function shareResetLink(kind) {
+    const isView = kind === 'view';
+    const label = isView ? '仅查看只读链接' : '同步编辑链接';
+    if (!window.confirm('确定作废当前的「' + label + '」并生成新链接吗？\n\n所有通过旧链接进入的网页和桌面端访客将被立即踢下线。')) {
+      return;
+    }
+    const ttlEl = document.getElementById(isView ? 'share-view-ttl' : 'share-edit-ttl');
+    const ttlHours = ttlEl ? Number(ttlEl.value || 0) : 0;
+    try {
+      const res = await callCloudShareApi('reset', { kind: isView ? 'view' : 'edit', ttlHours });
+      if (!res || !res.ok) {
+        showToast('重置链接失败：' + (res && res.message ? res.message : '权限不足'), true);
+        return;
+      }
+      renderShareModalState(res);
+      const newUrl = isView ? res.viewUrl : res.editUrl;
+      if (newUrl) await copyTextWithFallback(newUrl);
+      const kicked = Number(res.kickedCount || 0);
+      showToast('🔄 已作废旧「' + label + '」并复制新链接' + (kicked > 0 ? ('（已踢下线 ' + kicked + ' 个旧访客）') : '！'));
+    } catch (err) {
+      showToast('重置链接异常：' + (err && err.message ? err.message : err), true);
+    }
+  }
+
+  async function shareToggleLink(kind) {
+    const isView = kind === 'view';
+    const btn = document.getElementById(isView ? 'btn-share-toggle-view' : 'btn-share-toggle-edit');
+    const nextEnabled = btn ? btn.getAttribute('data-next-enabled') === 'true' : false;
+    try {
+      const res = await callCloudShareApi('toggle', { kind: isView ? 'view' : 'edit', enabled: nextEnabled });
+      if (!res || !res.ok) {
+        showToast('切换链接状态失败：' + (res && res.message ? res.message : '权限不足'), true);
+        return;
+      }
+      renderShareModalState(res);
+      const label = isView ? '仅查看只读链接' : '同步编辑链接';
+      const kicked = Number(res.kickedCount || 0);
+      showToast(nextEnabled
+        ? ('▶️ 已恢复「' + label + '」访问')
+        : ('⏸️ 已暂停「' + label + '」访问' + (kicked > 0 ? ('（已断开 ' + kicked + ' 个在线访客）') : '')));
+    } catch (err) {
+      showToast('切换链接状态异常：' + (err && err.message ? err.message : err), true);
+    }
+  }
+
+  async function webChangeNickname() {
+    if (!IS_WEB_SERVER) return;
+    const cur = state.collab.nickname || (window.__WEB_NICKNAME__ || '协作成员');
+    const next = window.prompt('请输入您的协作显示昵称（在线同事可见）：', cur);
+    if (next === null) return;
+    const clean = String(next || '').trim();
+    if (!clean) return;
+    try {
+      const res = await desktopApi('/auth/nickname', { nickname: clean });
+      if (!res || !res.ok) {
+        showToast('修改昵称失败：' + (res && res.message ? res.message : '请重试'), true);
+        return;
+      }
+      state.collab.nickname = res.nickname || clean;
+      window.__WEB_NICKNAME__ = state.collab.nickname;
+      try { localStorage.setItem('mht_web_nick', state.collab.nickname); } catch (_e) {}
+      syncWebNicknameButton();
+      await notifyCollabActivePhone(state.isDrawerOpen && state.drawerPhone ? state.drawerPhone : (state.selectedPhone || ''));
+      renderCollabPresenceUi();
+      showToast('✅ 协作昵称已更新为：' + state.collab.nickname);
+    } catch (err) {
+      showToast('修改昵称异常：' + (err && err.message ? err.message : err), true);
+    }
+  }
+
   async function openCollabRoomModal() {
     if (IS_WEB_SERVER) {
-      return openWebInviteModal();
+      return openShareLinkModal();
     }
     const modal = document.getElementById('collab-room-modal');
     if (!modal || state.mode !== 'desktop_exe') return;
@@ -13044,12 +13481,12 @@ window.__INITIAL_COMPACT__ = [];
         const gsKeyEl = document.getElementById('collab-gsheet-key');
         const lanUrlEl = document.getElementById('collab-lan-url');
         const lanKeyEl = document.getElementById('collab-lan-key');
-        if (c.mode === 'lan') {
-          if (lanUrlEl && !lanUrlEl.value) lanUrlEl.value = c.url || '';
-          if (lanKeyEl && !lanKeyEl.value) lanKeyEl.value = c.key || '';
-        } else {
+        if (c.mode === 'gsheet') {
           if (gsUrlEl && !gsUrlEl.value) gsUrlEl.value = c.url || '';
           if (gsKeyEl && !gsKeyEl.value) gsKeyEl.value = c.key || '';
+        } else {
+          if (lanUrlEl && !lanUrlEl.value) lanUrlEl.value = c.url || '';
+          if (lanKeyEl && !lanKeyEl.value) lanKeyEl.value = c.key || '';
         }
         renderLocalHostStatus(res.hostStatus);
       }
@@ -13101,9 +13538,35 @@ window.__INITIAL_COMPACT__ = [];
   async function collabApplyInviteFromInput() {
     const raw = (document.getElementById('collab-invite-input').value || '').trim();
     const nick = (document.getElementById('collab-nickname').value || '').trim() || '协作成员';
+    // Support direct paste of share URL: http(s)://host:port/s/<token>
+    const shareMatch = raw.match(/^(https?:\/\/[^/\s]+)\/s\/([A-Za-z0-9_-]{12,})\/?(?:[?#].*)?$/i);
+    if (shareMatch) {
+      const origin = shareMatch[1];
+      const tok = shareMatch[2];
+      try {
+        const rd = await desktopApi('/api/collab/proxy-share', {
+          serverUrl: origin,
+          endpoint: 'redeem',
+          body: { token: tok, shareUrl: raw }
+        });
+        if (!rd || !rd.ok || !rd.shareKey) {
+          showToast('分享链接无效或已被重置：' + (rd && rd.message ? rd.message : '请联系管理员获取新链接'), true);
+          return;
+        }
+        const srvUrl = rd.serverUrl || origin;
+        document.getElementById('collab-lan-url').value = srvUrl;
+        document.getElementById('collab-lan-key').value = rd.shareKey;
+        switchCollabModalTab('lan');
+        const ok = await collabJoinLanRoom(srvUrl, rd.shareKey, nick);
+        if (ok) closeCollabRoomModal();
+      } catch (err) {
+        showToast('解析分享链接失败：' + (err && err.message ? err.message : err), true);
+      }
+      return;
+    }
     const parsed = decodeCollabInviteCode(raw);
     if (!parsed) {
-      showToast('邀请码格式无效，请确认是以 MHT-ROOM- 开头的完整邀请码', true);
+      showToast('格式无效：请粘贴完整的分享链接（http://.../s/...）或 MHT-ROOM- 邀请码', true);
       return;
     }
     let ok = false;
@@ -13146,6 +13609,7 @@ window.__INITIAL_COMPACT__ = [];
    *      Cut/Paste Branches (M5), Custom Context Menu (M3) & Arrow Nav (M6)
    * ========================================================================= */
   async function reparentBranches(rootPhones, targetKey, targetIsRoot) {
+    if (!guardWritable('拖拽改上级')) return false;
     if (state.isSaving || !state.metrics) return false;
     const pruned = pruneSubtreeRoots(rootPhones);
     if (pruned.length === 0) return false;
@@ -13458,6 +13922,20 @@ window.__INITIAL_COMPACT__ = [];
 
       rows.push('<div class="px-2.5 py-1 text-xs font-bold text-prim truncate">' + escHtml(xm.name ? (xm.name + ' · ' + xm.phone) : xm.phone) + ' [L' + xm.depth + ']</div>');
       rows.push('<div class="ctx-menu-sep"></div>');
+      if (isReadOnlySession()) {
+        rows.push('<button type="button" class="ctx-menu-item" data-ctx-action="open-drawer"><span>📄 查看右侧完整详情</span><span class="ctx-kbd">只读</span></button>');
+        rows.push('<button type="button" class="ctx-menu-item" data-ctx-action="focus-subtree"><span>' + (state.focusRootPhone === t.phone ? '✕ 退出聚焦子团队' : '🎯 聚焦此子团队') + '</span><span class="ctx-kbd">Ctrl+Enter</span></button>');
+        if (xm.directCount > 0) {
+          rows.push('<button type="button" class="ctx-menu-item" data-ctx-action="toggle-expand"><span>' + (state.expandedSet.has(t.phone) ? '⊟ 折叠下级分支' : '⊞ 展开下级分支') + '</span><span class="ctx-kbd">Space</span></button>');
+        }
+        menu.innerHTML = rows.join('');
+        menu.classList.remove('hidden');
+        const mw = menu.offsetWidth || 220;
+        const mh = menu.offsetHeight || 120;
+        menu.style.left = Math.max(8, Math.min(clientX, window.innerWidth - mw - 12)) + 'px';
+        menu.style.top = Math.max(8, Math.min(clientY, window.innerHeight - mh - 12)) + 'px';
+        return;
+      }
       rows.push('<button type="button" class="ctx-menu-item" data-ctx-action="inline-edit"><span>✏️ 原位编辑信息</span><span class="ctx-kbd">双击</span></button>');
       rows.push('<button type="button" class="ctx-menu-item" data-ctx-action="open-drawer"><span>📄 打开右侧完整抽屉</span><span class="ctx-kbd">F2</span></button>');
       rows.push('<button type="button" class="ctx-menu-item" data-ctx-action="add-child"><span>＋ 新增直推下级</span><span class="ctx-kbd">Tab</span></button>');
@@ -14421,6 +14899,31 @@ window.__INITIAL_COMPACT__ = [];
     bindClick('btn-empty-add-first', () => openAddDrawer());
     bindClick('btn-open-collab', openCollabRoomModal);
     bindClick('collab-presence-pill', openCollabRoomModal);
+    bindClick('btn-share-collab-link', openShareLinkModal);
+    bindClick('btn-collab-open-share', openShareLinkModal);
+    bindClick('btn-web-change-nick', webChangeNickname);
+    bindClick('btn-close-share-modal', closeShareLinkModal);
+    bindClick('btn-cancel-share-modal', closeShareLinkModal);
+    bindClick('btn-share-copy-edit', async () => {
+      const inp = document.getElementById('share-edit-url');
+      const val = inp ? inp.value : '';
+      if (!val) return;
+      if (inp) { inp.focus(); inp.select(); }
+      const ok = await copyTextWithFallback(val);
+      showToast(ok ? '📋 已复制「✏️ 同步编辑链接」，发给同事点开即刻同步编辑！' : '请按 Ctrl+C 复制上方编辑链接');
+    });
+    bindClick('btn-share-copy-view', async () => {
+      const inp = document.getElementById('share-view-url');
+      const val = inp ? inp.value : '';
+      if (!val) return;
+      if (inp) { inp.focus(); inp.select(); }
+      const ok = await copyTextWithFallback(val);
+      showToast(ok ? '📋 已复制「👁️ 仅查看只读链接」，对方点开只能实时看图不可修改！' : '请按 Ctrl+C 复制上方只读链接');
+    });
+    bindClick('btn-share-reset-edit', () => shareResetLink('edit'));
+    bindClick('btn-share-reset-view', () => shareResetLink('view'));
+    bindClick('btn-share-toggle-edit', () => shareToggleLink('edit'));
+    bindClick('btn-share-toggle-view', () => shareToggleLink('view'));
     bindClick('btn-close-collab-modal', closeCollabRoomModal);
     bindClick('btn-cancel-collab-modal', closeCollabRoomModal);
     bindClick('collab-tab-gsheet', () => switchCollabModalTab('gsheet'));
@@ -15818,6 +16321,9 @@ window.__INITIAL_COMPACT__ = [];
         collabMode: state.collab.mode,
         collabVersion: state.collab.version,
         collabOnlineCount: state.collab.onlineUsers ? state.collab.onlineUsers.length : 0,
+        collabSupportsShare: !!state.collab.supportsShare,
+        collabIsAdmin: !!state.collab.isAdmin,
+        collabIsReadOnly: isReadOnlySession(),
         isDrawerOpen: state.isDrawerOpen,
         isDrawerDirty: state.isDrawerDirty,
         isDocDirty: state.isDocDirty,
@@ -15853,7 +16359,7 @@ window.__INITIAL_COMPACT__ = [];
     if (state.mode === 'desktop_exe' && IS_WEB_SERVER) {
       // Dedicated Server Unified Web + 50ms Sync Hub Mode
       state.appVersion = (typeof window !== 'undefined' && window.__APP_VERSION__) ? String(window.__APP_VERSION__) : state.appVersion;
-      if (modeBadge) modeBadge.textContent = '云端实时版 ' + state.appVersion;
+      if (modeBadge) modeBadge.textContent = (IS_WEB_READONLY ? '云端只读版 ' : '云端实时版 ') + state.appVersion;
       const hideIds = [
         'btn-file-open', 'btn-file-save', 'btn-file-save-as',
         'doc-filename-badge', 'doc-dirty-dot',
@@ -15864,19 +16370,23 @@ window.__INITIAL_COMPACT__ = [];
         if (el) el.classList.add('hidden');
       }
       const showIds = [
-        'web-server-badge', 'btn-web-download-xlsx',
-        'btn-web-copy-invite', 'btn-web-backups', 'btn-web-logout'
+        'web-server-badge', 'btn-web-change-nick', 'btn-share-collab-link',
+        'btn-web-download-xlsx', 'btn-web-copy-invite', 'btn-web-backups', 'btn-web-logout'
       ];
       for (const sid of showIds) {
         const el = document.getElementById(sid);
         if (el) el.classList.remove('hidden');
       }
       const webNick = (typeof window !== 'undefined' && window.__WEB_NICKNAME__) ? String(window.__WEB_NICKNAME__) : '协作成员';
+      applyReadOnlyUiState();
+      syncWebNicknameButton();
       await collabConnectWebServer(webNick);
     } else if (state.mode === 'desktop_exe') {
       if (modeBadge) modeBadge.textContent = '桌面独立版';
       state.initialRecordsCount = Array.isArray(window.__INITIAL_COMPACT__) ? window.__INITIAL_COMPACT__.length : 0;
       let loaded = false;
+      let autoCollabCfg = null;
+      let hasRecoveryDraft = false;
       try {
         const res = await desktopApi('/api/state');
         if (res && res.ok) {
@@ -15884,6 +16394,9 @@ window.__INITIAL_COMPACT__ = [];
           if (modeBadge) modeBadge.textContent = '桌面独立版 ' + state.appVersion;
           if (res.collabConfig && res.collabConfig.nickname) {
             state.collab.nickname = res.collabConfig.nickname;
+          }
+          if (res.collabConfig && res.collabConfig.autoConnect && res.collabConfig.url && res.collabConfig.key) {
+            autoCollabCfg = res.collabConfig;
           }
           if (Array.isArray(res.records) && res.records.length > 0) {
             state.records = normalizeIncomingRecords(res.records);
@@ -15905,6 +16418,7 @@ window.__INITIAL_COMPACT__ = [];
             } catch (_be) {}
           }
           if (res.hasPendingRecovery) {
+            hasRecoveryDraft = true;
             const rb = document.getElementById('pending-recovery-banner');
             const rt = document.getElementById('pending-recovery-text');
             if (rt) {
@@ -15931,6 +16445,15 @@ window.__INITIAL_COMPACT__ = [];
       initDefaultExpansion();
       recomputeAndRenderAll();
       resetViewportToOrigin();
+      // Auto-connect to dedicated cloud server on launch (preserving unsaved recovery drafts first!)
+      if (autoCollabCfg && !hasRecoveryDraft) {
+        await collabJoinLanRoom(
+          autoCollabCfg.url,
+          autoCollabCfg.key,
+          autoCollabCfg.nickname || state.collab.nickname || '管理员',
+          { silentAuto: true }
+        );
+      }
       window.setTimeout(() => desktopCheckGithubUpdates(false), 700);
       // 15-minute quiet background update checker (never interrupts user work)
       state.bgUpdateTimer = window.setInterval(() => {

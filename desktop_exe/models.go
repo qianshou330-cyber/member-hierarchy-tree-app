@@ -11,8 +11,10 @@ import (
 )
 
 var (
-	AppVersion     = "v1.2.4"
-	InitialDataSha = ""
+	AppVersion            = "v1.2.5"
+	InitialDataSha        = ""
+	DefaultCloudServerUrl = "" // Public builds stay empty; private builds inject via -ldflags
+	DefaultCloudServerKey = "" // Public builds stay empty; private builds inject via -ldflags
 )
 
 const (

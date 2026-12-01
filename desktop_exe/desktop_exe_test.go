@@ -2,29 +2,63 @@ package main
 
 import (
 	"archive/zip"
+	"bufio"
 	"bytes"
 	"crypto/sha256"
+	"debug/pe"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"io"
 	"math"
 	"net/http"
+	"net/http/cookiejar"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
-func TestFiveSheetXlsxRoundTripSynthetic(t *testing.T) {
-	recs := []MemberRecord{
-		{Phone: "13800001001", Parent: "代理01A线", ID: "VIP01", Name: "张队长", RegTime: "2026-09-01 10:00:00", Deposit: 50000, ActualWithdraw: 12000, Balance: 8000, BasePosition: 25000, RawWithdraw: 12000, TotalAssets: 33000, Note: "核心"},
-		{Phone: "13800001002", Parent: "13800001001", ID: "VIP02", Name: "李成员", RegTime: "2026-09-05 11:00:00", Deposit: 15000, ActualWithdraw: 2500, Balance: 4000, BasePosition: 10000, RawWithdraw: 2500, TotalAssets: 14000},
-		{Phone: "13800001003", Parent: "13800001002", RegTime: "2026-10-01 12:00:00", Deposit: 8000, ActualWithdraw: 0, Balance: 8000, BasePosition: 0, RawWithdraw: 0, TotalAssets: 8000},
+func TestReadRealSourceXlsxAndFiveSheetRoundTrip(t *testing.T) {
+	srcPath := "/home/antigravity/user_1795936996953.xlsx"
+	raw, err := os.ReadFile(srcPath)
+	if err != nil {
+		t.Skipf("real source xlsx not available at %s: %v", srcPath, err)
 	}
-	netCf := round2((50000 - 12000) + (15000 - 2500) + 8000)
+	origHash := sha256.Sum256(raw)
 
+	recs, err := ReadXlsxRecords(raw)
+	if err != nil {
+		t.Fatalf("ReadXlsxRecords failed: %v", err)
+	}
+	if len(recs) != 1061 {
+		t.Fatalf("expected 1061 unique members, got %d", len(recs))
+	}
+	var totalDep, totalAwd float64
+	validPhones := 0
+	for _, r := range recs {
+		totalDep += r.Deposit
+		totalAwd += r.ActualWithdraw
+		if len(r.Phone) >= 7 {
+			validPhones++
+		}
+		if strings.ContainsAny(r.Phone, "eE") {
+			t.Fatalf("phone corrupted to scientific notation: %s", r.Phone)
+		}
+	}
+	if validPhones != len(recs) {
+		t.Fatalf("expected all %d members to have valid phone numbers, got %d", len(recs), validPhones)
+	}
+	netCf := round2(totalDep - totalAwd)
+	if math.Abs(netCf-708765.98) > 0.02 {
+		t.Fatalf("expected net cashflow ~708765.98, got %.2f", netCf)
+	}
+
+	// Write 5-sheet workbook and verify ZIP structure & formulas
 	outBytes, err := WriteCollabXlsx(recs)
 	if err != nil {
 		t.Fatalf("WriteCollabXlsx failed: %v", err)
@@ -52,12 +86,14 @@ func TestFiveSheetXlsxRoundTripSynthetic(t *testing.T) {
 	if !strings.Contains(entryContents["xl/worksheets/sheet4.xml"], "SUMIF(") {
 		t.Fatalf("expected live SUMIF formula in sheet4")
 	}
+
+	// Round-trip read back the 5-sheet workbook
 	recs2, err := ReadXlsxRecords(outBytes)
 	if err != nil {
 		t.Fatalf("round-trip ReadXlsxRecords failed: %v", err)
 	}
-	if len(recs2) != len(recs) {
-		t.Fatalf("round-trip expected %d members, got %d", len(recs), len(recs2))
+	if len(recs2) != 1061 {
+		t.Fatalf("round-trip expected 1061 members, got %d", len(recs2))
 	}
 	var totalDep2, totalAwd2 float64
 	for _, r := range recs2 {
@@ -66,6 +102,12 @@ func TestFiveSheetXlsxRoundTripSynthetic(t *testing.T) {
 	}
 	if math.Abs(round2(totalDep2-totalAwd2)-netCf) > 0.01 {
 		t.Fatalf("round-trip cashflow drift: %.2f vs %.2f", round2(totalDep2-totalAwd2), netCf)
+	}
+
+	// Ensure source file was never modified
+	rawAfter, _ := os.ReadFile(srcPath)
+	if sha256.Sum256(rawAfter) != origHash {
+		t.Fatalf("source xlsx file was unexpectedly modified!")
 	}
 }
 
@@ -456,6 +498,7 @@ func TestCollabHubRestorePatchCycleBlockingAndBatchReparent(t *testing.T) {
 		return out
 	}
 
+	// Attempt cycle via batch restorePatch: set 13800001001.parent = 13800001003 (its own grandchild!)
 	cycRes := postOp(map[string]any{
 		"action":   "restorePatch",
 		"clientId": "A",
@@ -468,6 +511,7 @@ func TestCollabHubRestorePatchCycleBlockingAndBatchReparent(t *testing.T) {
 		t.Fatalf("expected CYCLE_DETECTED, got %+v", cycRes)
 	}
 
+	// Valid batch reparent: move 13800001002 and 13800001003 to 13800001004
 	okRes := postOp(map[string]any{
 		"action":   "restorePatch",
 		"clientId": "A",
@@ -481,7 +525,7 @@ func TestCollabHubRestorePatchCycleBlockingAndBatchReparent(t *testing.T) {
 	}
 }
 
-func TestBootstrapEmbeddedWorkspaceAndGeoIPCacheSynthetic(t *testing.T) {
+func TestBootstrapEmbeddedWorkspaceAndGeoIPCache(t *testing.T) {
 	tmp := t.TempDir()
 	geoCalls := 0
 	mockGeo := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -491,9 +535,9 @@ func TestBootstrapEmbeddedWorkspaceAndGeoIPCacheSynthetic(t *testing.T) {
 		out := []geoBatchItem{}
 		for _, ip := range ips {
 			switch ip {
-			case "1.1.1.1":
+			case "114.219.79.216":
 				out = append(out, geoBatchItem{Status: "success", Country: "中国", CountryCode: "CN", RegionName: "江苏省", City: "南京市", Query: ip})
-			case "2606:4700:4700::1111":
+			case "240e:479:6440:fd5:18ec:250d:9501:27ea":
 				out = append(out, geoBatchItem{Status: "success", Country: "中国", CountryCode: "CN", RegionName: "北京市", City: "北京", Query: ip})
 			case "8.8.8.8":
 				out = append(out, geoBatchItem{Status: "success", Country: "美国", CountryCode: "US", RegionName: "California", City: "Mountain View", Query: ip})
@@ -508,6 +552,7 @@ func TestBootstrapEmbeddedWorkspaceAndGeoIPCacheSynthetic(t *testing.T) {
 	ts := httptest.NewServer(srv.routes())
 	defer ts.Close()
 
+	// 1. Bootstrap embedded records -> persists local_workspace.xlsx & binds LastDocPath
 	bPayload, _ := json.Marshal(map[string]any{
 		"records": []MemberRecord{
 			{Phone: "13800009001", Parent: "代理01A线", Deposit: 5000, Note: "[#teal:📍江苏·南京]"},
@@ -533,8 +578,9 @@ func TestBootstrapEmbeddedWorkspaceAndGeoIPCacheSynthetic(t *testing.T) {
 		t.Fatalf("reloaded local_workspace.xlsx mismatch: len=%d err=%v", len(reloaded), err)
 	}
 
+	// 2. Resolve IPv4 + IPv6 + overseas, then verify second call hits local disk cache (geoCalls stays 1!)
 	gPayload, _ := json.Marshal(map[string]any{
-		"ips": []string{"1.1.1.1", "2606:4700:4700::1111", "8.8.8.8", "192.168.1.1"},
+		"ips": []string{"114.219.79.216", "240e:479:6440:fd5:18ec:250d:9501:27ea", "8.8.8.8", "192.168.1.1"},
 	})
 	gResp1, err := http.Post(ts.URL+"/api/geo/resolve-ips", "application/json", bytes.NewReader(gPayload))
 	if err != nil {
@@ -548,7 +594,7 @@ func TestBootstrapEmbeddedWorkspaceAndGeoIPCacheSynthetic(t *testing.T) {
 	}
 	_ = json.NewDecoder(gResp1.Body).Decode(&gOut1)
 	gResp1.Body.Close()
-	if !gOut1.Ok || gOut1.Regions["1.1.1.1"] != "江苏·南京" || gOut1.Regions["2606:4700:4700::1111"] != "北京" || gOut1.Regions["8.8.8.8"] != "美国" {
+	if !gOut1.Ok || gOut1.Regions["114.219.79.216"] != "江苏·南京" || gOut1.Regions["240e:479:6440:fd5:18ec:250d:9501:27ea"] != "北京" || gOut1.Regions["8.8.8.8"] != "美国" {
 		t.Fatalf("unexpected geo regions: %+v", gOut1)
 	}
 	if _, hasPrivate := gOut1.Regions["192.168.1.1"]; hasPrivate {
@@ -567,7 +613,9 @@ func TestBootstrapEmbeddedWorkspaceAndGeoIPCacheSynthetic(t *testing.T) {
 	}
 }
 
+
 func TestSelfUpdateRecoverySurvivesDoubleRestartAndManualLaunch(t *testing.T) {
+	// Mock EXE binary server (synthetic PE MZ payload)
 	fakeExe := append([]byte("MZ"), bytes.Repeat([]byte("V122"), 256)...)
 	sum := sha256.Sum256(fakeExe)
 	fakeSha := hex.EncodeToString(sum[:])
@@ -577,6 +625,8 @@ func TestSelfUpdateRecoverySurvivesDoubleRestartAndManualLaunch(t *testing.T) {
 	}))
 	defer dlSrv.Close()
 
+	// --- Scenario 1: Dirty edits survive Restart #1 (manual relaunch WITHOUT --recover-after-update)
+	// AND Restart #2 (closed without Ctrl+S), then /api/save-file clears pending_recovery.json cleanly! ---
 	cfgDir1 := t.TempDir()
 	diskFile := filepath.Join(cfgDir1, "team_disk.xlsx")
 	origDiskRecs := []MemberRecord{
@@ -602,16 +652,19 @@ func TestSelfUpdateRecoverySurvivesDoubleRestartAndManualLaunch(t *testing.T) {
 		t.Fatalf("scenario 1 self-update failed: %v", err)
 	}
 
+	// Simulate manual relaunch #1 (NO --recover-after-update flag!)
 	s1 := newDesktopServer(cfgDir1, "", cfgDir1, "", true)
 	s1.loadInitialDocument("")
 	if len(s1.records) != 2 || s1.records[0].Name != "未保存新名张总" || !s1.isDirty || !s1.hasPendingRecovery {
-		t.Fatalf("restart #1 failed to recover dirty edits: len=%d dirty=%v pend=%v", len(s1.records), s1.isDirty, s1.hasPendingRecovery)
+		t.Fatalf("restart #1 failed to recover dirty edits: len=%d name=%q dirty=%v pend=%v", len(s1.records), s1.records[0].Name, s1.isDirty, s1.hasPendingRecovery)
 	}
+	// Simulate closing without Ctrl+S and manual relaunch #2!
 	s2 := newDesktopServer(cfgDir1, "", cfgDir1, "", true)
 	s2.loadInitialDocument("")
 	if len(s2.records) != 2 || s2.records[0].Name != "未保存新名张总" || !s2.isDirty || !s2.hasPendingRecovery {
-		t.Fatalf("restart #2 lost unsaved edits: len=%d dirty=%v", len(s2.records), s2.isDirty)
+		t.Fatalf("restart #2 LOST unsaved edits after closing without Ctrl+S! len=%d dirty=%v", len(s2.records), s2.isDirty)
 	}
+	// Now user presses Ctrl+S (/api/save-file) -> persists to diskFile AND clears pending_recovery.json!
 	ts2 := httptest.NewServer(s2.routes())
 	saveBody, _ := json.Marshal(map[string]any{"filePath": diskFile, "records": s2.records})
 	resp, err := http.Post(ts2.URL+"/api/save-file", "application/json", bytes.NewReader(saveBody))
@@ -623,7 +676,14 @@ func TestSelfUpdateRecoverySurvivesDoubleRestartAndManualLaunch(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(cfgDir1, "pending_recovery.json")); !os.IsNotExist(err) {
 		t.Fatalf("expected pending_recovery.json cleared after Ctrl+S save")
 	}
+	// Relaunch #3 loads freshly saved diskFile cleanly with isDirty=false
+	s3 := newDesktopServer(cfgDir1, "", cfgDir1, "", true)
+	s3.loadInitialDocument("")
+	if len(s3.records) != 2 || s3.records[0].Name != "未保存新名张总" || s3.isDirty || s3.hasPendingRecovery {
+		t.Fatalf("restart #3 after save mismatch: len=%d dirty=%v pend=%v", len(s3.records), s3.isDirty, s3.hasPendingRecovery)
+	}
 
+	// --- Scenario 2: Drag-dropped unbound file (docFilePath == "") survives Update + 2 Restarts ---
 	cfgDir2 := t.TempDir()
 	droppedRecs := []MemberRecord{
 		{Phone: "13900002201", Parent: "代理02A线", Name: "拖放用户", Deposit: 9900},
@@ -639,6 +699,7 @@ func TestSelfUpdateRecoverySurvivesDoubleRestartAndManualLaunch(t *testing.T) {
 	}, loadAppConfig(cfgDir2), cfgDir2, true, nil); err != nil {
 		t.Fatalf("scenario 2 self-update failed: %v", err)
 	}
+	// Relaunch #1 & #2 must NEVER fall back to blank workspace!
 	d1 := newDesktopServer(cfgDir2, "", cfgDir2, "", true)
 	d1.loadInitialDocument("")
 	if len(d1.records) != 1 || d1.records[0].Name != "拖放用户" || d1.docFilePath == "" {
@@ -650,6 +711,7 @@ func TestSelfUpdateRecoverySurvivesDoubleRestartAndManualLaunch(t *testing.T) {
 		t.Fatalf("drag-drop restart #2 dropped to blank welcome screen! len=%d", len(d2.records))
 	}
 
+	// --- Scenario 3: Empty-screen self-update (0 records) must NEVER mask an existing LastDocPath ---
 	cfgDir3 := t.TempDir()
 	existingFile := filepath.Join(cfgDir3, "existing_last.xlsx")
 	if err := WriteDocumentFile(existingFile, origDiskRecs); err != nil {
@@ -914,4 +976,330 @@ func TestInspectXlsxKindBackendVsMaster(t *testing.T) {
 		t.Fatalf("existing workspace annotations were clobbered! name=%q", stillName)
 	}
 }
+
+func TestWindowsManifestSysoAndPE(t *testing.T) {
+	// 1. Verify rsrc_windows_amd64.syso exists and starts with AMD64 COFF signature (0x8664)
+	sysoRaw, err := os.ReadFile("rsrc_windows_amd64.syso")
+	if err != nil {
+		t.Fatalf("rsrc_windows_amd64.syso missing: %v", err)
+	}
+	if len(sysoRaw) < 120 || binary.LittleEndian.Uint16(sysoRaw[0:2]) != 0x8664 {
+		t.Fatalf("invalid AMD64 COFF syso header (len=%d)", len(sysoRaw))
+	}
+
+	// 2. Cross-compile real Win64 GUI EXE and parse its PE .rsrc directory with debug/pe
+	outExe := filepath.Join(t.TempDir(), "check_hidpi.exe")
+	cmd := exec.Command("go", "build", "-ldflags=-s -w -H windowsgui", "-o", outExe, ".")
+	cmd.Env = append(os.Environ(), "GOOS=windows", "GOARCH=amd64", "CGO_ENABLED=0")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("windows cross-compile failed: %v\n%s", err, string(out))
+	}
+
+	pf, err := pe.Open(outExe)
+	if err != nil {
+		t.Fatalf("pe.Open failed: %v", err)
+	}
+	defer pf.Close()
+
+	opt64, ok := pf.OptionalHeader.(*pe.OptionalHeader64)
+	if !ok {
+		t.Fatalf("expected PE32+ OptionalHeader64")
+	}
+	rsrcDD := opt64.DataDirectory[pe.IMAGE_DIRECTORY_ENTRY_RESOURCE]
+	if rsrcDD.VirtualAddress == 0 || rsrcDD.Size == 0 {
+		t.Fatalf("IMAGE_DIRECTORY_ENTRY_RESOURCE is empty in built EXE")
+	}
+	rsrcSec := pf.Section(".rsrc")
+	if rsrcSec == nil {
+		t.Fatalf(".rsrc section missing in built EXE")
+	}
+	secData, err := rsrcSec.Data()
+	if err != nil {
+		t.Fatalf("read .rsrc data: %v", err)
+	}
+
+	// Walk 3-level Resource Directory Tree: Type=24 (RT_MANIFEST) -> ID=1 -> Lang=1033 -> DataEntry
+	tID := binary.LittleEndian.Uint32(secData[16:20])
+	tOff := binary.LittleEndian.Uint32(secData[20:24])
+	if tID != 24 || (tOff&0x80000000) == 0 {
+		t.Fatalf("expected RT_MANIFEST(24) dir at L1, got id=%d off=0x%x", tID, tOff)
+	}
+	l2 := tOff & 0x7fffffff
+	nID := binary.LittleEndian.Uint32(secData[l2+16 : l2+20])
+	nOff := binary.LittleEndian.Uint32(secData[l2+20 : l2+24])
+	if nID != 1 || (nOff&0x80000000) == 0 {
+		t.Fatalf("expected manifest ID=1 at L2, got id=%d off=0x%x", nID, nOff)
+	}
+	l3 := nOff & 0x7fffffff
+	langID := binary.LittleEndian.Uint32(secData[l3+16 : l3+20])
+	dataEntryOff := binary.LittleEndian.Uint32(secData[l3+20 : l3+24])
+	if langID != 1033 || (dataEntryOff&0x80000000) != 0 {
+		t.Fatalf("expected Lang=1033 data entry at L3, got lang=%d off=0x%x", langID, dataEntryOff)
+	}
+	dataRVA := binary.LittleEndian.Uint32(secData[dataEntryOff : dataEntryOff+4])
+	dataSz := binary.LittleEndian.Uint32(secData[dataEntryOff+4 : dataEntryOff+8])
+	if dataRVA < rsrcSec.VirtualAddress || int(dataRVA-rsrcSec.VirtualAddress+dataSz) > len(secData) {
+		t.Fatalf("invalid manifest data RVA=0x%x size=%d for .rsrc VA=0x%x", dataRVA, dataSz, rsrcSec.VirtualAddress)
+	}
+	xmlStr := string(secData[dataRVA-rsrcSec.VirtualAddress : dataRVA-rsrcSec.VirtualAddress+dataSz])
+	if !strings.Contains(xmlStr, "PerMonitorV2, PerMonitor") || !strings.Contains(xmlStr, "true/pm") {
+		t.Fatalf("manifest XML missing PerMonitorV2 declarations: %s", xmlStr)
+	}
+}
+
+func TestShareLinkDualModeFullLifecycle(t *testing.T) {
+	dataDir := t.TempDir()
+	masterPath := filepath.Join(dataDir, "master.xlsx")
+	initRecs := []MemberRecord{
+		{Phone: "13800001001", Parent: "代理01A线", Name: "初始姓名", Deposit: 5000, Note: "[#blue:📌广东·深圳] 原备注"},
+		{Phone: "13800001002", Parent: "13800001001", Name: "下级成员", Deposit: 2000},
+	}
+	masterKey := "MasterKey_1234567890"
+	ws := newWebHubServer(dataDir, masterPath, masterKey, "", "", initRecs)
+	ts := httptest.NewServer(ws.routes())
+	defer ts.Close()
+
+	// 1. Admin fetches dual share links via roomKey
+	infoResp, err := http.Post(ts.URL+"/api/share/info", "application/json", strings.NewReader(`{"key":"`+masterKey+`"}`))
+	if err != nil {
+		t.Fatalf("POST /api/share/info: %v", err)
+	}
+	var infoOut struct {
+		Ok          bool   `json:"ok"`
+		IsAdmin     bool   `json:"isAdmin"`
+		EditUrl     string `json:"editUrl"`
+		ViewUrl     string `json:"viewUrl"`
+		EditEnabled bool   `json:"editEnabled"`
+		ViewEnabled bool   `json:"viewEnabled"`
+	}
+	_ = json.NewDecoder(infoResp.Body).Decode(&infoOut)
+	infoResp.Body.Close()
+	if !infoOut.Ok || !infoOut.IsAdmin || !infoOut.EditEnabled || !infoOut.ViewEnabled {
+		t.Fatalf("unexpected share info: %+v", infoOut)
+	}
+	if !strings.Contains(infoOut.EditUrl, "/s/") || !strings.Contains(infoOut.ViewUrl, "/s/") || infoOut.EditUrl == infoOut.ViewUrl {
+		t.Fatalf("expected two distinct /s/ URLs, got edit=%q view=%q", infoOut.EditUrl, infoOut.ViewUrl)
+	}
+	if strings.Contains(infoOut.EditUrl, masterKey) || strings.Contains(infoOut.ViewUrl, masterKey) {
+		t.Fatalf("share URL must NEVER contain master roomKey!")
+	}
+
+	// 2. Edit Guest clicks EditUrl (0 password!) -> gets HttpOnly cookie -> lands in app with share_edit & readonly=false
+	editJar, _ := cookiejar.New(nil)
+	editClient := &http.Client{Jar: editJar}
+	resp, err := editClient.Get(infoOut.EditUrl)
+	if err != nil {
+		t.Fatalf("GET editUrl failed: %v", err)
+	}
+	bodyBytes, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	bodyStr := string(bodyBytes)
+	if resp.StatusCode != http.StatusOK || !strings.Contains(bodyStr, `window.__WEB_ROLE__="share_edit"`) || !strings.Contains(bodyStr, `window.__WEB_READONLY__=false`) {
+		t.Fatalf("edit link did not land in authenticated editable app: status=%d", resp.StatusCode)
+	}
+
+	// 2b. Edit Guest opens live SSE stream so we can verify instant revocation kick later!
+	sseReq, _ := http.NewRequest("GET", ts.URL+"/collab/events?clientId=guest_edit_sse&nickname=小李", nil)
+	sseResp, err := editClient.Do(sseReq)
+	if err != nil || sseResp.StatusCode != http.StatusOK {
+		t.Fatalf("edit guest SSE connect failed: err=%v status=%v", err, sseResp)
+	}
+	revokedCh := make(chan bool, 1)
+	go func() {
+		sc := bufio.NewScanner(sseResp.Body)
+		for sc.Scan() {
+			if strings.Contains(sc.Text(), "event: revoked") {
+				revokedCh <- true
+				return
+			}
+		}
+		revokedCh <- false
+	}()
+	defer sseResp.Body.Close()
+
+	// 2c. Edit Guest mutates member + exports Excel + updates nickname -> ALL succeed; reset share link -> 403 Forbidden!
+	opResp, err := editClient.Post(ts.URL+"/collab/op", "application/json", strings.NewReader(`{
+		"action":"updateMember","clientId":"guest_edit_sse","nickname":"小李",
+		"payload":{"phone":"13800001001","parent":"代理01A线","name":"小李已修改","deposit":5000,"note":"[#blue:📌广东·深圳] 原备注"}
+	}`))
+	if err != nil || opResp.StatusCode != http.StatusOK {
+		t.Fatalf("edit guest updateMember failed: err=%v status=%v", err, opResp)
+	}
+	opResp.Body.Close()
+
+	expResp, err := editClient.Get(ts.URL + "/api/export-xlsx")
+	if err != nil || expResp.StatusCode != http.StatusOK {
+		t.Fatalf("edit guest export-xlsx should succeed (Q2 parity): err=%v status=%v", err, expResp)
+	}
+	expResp.Body.Close()
+
+	nickResp, err := editClient.Post(ts.URL+"/auth/nickname", "application/json", strings.NewReader(`{"nickname":"王经理"}`))
+	if err != nil || nickResp.StatusCode != http.StatusOK {
+		t.Fatalf("edit guest /auth/nickname failed: err=%v status=%v", err, nickResp)
+	}
+	nickResp.Body.Close()
+
+	// Edit guest must NOT be allowed to reset links!
+	forbidReset, _ := editClient.Post(ts.URL+"/api/share/reset", "application/json", strings.NewReader(`{"kind":"edit","ttlHours":0}`))
+	if forbidReset.StatusCode != http.StatusForbidden {
+		t.Fatalf("expected 403 when share_edit guest attempts /api/share/reset, got %d", forbidReset.StatusCode)
+	}
+	forbidReset.Body.Close()
+
+	// 3. View Guest clicks ViewUrl (0 password!) -> lands in app with share_view & readonly=true
+	viewJar, _ := cookiejar.New(nil)
+	viewClient := &http.Client{Jar: viewJar}
+	vResp, err := viewClient.Get(infoOut.ViewUrl)
+	if err != nil {
+		t.Fatalf("GET viewUrl failed: %v", err)
+	}
+	vBody, _ := io.ReadAll(vResp.Body)
+	vResp.Body.Close()
+	if vResp.StatusCode != http.StatusOK || !strings.Contains(string(vBody), `window.__WEB_ROLE__="share_view"`) || !strings.Contains(string(vBody), `window.__WEB_READONLY__=true`) {
+		t.Fatalf("view link did not land in read-only app: status=%d", vResp.StatusCode)
+	}
+	// View Guest can pull latest data (seeing 小李已修改), CANNOT write, CANNOT export, CANNOT restore, CANNOT see editUrl!
+	vPull, _ := viewClient.Post(ts.URL+"/collab/op", "application/json", strings.NewReader(`{"action":"pull","clientId":"gv1"}`))
+	var vPullOut struct {
+		Ok         bool           `json:"ok"`
+		IsReadOnly bool           `json:"isReadOnly"`
+		Records    []MemberRecord `json:"records"`
+	}
+	_ = json.NewDecoder(vPull.Body).Decode(&vPullOut)
+	vPull.Body.Close()
+	if !vPullOut.Ok || !vPullOut.IsReadOnly || len(vPullOut.Records) != 2 {
+		t.Fatalf("view guest pull mismatch: %+v", vPullOut)
+	}
+	foundEdit := false
+	for _, r := range vPullOut.Records {
+		if r.Phone == "13800001001" && r.Name == "小李已修改" {
+			foundEdit = true
+		}
+	}
+	if !foundEdit {
+		t.Fatalf("view guest did not see edit guest's synced update")
+	}
+
+	vWrite, _ := viewClient.Post(ts.URL+"/collab/op", "application/json", strings.NewReader(`{
+		"action":"updateMember","clientId":"gv1","payload":{"phone":"13800001001","parent":"代理01A线","name":"非法篡改"}
+	}`))
+	if vWrite.StatusCode != http.StatusForbidden {
+		t.Fatalf("expected 403 READ_ONLY for view guest write, got %d", vWrite.StatusCode)
+	}
+	vWrite.Body.Close()
+
+	vExp, _ := viewClient.Get(ts.URL + "/api/export-xlsx")
+	if vExp.StatusCode != http.StatusForbidden {
+		t.Fatalf("expected 403 for view guest export-xlsx, got %d", vExp.StatusCode)
+	}
+	vExp.Body.Close()
+
+	vInfoResp, _ := viewClient.Post(ts.URL+"/api/share/info", "application/json", strings.NewReader(`{}`))
+	var vInfoOut struct {
+		EditUrl string `json:"editUrl"`
+		ViewUrl string `json:"viewUrl"`
+	}
+	_ = json.NewDecoder(vInfoResp.Body).Decode(&vInfoOut)
+	vInfoResp.Body.Close()
+	if vInfoOut.EditUrl != "" || vInfoOut.ViewUrl == "" {
+		t.Fatalf("read-only viewer must never see editUrl! got edit=%q view=%q", vInfoOut.EditUrl, vInfoOut.ViewUrl)
+	}
+
+	// 4. Desktop EXE redeems editUrl via /api/share/redeem without knowing masterKey
+	rdResp, err := http.Post(ts.URL+"/api/share/redeem", "application/json", strings.NewReader(`{"shareUrl":"`+infoOut.EditUrl+`"}`))
+	if err != nil {
+		t.Fatalf("POST /api/share/redeem: %v", err)
+	}
+	var rdOut struct {
+		Ok         bool   `json:"ok"`
+		Role       string `json:"role"`
+		IsReadOnly bool   `json:"isReadOnly"`
+		ShareKey   string `json:"shareKey"`
+	}
+	_ = json.NewDecoder(rdResp.Body).Decode(&rdOut)
+	rdResp.Body.Close()
+	if !rdOut.Ok || rdOut.Role != "share_edit" || rdOut.IsReadOnly || !strings.HasPrefix(rdOut.ShareKey, "share:") {
+		t.Fatalf("redeem editUrl failed: %+v", rdOut)
+	}
+	exeOp, _ := http.Post(ts.URL+"/collab/op", "application/json", strings.NewReader(`{"action":"pull","key":"`+rdOut.ShareKey+`","clientId":"exe_guest"}`))
+	if exeOp.StatusCode != http.StatusOK {
+		t.Fatalf("EXE shareKey pull failed: %d", exeOp.StatusCode)
+	}
+	exeOp.Body.Close()
+
+	// 5. Admin resets edit link -> edit SSE receives `event: revoked`, old edit cookie + old EXE shareKey get 401, view link stays active!
+	resetResp, err := http.Post(ts.URL+"/api/share/reset", "application/json", strings.NewReader(`{"key":"`+masterKey+`","kind":"edit","ttlHours":24}`))
+	if err != nil {
+		t.Fatalf("POST /api/share/reset: %v", err)
+	}
+	var resetOut struct {
+		Ok          bool   `json:"ok"`
+		EditUrl     string `json:"editUrl"`
+		KickedCount int    `json:"kickedCount"`
+	}
+	_ = json.NewDecoder(resetResp.Body).Decode(&resetOut)
+	resetResp.Body.Close()
+	if !resetOut.Ok || resetOut.EditUrl == infoOut.EditUrl || resetOut.KickedCount < 1 {
+		t.Fatalf("unexpected reset output: %+v", resetOut)
+	}
+	select {
+	case gotRevoked := <-revokedCh:
+		if !gotRevoked {
+			t.Fatalf("expected edit SSE client to receive event: revoked")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatalf("timed out waiting for SSE revocation event")
+	}
+
+	oldEditOp, _ := editClient.Post(ts.URL+"/collab/op", "application/json", strings.NewReader(`{"action":"pull","clientId":"guest_edit_sse"}`))
+	if oldEditOp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("expected 401 for revoked edit cookie, got %d", oldEditOp.StatusCode)
+	}
+	oldEditOp.Body.Close()
+
+	oldExeOp, _ := http.Post(ts.URL+"/collab/op", "application/json", strings.NewReader(`{"action":"pull","key":"`+rdOut.ShareKey+`","clientId":"exe_guest"}`))
+	if oldExeOp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("expected 401 for revoked EXE shareKey, got %d", oldExeOp.StatusCode)
+	}
+	oldExeOp.Body.Close()
+
+	// View guest must STILL work after edit link reset!
+	stillView, _ := viewClient.Post(ts.URL+"/collab/op", "application/json", strings.NewReader(`{"action":"pull","clientId":"gv1"}`))
+	if stillView.StatusCode != http.StatusOK {
+		t.Fatalf("view guest should remain active when only edit link is reset, got %d", stillView.StatusCode)
+	}
+	stillView.Body.Close()
+
+	// 6. Admin toggles view link OFF -> view guest gets 401; toggle back ON -> works again!
+	togOff, _ := http.Post(ts.URL+"/api/share/toggle", "application/json", strings.NewReader(`{"key":"`+masterKey+`","kind":"view","enabled":false}`))
+	togOff.Body.Close()
+	pausedView, _ := viewClient.Post(ts.URL+"/collab/op", "application/json", strings.NewReader(`{"action":"pull","clientId":"gv1"}`))
+	if pausedView.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("expected 401 when view link is paused, got %d", pausedView.StatusCode)
+	}
+	pausedView.Body.Close()
+
+	togOn, _ := http.Post(ts.URL+"/api/share/toggle", "application/json", strings.NewReader(`{"key":"`+masterKey+`","kind":"view","enabled":true}`))
+	togOn.Body.Close()
+	resumedView, _ := viewClient.Post(ts.URL+"/collab/op", "application/json", strings.NewReader(`{"action":"pull","clientId":"gv1"}`))
+	if resumedView.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 after view link resumed, got %d", resumedView.StatusCode)
+	}
+	resumedView.Body.Close()
+
+	// 7. Verify DefaultCloudServerUrl / DefaultCloudServerKey auto-populates first-run Desktop config!
+	origU, origK := DefaultCloudServerUrl, DefaultCloudServerKey
+	DefaultCloudServerUrl = ts.URL
+	DefaultCloudServerKey = masterKey
+	defer func() {
+		DefaultCloudServerUrl = origU
+		DefaultCloudServerKey = origK
+	}()
+	freshCfgDir := t.TempDir()
+	cfg := loadAppConfig(freshCfgDir)
+	if cfg.CollabMode != "lan" || cfg.CollabUrl != ts.URL || cfg.CollabKey != masterKey || cfg.CollabAutoConnectDisabled {
+		t.Fatalf("expected first-run loadAppConfig to auto-fill default cloud server, got %+v", cfg)
+	}
+}
+
 

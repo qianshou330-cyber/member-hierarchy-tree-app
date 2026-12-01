@@ -20,10 +20,11 @@ type AppConfig struct {
 	GsheetSyncKey  string `json:"gsheetSyncKey"`
 	LastDataSha    string `json:"lastDataSha"`
 	LastDocPath    string `json:"lastDocPath"`
-	CollabMode     string `json:"collabMode"`     // "" | "gsheet" | "lan"
-	CollabUrl      string `json:"collabUrl"`      // LAN/Server URL or GSheet Web App URL
-	CollabKey      string `json:"collabKey"`      // Room secret key
-	CollabNickname string `json:"collabNickname"` // User display name in multi-user room
+	CollabMode                string `json:"collabMode"`                // "" | "gsheet" | "lan"
+	CollabUrl                 string `json:"collabUrl"`                 // LAN/Server URL or GSheet Web App URL
+	CollabKey                 string `json:"collabKey"`                 // Room secret key or "share:<token>"
+	CollabNickname            string `json:"collabNickname"`            // User display name in multi-user room
+	CollabAutoConnectDisabled bool   `json:"collabAutoConnectDisabled"` // True only after user explicitly disconnects
 }
 
 type BaseSnapshot struct {
@@ -96,11 +97,9 @@ func loadAppConfig(cfgDir string) AppConfig {
 		GithubDataPath: "data/latest.xlsx",
 		LastDataSha:    InitialDataSha,
 	}
-	raw, err := os.ReadFile(filepath.Join(cfgDir, "config.json"))
-	if err != nil {
-		return cfg
+	if raw, err := os.ReadFile(filepath.Join(cfgDir, "config.json")); err == nil {
+		_ = json.Unmarshal(raw, &cfg)
 	}
-	_ = json.Unmarshal(raw, &cfg)
 	if strings.TrimSpace(cfg.AppUpdateRepo) == "" {
 		cfg.AppUpdateRepo = DefaultPublicAppRepo
 	}
@@ -116,6 +115,14 @@ func loadAppConfig(cfgDir string) AppConfig {
 	}
 	if cfg.LastDataSha == "" && InitialDataSha != "" {
 		cfg.LastDataSha = InitialDataSha
+	}
+	if strings.TrimSpace(cfg.CollabMode) == "" &&
+		!cfg.CollabAutoConnectDisabled &&
+		strings.TrimSpace(DefaultCloudServerUrl) != "" &&
+		strings.TrimSpace(DefaultCloudServerKey) != "" {
+		cfg.CollabMode = "lan"
+		cfg.CollabUrl = strings.TrimRight(strings.TrimSpace(DefaultCloudServerUrl), "/")
+		cfg.CollabKey = strings.TrimSpace(DefaultCloudServerKey)
 	}
 	return cfg
 }

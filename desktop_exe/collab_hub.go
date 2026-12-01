@@ -25,19 +25,25 @@ type CollabHub struct {
 	persistPath    string
 	backupDir      string
 	lastAutoBackup time.Time
-	authCheck      func(r *http.Request, providedKey string) bool
-	version        int
-	updatedAt      string
-	updatedBy      string
-	records        []MemberRecord
-	clients        map[string]*sseClient
-	presence       map[string]CollabPresence
+	authCheck        func(r *http.Request, providedKey string) bool
+	readOnlyCheck    func(r *http.Request, providedKey string) bool
+	adminCheck       func(r *http.Request, providedKey string) bool
+	shareIDExtractor func(r *http.Request, providedKey string) string
+	supportsShare    bool
+	version          int
+	updatedAt        string
+	updatedBy        string
+	records          []MemberRecord
+	clients          map[string]*sseClient
+	presence         map[string]CollabPresence
 }
 
 type sseClient struct {
-	id   string
-	nick string
-	ch   chan string
+	id      string
+	nick    string
+	shareID string
+	closed  bool
+	ch      chan string
 }
 
 func newCollabHub() *CollabHub {
@@ -139,7 +145,10 @@ func (h *CollabHub) Stop() {
 	}
 	h.running = false
 	for id, c := range h.clients {
-		close(c.ch)
+		if !c.closed {
+			c.closed = true
+			close(c.ch)
+		}
 		delete(h.clients, id)
 	}
 	h.presence = make(map[string]CollabPresence)
@@ -201,6 +210,9 @@ func (h *CollabHub) broadcastLocked(eventType string, payload map[string]any) {
 	}
 	msg := fmt.Sprintf("event: %s\ndata: %s\n\n", eventType, string(b))
 	for _, c := range h.clients {
+		if c.closed {
+			continue
+		}
 		select {
 		case c.ch <- msg:
 		default:
@@ -229,6 +241,55 @@ func (h *CollabHub) InitStandalone(roomKey string, initialRecords []MemberRecord
 	if h.presence == nil {
 		h.presence = make(map[string]CollabPresence)
 	}
+}
+
+func (h *CollabHub) SetShareHooks(
+	readOnlyCheck func(*http.Request, string) bool,
+	adminCheck func(*http.Request, string) bool,
+	shareIDExtractor func(*http.Request, string) string,
+) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.supportsShare = true
+	h.readOnlyCheck = readOnlyCheck
+	h.adminCheck = adminCheck
+	h.shareIDExtractor = shareIDExtractor
+}
+
+// DisconnectShareClients immediately revokes and disconnects every active SSE stream
+// bound to a reset or paused share token ID.
+func (h *CollabHub) DisconnectShareClients(shareID string) int {
+	target := strings.TrimSpace(shareID)
+	if target == "" {
+		return 0
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	revokedMsg := "event: revoked\ndata: {\"reason\":\"share_revoked\"}\n\n"
+	kicked := 0
+	for id, c := range h.clients {
+		if c.shareID != target {
+			continue
+		}
+		if !c.closed {
+			select {
+			case c.ch <- revokedMsg:
+			default:
+			}
+			c.closed = true
+			close(c.ch)
+		}
+		delete(h.clients, id)
+		delete(h.presence, id)
+		kicked++
+	}
+	if kicked > 0 {
+		h.broadcastLocked("presence", map[string]any{
+			"type":        "presence",
+			"onlineUsers": h.onlineListLocked(),
+		})
+	}
+	return kicked
 }
 
 func (h *CollabHub) SnapshotRecords() ([]MemberRecord, int) {
@@ -312,7 +373,11 @@ func (h *CollabHub) handleEvents(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "streaming unsupported", http.StatusInternalServerError)
 		return
 	}
-	cl := &sseClient{id: clientID, nick: nick, ch: make(chan string, 32)}
+	shareID := ""
+	if h.shareIDExtractor != nil {
+		shareID = h.shareIDExtractor(r, key)
+	}
+	cl := &sseClient{id: clientID, nick: nick, shareID: shareID, ch: make(chan string, 32)}
 	h.clients[clientID] = cl
 	h.presence[clientID] = CollabPresence{ClientID: clientID, Nickname: nick, ActivePhone: "", LastSeenMs: 0}
 	helloPayload, _ := json.Marshal(map[string]any{
@@ -498,16 +563,32 @@ func (h *CollabHub) handleOp(w http.ResponseWriter, r *http.Request) {
 		return
 
 	case "pull":
+		isRO := h.readOnlyCheck != nil && h.readOnlyCheck(r, providedKey)
+		isAdm := h.adminCheck != nil && h.adminCheck(r, providedKey)
 		writeJSON(w, http.StatusOK, map[string]any{
-			"ok":          true,
-			"version":     h.version,
-			"updatedAt":   h.updatedAt,
-			"updatedBy":   h.updatedBy,
-			"records":     h.records,
-			"onlineUsers": h.onlineListLocked(),
+			"ok":            true,
+			"version":       h.version,
+			"updatedAt":     h.updatedAt,
+			"updatedBy":     h.updatedBy,
+			"records":       h.records,
+			"onlineUsers":   h.onlineListLocked(),
+			"supportsShare": h.supportsShare,
+			"isReadOnly":    isRO,
+			"isAdmin":       isAdm,
 		})
 		return
+	}
 
+	if h.readOnlyCheck != nil && h.readOnlyCheck(r, providedKey) {
+		writeJSON(w, http.StatusForbidden, map[string]any{
+			"ok":        false,
+			"errorCode": "READ_ONLY",
+			"message":   "当前为仅查看只读链接，禁止修改或保存数据",
+		})
+		return
+	}
+
+	switch action {
 	case "addmember":
 		recPtr := req.Payload
 		if recPtr == nil {
