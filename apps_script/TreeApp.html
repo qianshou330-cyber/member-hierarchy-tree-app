@@ -995,7 +995,7 @@ body {
 <div id="app-shell" class="app-shell bg-[var(--background,#f8fafc)] text-[var(--foreground,#0f172a)]">
   <!-- Drag-and-Drop File Overlay -->
   <div id="drop-file-overlay" class="hidden">
-    <div class="drop-file-box">📂 松开鼠标即可载入本地 .xlsx / .json 表格</div>
+    <div class="drop-file-box">📥 松开鼠标智能导入 .xlsx / .csv / .json（后台表自动安全合并，绝不覆盖原姓名/地区/标签）</div>
   </div>
   <!-- Compact Top Header -->
   <header class="shrink-0 bg-[var(--card,#ffffff)] border-b border-[var(--border,#e2e8f0)] px-3 py-1 flex flex-col gap-1">
@@ -1097,6 +1097,22 @@ body {
       </div>
     </div>
   </header>
+
+  <!-- Post-Merge New Branch Quick Navigation Bar -->
+  <div
+    data-testid="new-branch-nav-bar"
+    id="new-branch-nav-bar"
+    role="status"
+    class="hidden shrink-0 px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 min-w-0 max-w-full overflow-x-hidden border-b border-[var(--border,#e2e8f0)]"
+    style="background-color: color-mix(in srgb, var(--success, #16a34a) 14%, var(--card, #ffffff));"
+  >
+    <div id="new-branch-nav-text" data-testid="new-branch-nav-text" class="font-semibold text-[var(--foreground,#0f172a)] min-w-0 max-w-full"></div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" data-testid="btn-new-branch-prev" id="btn-new-branch-prev" class="pill-btn">◀ 上一位</button>
+      <button type="button" data-testid="btn-new-branch-next" id="btn-new-branch-next" class="pill-btn btn-primary">🎯 定位下一位</button>
+      <button type="button" data-testid="btn-new-branch-close" id="btn-new-branch-close" class="pill-btn">✕ 关闭</button>
+    </div>
+  </div>
 
   <!-- Durable Post-Update Unsaved Draft Recovery Banner (Stays visible until user saves or dismisses) -->
   <div
@@ -1800,17 +1816,17 @@ body {
 
   <!-- Incremental Backend Merge Modal -->
   <div data-testid="merge-modal" id="merge-modal" role="dialog" aria-modal="true" aria-label="后台新表增量合并" class="modal-backdrop hidden">
-    <div class="modal-card max-w-xl p-4 space-y-3">
+    <div class="modal-card max-w-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2 border-b border-[var(--border,#e2e8f0)] pb-2">
-        <h3 class="text-sm font-bold">📥 后台导出新表一键增量合并（.xlsx / .csv / .tsv）</h3>
+        <h3 class="text-sm font-bold">📥 后台导出新表智能增量合并（.xlsx / .csv / .tsv）</h3>
         <button type="button" data-testid="btn-close-merge-modal" id="btn-close-merge-modal" class="pill-btn">✕</button>
       </div>
       <p class="text-xs text-muted">
-        纯浏览器本地零依赖解析：按手机号增量更新资金/新增会员，<strong>100% 保留</strong>已手工填写的 ID / 姓名 / 备注与 <strong>📌 人工锁定地区</strong>；内置防环路校验与差异预览。
+        自动识别后台导出表结构并<strong>自动新增分支</strong>，按手机号增量更新资金与时间，<strong>100% 保护</strong>原有 <strong>姓名 / ID / 彩色标签 / 手工备注</strong> 与全部已标注的 <strong>📌/📍 地区</strong>；缺失老会员永不删除，支持 <code>Ctrl+Z</code> 一键撤回。
       </p>
       <div class="space-y-2 text-xs">
         <label class="flex flex-col gap-1">
-          <span class="font-semibold">选择后台导出的 .xlsx / .csv / .tsv 文件</span>
+          <span class="font-semibold">选择后台导出的 .xlsx / .csv / .tsv 文件（也可直接将表格拖入软件窗口）</span>
           <input type="file" data-testid="merge-file-input" id="merge-file-input" accept=".xlsx,.csv,.tsv" class="field-input text-xs" />
         </label>
         <details class="rounded-lg border border-[var(--border,#e2e8f0)] p-2">
@@ -1821,12 +1837,16 @@ body {
           </div>
         </details>
         <label class="flex items-center gap-2 p-2 rounded-lg surface-secondary cursor-pointer">
-          <input type="checkbox" data-testid="merge-preserve-parent" id="merge-preserve-parent" checked />
-          <span><strong>保留手工调整过的所属上级（默认开启）</strong>：关闭后将按导入表上级调线（自动拦截环路）</span>
+          <input type="checkbox" data-testid="merge-preserve-parent" id="merge-preserve-parent" />
+          <span><strong>锁定现有上级不调线（默认关闭）</strong>：不勾选时默认按新后台表「上级账号」自动同步调线（自动拦截环路）</span>
         </label>
         <label class="flex items-center gap-2 p-2 rounded-lg surface-secondary cursor-pointer">
           <input type="checkbox" data-testid="merge-auto-geo" id="merge-auto-geo" checked />
-          <span><strong>📍 根据「最近登录IP」自动推算省·市地区（默认开启）</strong>：仅发纯 IP，已人工 <strong>📌 锁定</strong> 的地区绝不覆盖</span>
+          <span><strong>📍 为新增会员及空白地区成员自动推算 IP 归属地（默认开启）</strong>：仅发纯 IP，<strong>100% 保护</strong>老会员已有 <strong>📌/📍</strong> 地区不被 VPN 覆盖</span>
+        </label>
+        <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg surface-secondary cursor-pointer text-muted">
+          <input type="checkbox" data-testid="merge-refresh-auto-geo" id="merge-refresh-auto-geo" />
+          <span>🔄 同时按新表 IP 刷新老会员未锁定的 <strong>📍</strong> 地区（默认关闭，防 VPN 跳 IP 覆写；<strong>📌</strong> 人工锁定永远不动）</span>
         </label>
       </div>
       <div
@@ -1838,11 +1858,33 @@ body {
         data-parent-updated="0"
         data-skipped-cycles="0"
         data-errors="0"
-        class="rounded-lg p-3 text-xs border border-[var(--border,#e2e8f0)] surface-secondary space-y-1 tabular-nums"
-      >请选择 .xlsx / .csv / .tsv 文件查看增量合并差异预览。</div>
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border,#e2e8f0)]">
+        class="rounded-lg p-3 text-xs border border-[var(--border,#e2e8f0)] surface-secondary space-y-1.5 tabular-nums max-h-72 overflow-y-auto"
+      >请选择 .xlsx / .csv / .tsv 文件查看增量合并与新增分支预览。</div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border,#e2e8f0)]">
+        <button type="button" data-testid="btn-merge-skip-geo" id="btn-merge-skip-geo" class="pill-btn hidden">⏭️ 跳过 IP 联网解析直接合并</button>
+        <span class="flex-1"></span>
         <button type="button" id="btn-cancel-merge" class="pill-btn">取消</button>
         <button type="button" data-testid="btn-confirm-merge" id="btn-confirm-merge" disabled class="pill-btn btn-primary">确认增量合并</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Drag-and-Drop Action Guard Modal (for 5-sheet master files dropped onto populated Desktop EXE canvas) -->
+  <div data-testid="drop-action-modal" id="drop-action-modal" role="dialog" aria-modal="true" aria-label="选择导入方式" class="modal-backdrop hidden">
+    <div class="modal-card max-w-md p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border,#e2e8f0)] pb-2">
+        <h3 class="text-sm font-bold">📂 检测到您拖入了表格文件</h3>
+        <button type="button" data-testid="btn-close-drop-action" id="btn-close-drop-action" class="pill-btn">✕</button>
+      </div>
+      <p id="drop-action-desc" class="text-xs text-muted leading-relaxed">
+        当前画布已有会员数据。请选择要将拖入的文件作为「增量合并」保留当前标注，还是切换打开为新工作表？
+      </p>
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" data-testid="btn-drop-as-merge" id="btn-drop-as-merge" class="pill-btn btn-primary py-2 text-xs">🔄 作为增量合并导入（100% 保护当前姓名/地区/标签 · 推荐）</button>
+        <button type="button" data-testid="btn-drop-as-open" id="btn-drop-as-open" class="pill-btn py-2 text-xs">📂 切换为新工作表整体打开（替换当前画布）</button>
+      </div>
+      <div class="flex justify-end pt-1 border-t border-[var(--border,#e2e8f0)]">
+        <button type="button" id="btn-cancel-drop-action" class="pill-btn">取消</button>
       </div>
     </div>
   </div>
@@ -2361,21 +2403,24 @@ window.__INITIAL_COMPACT__ = null;
     return composeNoteWithTags(cleanNote, tags);
   }
 
-  function mergeNoteWithIpRegionJs(existingNote, incomingNote, geoLabel) {
+  function mergeNoteWithIpRegionJs(existingNote, incomingNote, geoLabel, opts) {
     const ex = parseNoteTags(existingNote);
     const inc = parseNoteTags(incomingNote);
     const hasLocked = ex.tags.some((t) => t.label.startsWith('📌'));
+    const hasAutoRegion = ex.tags.some((t) => t.label.startsWith('📍'));
+    const protectExisting = !opts || opts.protectExistingRegion !== false;
     const mergedTags = [];
     const seen = new Set();
     for (const t of ex.tags) {
       if (!seen.has(t.label)) { seen.add(t.label); mergedTags.push(t); }
     }
     for (const t of inc.tags) {
-      if (hasLocked && (t.label.startsWith('📍') || t.label.startsWith('📌'))) continue;
+      const isRegionTag = t.label.startsWith('📍') || t.label.startsWith('📌');
+      if (isRegionTag && (hasLocked || (protectExisting && hasAutoRegion))) continue;
       if (!seen.has(t.label)) { seen.add(t.label); mergedTags.push(t); }
     }
     const finalClean = ex.cleanNote ? ex.cleanNote : inc.cleanNote;
-    if (!hasLocked && geoLabel) {
+    if (geoLabel && !hasLocked && !(protectExisting && hasAutoRegion)) {
       const filtered = mergedTags.filter((t) => !t.label.startsWith('📍'));
       return composeNoteWithTags(finalClean, [{ color: 'teal', label: '📍' + geoLabel }, ...filtered]);
     }
@@ -3949,21 +3994,21 @@ window.__INITIAL_COMPACT__ = null;
    * 3. Pure-JS Zero-CDN .xlsx (ZIP + OOXML) & .csv/.tsv Parser + Merge Engine
    * ========================================================================= */
   const HEADER_ALIASES = {
-    phone: ['phone', '会员账号', '手机号', '手机号码', '账号'],
-    parent: ['parent', '上级账号', '所属上级', '上级手机号', '上级'],
-    id: ['id', '会员id', '编号'],
+    phone: ['phone', '会员账号', '手机号', '手机号码', '账号', '会员手机', '用户账号', '手机号（主标识）', '手机号(主标识)'],
+    parent: ['parent', '上级账号', '所属上级', '上级手机号', '上级', '直属上级', '推荐人', '推荐人账号', '邀请人'],
+    id: ['id', '会员id', '会员 id', '编号'],
     name: ['name', '姓名', '真实姓名', '会员姓名', '客户姓名', '昵称'],
-    regTime: ['regtime', '注册时间', '注册日期'],
-    deposit: ['deposit', '充值金额', '累计充值', '充值'],
+    regTime: ['regtime', '注册时间', '注册日期', '注册日期时间'],
+    deposit: ['deposit', '充值金额', '累计充值', '总充值', '充值'],
     actualWithdraw: ['actualwithdraw', '实际提现金额', '实提金额', '实际提现', '实提'],
-    balance: ['balance', '会员余额', '余额'],
+    balance: ['balance', '会员余额', '账户余额', '余额'],
     basePosition: ['baseposition', '固定底仓', '底仓'],
-    rawWithdraw: ['rawwithdraw', '提现金额', '原始提现金额', '原始提现'],
+    rawWithdraw: ['rawwithdraw', '提现金额', '原始提现金额', '原始提现', '累计提现'],
     totalAssets: ['totalassets', '总资产'],
-    note: ['note', '备注'],
-    firstDepositTime: ['firstdeposittime', '首次充值时间'],
+    note: ['note', '备注', '备注信息'],
+    firstDepositTime: ['firstdeposittime', '首次充值时间', '首充时间'],
     lastLoginTime: ['lastlogintime', '最近登录时间', '最后登录时间'],
-    lastLoginIp: ['lastloginip', '最近登录ip', '最后登录ip', '登录ip', 'ip']
+    lastLoginIp: ['lastloginip', '最近登录ip', '最后登录ip', '登录ip', 'ip', 'ip地址']
   };
   const MONEY_KEYS = new Set(['deposit', 'actualWithdraw', 'balance', 'basePosition', 'rawWithdraw', 'totalAssets']);
   const DATE_KEYS = new Set(['regTime', 'firstDepositTime', 'lastLoginTime']);
@@ -4285,6 +4330,7 @@ window.__INITIAL_COMPACT__ = null;
     }
     let declaredSheetCount = 0;
     let resolvedInternalSheet = false;
+    let chosenSheetName = '';
     const wbBytes = await zip.getEntryBytes(wbPath);
     if (wbBytes) {
       const wbDoc = parseXmlDoc(wbBytes);
@@ -4295,8 +4341,10 @@ window.__INITIAL_COMPACT__ = null;
       }
       const sheets = wbDoc.getElementsByTagNameNS('*', 'sheet');
       declaredSheetCount = sheets.length;
+      const validSheets = [];
       for (let sIdx = 0; sIdx < sheets.length; sIdx++) {
         const sh = sheets[sIdx];
+        const sName = (sh.getAttribute('name') || '').trim();
         let rid = sh.getAttribute('r:id') || '';
         if (!rid) {
           for (let a = 0; a < sh.attributes.length; a++) {
@@ -4309,13 +4357,18 @@ window.__INITIAL_COMPACT__ = null;
         }
         if (rid && externalRids.has(rid)) continue;
         if (rid && relTypeMap.has(rid) && NON_WORKSHEET_REL_RE.test(relTypeMap.get(rid))) continue;
-        if (rid && relMap.has(rid)) {
-          sheetPath = resolveXlRelTarget(zip.entries, relMap.get(rid), wbDir);
-        } else {
-          sheetPath = wbDir ? (wbDir + '/worksheets/sheet' + (sIdx + 1) + '.xml') : ('worksheets/sheet' + (sIdx + 1) + '.xml');
-        }
+        const resolvedPath = (rid && relMap.has(rid))
+          ? resolveXlRelTarget(zip.entries, relMap.get(rid), wbDir)
+          : (wbDir ? (wbDir + '/worksheets/sheet' + (sIdx + 1) + '.xml') : ('worksheets/sheet' + (sIdx + 1) + '.xml'));
+        validSheets.push({ name: sName, path: resolvedPath });
+      }
+      if (validSheets.length > 0) {
+        const preferred = validSheets.find((s) => s.name === '会员主表（多人编辑）')
+          || validSheets.find((s) => s.name === '用户数据')
+          || validSheets[0];
+        sheetPath = preferred.path;
+        chosenSheetName = preferred.name;
         resolvedInternalSheet = true;
-        break;
       }
       if (declaredSheetCount > 0 && !resolvedInternalSheet) {
         throw new Error('未在 XLSX 压缩包中找到有效的内部工作表 XML');
@@ -4454,7 +4507,7 @@ window.__INITIAL_COMPACT__ = null;
         grid.push(cells);
       }
     }
-    return { grid, is1904 };
+    return { grid, is1904, sheetName: chosenSheetName, sheetCount: declaredSheetCount };
   }
 
   function decodeCsvBytes(u8) {
@@ -4536,40 +4589,63 @@ window.__INITIAL_COMPACT__ = null;
     return rows;
   }
 
-  function gridToSparseRows(grid, is1904) {
+  function gridToSparseRows(grid, is1904, meta) {
     if (!grid || grid.length < 2) {
       throw new Error('文件缺少有效的表头或数据行');
     }
-    const headerRow = grid[0];
-    const headerEntries = (headerRow instanceof Map)
-      ? Array.from(headerRow.entries()).sort((a, b) => a[0] - b[0])
-      : headerRow.map((cell, idx) => [idx, cell]);
-    const colMap = [];
-    const seenCanon = new Set();
-    const dupHeaderWarnings = [];
-    let hasPhoneCol = false;
-    for (const [c, cell] of headerEntries) {
-      const rawHdr = cell && cell.val != null ? String(cell.val) : '';
-      const canon = mapHeaderToCanonical(rawHdr);
-      if (canon) {
-        if (seenCanon.has(canon)) {
-          dupHeaderWarnings.push('检测到重复别名表头“' + rawHdr.trim() + '”（字段 ' + canon + ' 已优先绑定首个匹配列，已忽略后续重复列）');
-          continue;
+    const maxScan = Math.min(grid.length, 10);
+    let headerRowIdx = -1;
+    let colMap = [];
+    let dupHeaderWarnings = [];
+    let rawHeaderTexts = [];
+    for (let hIdx = 0; hIdx < maxScan; hIdx++) {
+      const candidateRow = grid[hIdx];
+      const headerEntries = (candidateRow instanceof Map)
+        ? Array.from(candidateRow.entries()).sort((a, b) => a[0] - b[0])
+        : candidateRow.map((cell, idx) => [idx, cell]);
+      const cm = [];
+      const seenCanon = new Set();
+      const dups = [];
+      const rawHdrs = [];
+      let hasPhoneCol = false;
+      for (const [c, cell] of headerEntries) {
+        const rawHdr = cell && cell.val != null ? String(cell.val).trim() : '';
+        if (rawHdr) rawHdrs.push(rawHdr);
+        const canon = mapHeaderToCanonical(rawHdr);
+        if (canon) {
+          if (seenCanon.has(canon)) {
+            dups.push('检测到重复别名表头“' + rawHdr + '”（字段 ' + canon + ' 已优先绑定首个匹配列，已忽略后续重复列）');
+            continue;
+          }
+          seenCanon.add(canon);
+          cm.push({ idx: c, key: canon });
+          if (canon === 'phone') hasPhoneCol = true;
         }
-        seenCanon.add(canon);
-        colMap.push({ idx: c, key: canon });
-        if (canon === 'phone') hasPhoneCol = true;
+      }
+      if (hasPhoneCol) {
+        headerRowIdx = hIdx;
+        colMap = cm;
+        dupHeaderWarnings = dups;
+        rawHeaderTexts = rawHdrs;
+        break;
       }
     }
-    if (!hasPhoneCol) {
+    if (headerRowIdx < 0) {
       throw new Error('未识别到必需的手机号/会员账号表头列（支持：手机号 / 会员账号 / phone）');
     }
+
+    const sheetName = (meta && meta.sheetName) ? String(meta.sheetName) : '';
+    const isMasterSheet = sheetName === '会员主表（多人编辑）' || rawHeaderTexts.some((h) => h.includes('所属顶层代理') || h.includes('完整上级链路'));
+    const hasAccountOrIpHdr = sheetName === '用户数据'
+      || rawHeaderTexts.some((h) => h.includes('会员账号') || h.includes('上级账号') || h.toLowerCase().includes('ip'));
+    const hasNameHdr = colMap.some((c) => c.key === 'name');
+    const isBackendExport = !isMasterSheet && (Boolean(meta && meta.isCsv) || hasAccountOrIpHdr || !hasNameHdr);
 
     const rows = [];
     const warnings = dupHeaderWarnings.slice();
     let skippedInvalid = 0;
 
-    for (let r = 1; r < grid.length; r++) {
+    for (let r = headerRowIdx + 1; r < grid.length; r++) {
       const cells = grid[r];
       const obj = {};
       const rowWarnings = [];
@@ -4654,7 +4730,9 @@ window.__INITIAL_COMPACT__ = null;
       rows,
       skippedInvalid,
       warnings,
-      mappedColumns: colMap.map((c) => c.key)
+      mappedColumns: colMap.map((c) => c.key),
+      sheetName,
+      isBackendExport
     };
   }
 
@@ -4669,19 +4747,20 @@ window.__INITIAL_COMPACT__ = null;
     }
     const isPkZip = u8.length >= 4 && u8[0] === 0x50 && u8[1] === 0x4B && (u8[2] === 0x03 || u8[2] === 0x05);
     if (isPkZip) {
-      const { grid, is1904 } = await parseXlsxGrid(u8);
-      return gridToSparseRows(grid, is1904);
+      const { grid, is1904, sheetName, sheetCount } = await parseXlsxGrid(u8);
+      return gridToSparseRows(grid, is1904, { sheetName, sheetCount, isCsv: false });
     }
     if (fname.endsWith('.xlsx') || fname.endsWith('.xlsm')) {
       throw new Error('文件扩展名为 .xlsx 但缺少有效的 ZIP/PK 文件头（0x504B），文件可能已损坏或实为旧版/网页导出格式，请用 Excel 另存为标准 .xlsx 或 .csv 后重试。');
     }
     const text = decodeCsvBytes(u8);
     const grid = parseCsvTextToGrid(text);
-    return gridToSparseRows(grid, false);
+    return gridToSparseRows(grid, false, { sheetName: '', sheetCount: 1, isCsv: true });
   }
 
   function simulateMerge(existingRecords, parsedRows, options) {
     const preserveManualParent = !(options && options.preserveManualParent === false);
+    const protectExistingRegion = !(options && options.refreshAutoGeo === true);
     const skippedInvalidInit = (options && Number(options.skippedInvalid)) || 0;
     const geoMap = (options && options.geoMap && typeof options.geoMap === 'object') ? options.geoMap : {};
 
@@ -4698,7 +4777,9 @@ window.__INITIAL_COMPACT__ = null;
     const cloned = existingRecords.map((r) => Object.assign({}, r));
     const existingMap = new Map();
     const workingParentMap = new Map();
+    const existingRoots = new Set();
     for (const r of cloned) {
+      if (r.topAgency) existingRoots.add(r.topAgency);
       if (r.phone && !existingMap.has(r.phone)) {
         existingMap.set(r.phone, r);
         workingParentMap.set(r.phone, r.parent || '');
@@ -4714,10 +4795,13 @@ window.__INITIAL_COMPACT__ = null;
       skippedInvalid: skippedInvalidInit,
       deduped: dedupCount,
       geoTagged: 0,
-      geoLockedProtected: 0
+      geoLockedProtected: 0,
+      geoExistingProtected: 0
     };
 
     const pendingParents = [];
+    const addedPhoneSet = new Set();
+    const parentChanges = [];
     const nowStr = nowDateTimeStr();
 
     for (const inc of uniqueIncoming) {
@@ -4729,15 +4813,28 @@ window.__INITIAL_COMPACT__ = null;
         stats.updated++;
         if (cur.id || cur.name || cur.note) stats.preservedProfiles++;
 
-        // 100% preserve existing non-empty id / name / note & 📌 human-locked regions
+        // 100% preserve existing non-empty id / name / note & 📌/📍 existing regions
         if (!cur.id && hasOwn('id') && inc.id) cur.id = inc.id;
         if (!cur.name && hasOwn('name') && inc.name) cur.name = inc.name;
-        const hadLockedRegion = getNodeRegionInfo(cur.note || '').locked;
-        if (geoLabel) {
-          if (hadLockedRegion) stats.geoLockedProtected++;
-          else stats.geoTagged++;
+        const regInfo = getNodeRegionInfo(cur.note || '');
+        const hadLockedRegion = regInfo.locked;
+        const hadAnyRegion = !!regInfo.region;
+        if (rawIp || geoLabel) {
+          if (hadLockedRegion) {
+            stats.geoLockedProtected++;
+            stats.geoExistingProtected++;
+          } else if (protectExistingRegion && hadAnyRegion) {
+            stats.geoExistingProtected++;
+          } else if (geoLabel) {
+            stats.geoTagged++;
+          }
         }
-        cur.note = mergeNoteWithIpRegionJs(cur.note || '', hasOwn('note') ? (inc.note || '') : '', geoLabel);
+        cur.note = mergeNoteWithIpRegionJs(
+          cur.note || '',
+          hasOwn('note') ? (inc.note || '') : '',
+          geoLabel,
+          { protectExistingRegion }
+        );
 
         // Preserve existing non-empty regTime; update firstDeposit/lastLogin only if incoming non-empty
         if (!cur.regTime && hasOwn('regTime') && inc.regTime) cur.regTime = inc.regTime;
@@ -4753,13 +4850,13 @@ window.__INITIAL_COMPACT__ = null;
         if (!preserveManualParent && hasOwn('parent')) {
           const proposed = inc.parent === UNASSIGNED_ROOT ? '' : (inc.parent || '');
           if (proposed !== (cur.parent || '')) {
-            pendingParents.push({ rec: cur, proposed, isNew: false });
+            pendingParents.push({ rec: cur, oldParent: cur.parent || '', proposed, isNew: false });
           }
         }
       } else {
         const proposedParent = hasOwn('parent') ? (inc.parent === UNASSIGNED_ROOT ? '' : (inc.parent || '')) : '';
         if (geoLabel) stats.geoTagged++;
-        const initNote = mergeNoteWithIpRegionJs('', hasOwn('note') ? (inc.note || '') : '', geoLabel);
+        const initNote = mergeNoteWithIpRegionJs('', hasOwn('note') ? (inc.note || '') : '', geoLabel, { protectExistingRegion: false });
         const rec = {
           phone: inc.phone,
           parent: '',
@@ -4785,9 +4882,10 @@ window.__INITIAL_COMPACT__ = null;
         cloned.push(rec);
         existingMap.set(rec.phone, rec);
         workingParentMap.set(rec.phone, '');
+        addedPhoneSet.add(rec.phone);
         stats.added++;
         if (proposedParent) {
-          pendingParents.push({ rec, proposed: proposedParent, isNew: true });
+          pendingParents.push({ rec, oldParent: '', proposed: proposedParent, isNew: true });
         }
       }
     }
@@ -4801,7 +4899,14 @@ window.__INITIAL_COMPACT__ = null;
         if (!wouldCreateCycle(workingParentMap, item.rec.phone, item.proposed)) {
           item.rec.parent = item.proposed;
           workingParentMap.set(item.rec.phone, item.proposed);
-          if (!item.isNew) stats.parentUpdated++;
+          if (!item.isNew) {
+            stats.parentUpdated++;
+            parentChanges.push({
+              phone: item.rec.phone,
+              oldParent: item.oldParent || UNASSIGNED_ROOT,
+              newParent: item.proposed || UNASSIGNED_ROOT
+            });
+          }
           applied++;
         } else {
           deferred.push(item);
@@ -4815,7 +4920,31 @@ window.__INITIAL_COMPACT__ = null;
     }
 
     enrichTopology(cloned);
-    return { records: cloned, stats, incomingRows: uniqueIncoming };
+    const addedBranches = [];
+    const newRootNameSet = new Set();
+    for (const r of cloned) {
+      if (!addedPhoneSet.has(r.phone)) continue;
+      const isNewRoot = !!(r.topAgency && !existingRoots.has(r.topAgency));
+      if (isNewRoot) newRootNameSet.add(r.topAgency);
+      addedBranches.push({
+        phone: r.phone,
+        parent: r.parent || UNASSIGNED_ROOT,
+        topAgency: r.topAgency || UNASSIGNED_ROOT,
+        depth: r.depth || 1,
+        deposit: r.deposit || 0,
+        region: getNodeRegionInfo(r.note || '').region || '',
+        isNewRoot,
+        isCascadedChild: addedPhoneSet.has(r.parent)
+      });
+    }
+    return {
+      records: cloned,
+      stats,
+      incomingRows: uniqueIncoming,
+      addedBranches,
+      parentChanges,
+      newRootNames: Array.from(newRootNameSet)
+    };
   }
 
   /* =========================================================================
@@ -4882,6 +5011,8 @@ window.__INITIAL_COMPACT__ = null;
     cullRaf: 0,
     mergeParsed: null,
     mergeParseSeq: 0,
+    pendingDropFile: null,
+    newBranchNav: { items: [], index: -1 },
     batchProfileSeq: 0,
     initialRecordsCount: 0,
     // Desktop EXE document & update state
@@ -4889,7 +5020,7 @@ window.__INITIAL_COMPACT__ = null;
     docFileName: '空白工作区',
     isDocDirty: false,
     isSelfUpdating: false,
-    appVersion: (typeof window !== 'undefined' && window.__APP_VERSION__) ? String(window.__APP_VERSION__) : 'v1.2.3',
+    appVersion: (typeof window !== 'undefined' && window.__APP_VERSION__) ? String(window.__APP_VERSION__) : 'v1.2.4',
     ghAppUpdate: null,
     ghDataUpdate: null,
     pendingGhMerge: null,
@@ -10300,18 +10431,156 @@ window.__INITIAL_COMPACT__ = null;
     modal.classList.remove('hidden');
     document.getElementById('merge-file-input').value = '';
     document.getElementById('merge-paste-textarea').value = '';
-    document.getElementById('merge-preserve-parent').checked = true;
+    document.getElementById('merge-preserve-parent').checked = false;
     const geoBox = document.getElementById('merge-auto-geo');
     if (geoBox) geoBox.checked = true;
+    const refreshGeoBox = document.getElementById('merge-refresh-auto-geo');
+    if (refreshGeoBox) refreshGeoBox.checked = false;
+    const skipBtn = document.getElementById('btn-merge-skip-geo');
+    if (skipBtn) skipBtn.classList.add('hidden');
     const sum = document.getElementById('merge-preview-summary');
-    sum.textContent = '请选择 .xlsx / .csv / .tsv 文件查看增量合并差异预览。';
+    sum.textContent = '请选择 .xlsx / .csv / .tsv 文件查看增量合并与新增分支预览。';
     setMergeSummaryAttrs(sum, { added: 0, updated: 0, preservedProfiles: 0, parentUpdated: 0, skippedCycles: 0, errors: 0 });
     document.getElementById('btn-confirm-merge').disabled = true;
   }
 
+  function openMergeModalWithFile(file, noticeToast) {
+    openMergeModal();
+    if (noticeToast) showToast(noticeToast);
+    if (file) handleMergeFileChange(file);
+  }
+
+  function openMergeModalWithParsed(parsed, sourceLabel, noticeToast) {
+    openMergeModal();
+    const seq = ++state.mergeParseSeq;
+    state.mergeParsed = Object.assign({ sourceLabel: sourceLabel || '导入表格', geoMap: {}, geoResolvedIps: new Set(), geoLoading: false, geoSkipped: false }, parsed);
+    if (noticeToast) showToast(noticeToast);
+    refreshMergePreview();
+    resolveMergeIpsIfEnabled(seq);
+  }
+
   function closeMergeModal() {
     state.mergeParseSeq++;
+    const skipBtn = document.getElementById('btn-merge-skip-geo');
+    if (skipBtn) skipBtn.classList.add('hidden');
     document.getElementById('merge-modal').classList.add('hidden');
+  }
+
+  function closeNewBranchNavBar() {
+    state.newBranchNav = { items: [], index: -1 };
+    const bar = document.getElementById('new-branch-nav-bar');
+    if (bar) bar.classList.add('hidden');
+  }
+
+  function renderNewBranchNavBar() {
+    const bar = document.getElementById('new-branch-nav-bar');
+    const txt = document.getElementById('new-branch-nav-text');
+    const nextBtn = document.getElementById('btn-new-branch-next');
+    const items = (state.newBranchNav && Array.isArray(state.newBranchNav.items)) ? state.newBranchNav.items : [];
+    if (!bar || !txt || items.length === 0) {
+      if (bar) bar.classList.add('hidden');
+      return;
+    }
+    const idx = state.newBranchNav.index;
+    if (idx >= 0 && idx < items.length) {
+      const cur = items[idx];
+      const tag = cur.isNewRoot ? ' [✨ 新建顶层分支]' : (cur.isCascadedChild ? ' [🌱 级联子分支]' : '');
+      const reg = cur.region ? (' · 📍' + cur.region) : '';
+      txt.textContent = '🌱 已自动新增 ' + items.length + ' 个分支 · 当前定位 (' + (idx + 1) + '/' + items.length + ')：' +
+        cur.phone + ' → 挂入 ' + cur.parent + '（L' + cur.depth + reg + '）' + tag;
+    } else {
+      txt.textContent = '🌱 本次导入已自动新增 ' + items.length + ' 个分支并全部展开（绿色高亮），点击右侧按钮可逐个定位查看';
+    }
+    if (nextBtn) {
+      const disp = idx >= 0 ? (((idx + 1) % items.length) + 1) : 1;
+      nextBtn.textContent = '🎯 定位下一位 (' + disp + '/' + items.length + ')';
+    }
+    bar.classList.remove('hidden');
+  }
+
+  function showNewBranchNavBar(addedBranches) {
+    const items = Array.isArray(addedBranches) ? addedBranches.slice() : [];
+    if (items.length === 0) {
+      closeNewBranchNavBar();
+      return;
+    }
+    state.newBranchNav = { items, index: -1 };
+    renderNewBranchNavBar();
+  }
+
+  function stepNewBranchNav(delta) {
+    const items = (state.newBranchNav && Array.isArray(state.newBranchNav.items)) ? state.newBranchNav.items : [];
+    if (items.length === 0) return;
+    let nextIdx;
+    if (state.newBranchNav.index < 0) {
+      nextIdx = delta < 0 ? (items.length - 1) : 0;
+    } else {
+      nextIdx = (state.newBranchNav.index + delta + items.length) % items.length;
+    }
+    state.newBranchNav.index = nextIdx;
+    const item = items[nextIdx];
+    renderNewBranchNavBar();
+    if (item && item.phone) {
+      flashRemotePhones([item.phone]);
+      locateMember(item.phone, false);
+    }
+  }
+
+  function openDropActionModal(file, parsed) {
+    state.pendingDropFile = { file, parsed };
+    const modal = document.getElementById('drop-action-modal');
+    const desc = document.getElementById('drop-action-desc');
+    if (desc) {
+      desc.textContent = '检测到您拖入了标准工作表「' + (file ? file.name : '') + '」（共 ' +
+        ((parsed && parsed.rows) ? parsed.rows.length : 0) + ' 条），当前画布已有 ' + state.records.length +
+        ' 位会员。推荐使用「增量合并」保留当前所有备注/地区/标签，或选择整表切换打开。';
+    }
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function closeDropActionModal() {
+    state.pendingDropFile = null;
+    const modal = document.getElementById('drop-action-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  async function handleSmartDroppedFile(file) {
+    if (!file) return;
+    const fname = String(file.name || '').toLowerCase();
+    // In Web Server Mode, ALL dropped spreadsheet files go safely into incremental merge!
+    if (IS_WEB_SERVER) {
+      if (fname.endsWith('.xlsx') || fname.endsWith('.xlsm') || fname.endsWith('.csv') || fname.endsWith('.tsv')) {
+        openMergeModalWithFile(file, '🛡️ 已载入文件进入云端安全增量合并预览（100% 保护原姓名/地区/标签）');
+      } else {
+        showToast('云端模式仅支持拖入 .xlsx / .csv / .tsv 表格进行安全增量合并', true);
+      }
+      return;
+    }
+    if (state.mode !== 'desktop_exe') return;
+    // Empty workspace in Desktop EXE: open directly as initial workspace
+    if (state.records.length === 0) {
+      return desktopOpenDroppedFile(file);
+    }
+    // Non-spreadsheet (.json): fall back to standard open
+    if (fname.endsWith('.json')) {
+      return desktopOpenDroppedFile(file);
+    }
+    try {
+      const buf = await file.arrayBuffer();
+      const parsed = await parseUploadBytes(new Uint8Array(buf), file.name);
+      if (parsed.isBackendExport) {
+        openMergeModalWithParsed(
+          parsed,
+          file.name,
+          '🛡️ 已自动识别为后台导出表，已为您切换至安全增量合并（100% 保护原姓名/地区/标签）'
+        );
+      } else {
+        openDropActionModal(file, parsed);
+      }
+    } catch (_err) {
+      // Fallback to standard drop handler if unreadable by JS parser
+      return desktopOpenDroppedFile(file);
+    }
   }
 
   function setMergeSummaryAttrs(el, st) {
@@ -10325,29 +10594,60 @@ window.__INITIAL_COMPACT__ = null;
 
   async function resolveMergeIpsIfEnabled(seq) {
     const geoBox = document.getElementById('merge-auto-geo');
-    if (!state.mergeParsed || !geoBox || !geoBox.checked) return;
+    const refreshGeoBox = document.getElementById('merge-refresh-auto-geo');
+    if (!state.mergeParsed || !geoBox || !geoBox.checked || state.mergeParsed.geoSkipped) return;
     if (state.mode !== 'desktop_exe') return;
-    const ips = Array.from(new Set(
-      (state.mergeParsed.rows || []).map((r) => String(r.lastLoginIp || '').trim()).filter(Boolean)
-    ));
-    if (ips.length === 0) return;
-    if (state.mergeParsed.geoResolvedForCount === ips.length && state.mergeParsed.geoMap) return;
+    const refreshAutoGeo = !!(refreshGeoBox && refreshGeoBox.checked);
+
+    // Build fast lookup of existing region status so we ONLY resolve IPs that actually need lookup!
+    const existingByPhone = new Map();
+    for (const r of state.records) {
+      if (r && r.phone) existingByPhone.set(r.phone, getNodeRegionInfo(r.note || ''));
+    }
+    const alreadyResolved = state.mergeParsed.geoResolvedIps instanceof Set ? state.mergeParsed.geoResolvedIps : new Set();
+    const ipsNeeded = [];
+    const seen = new Set();
+    for (const row of (state.mergeParsed.rows || [])) {
+      const rawIp = String(row.lastLoginIp || '').trim();
+      if (!rawIp) continue;
+      const exInfo = existingByPhone.get(row.phone);
+      let needsGeo = false;
+      if (!exInfo) {
+        needsGeo = true; // Brand-new member
+      } else if (exInfo.locked) {
+        needsGeo = false; // Human 📌 locked -> NEVER overwrite
+      } else if (!exInfo.region) {
+        needsGeo = true; // Blank region -> auto-fill
+      } else if (refreshAutoGeo) {
+        needsGeo = true; // User explicitly opted in to refresh unlocked 📍
+      }
+      if (!needsGeo) continue;
+      if (!seen.has(rawIp) && !alreadyResolved.has(rawIp)) {
+        seen.add(rawIp);
+        ipsNeeded.push(rawIp);
+      }
+    }
+    if (ipsNeeded.length === 0) return;
+
     state.mergeParsed.geoLoading = true;
+    state.mergeParsed.geoPendingCount = ipsNeeded.length;
     refreshMergePreview();
     try {
-      const res = await desktopApi('/api/geo/resolve-ips', { ips });
-      if (seq !== state.mergeParseSeq || !state.mergeParsed) return;
+      const res = await desktopApi('/api/geo/resolve-ips', { ips: ipsNeeded });
+      if (seq !== state.mergeParseSeq || !state.mergeParsed || state.mergeParsed.geoSkipped) return;
       state.mergeParsed.geoLoading = false;
       const regionMap = res && (res.regions || res.results);
       if (res && res.ok && regionMap) {
-        state.mergeParsed.geoMap = regionMap;
-        state.mergeParsed.geoResolvedForCount = ips.length;
-        state.mergeParsed.geoResolvedCount = Object.values(regionMap).filter(Boolean).length;
+        state.mergeParsed.geoMap = Object.assign({}, state.mergeParsed.geoMap || {}, regionMap);
+        if (!(state.mergeParsed.geoResolvedIps instanceof Set)) state.mergeParsed.geoResolvedIps = new Set();
+        for (const ip of ipsNeeded) state.mergeParsed.geoResolvedIps.add(ip);
+        state.mergeParsed.geoResolvedCount = Object.values(state.mergeParsed.geoMap).filter(Boolean).length;
       }
       refreshMergePreview();
     } catch (_err) {
       if (seq !== state.mergeParseSeq || !state.mergeParsed) return;
       state.mergeParsed.geoLoading = false;
+      state.mergeParsed.geoError = '部分 IP 归属地联网查询超时，可直接继续合并（不影响会员与资金导入）';
       refreshMergePreview();
     }
   }
@@ -10355,17 +10655,22 @@ window.__INITIAL_COMPACT__ = null;
   function refreshMergePreview() {
     const sum = document.getElementById('merge-preview-summary');
     const btn = document.getElementById('btn-confirm-merge');
+    const skipBtn = document.getElementById('btn-merge-skip-geo');
     if (!state.mergeParsed) {
       btn.disabled = true;
+      if (skipBtn) skipBtn.classList.add('hidden');
       return;
     }
     const preserve = document.getElementById('merge-preserve-parent').checked;
     const autoGeoEl = document.getElementById('merge-auto-geo');
+    const refreshGeoEl = document.getElementById('merge-refresh-auto-geo');
     const autoGeo = !autoGeoEl || autoGeoEl.checked;
+    const refreshAutoGeo = !!(refreshGeoEl && refreshGeoEl.checked);
     const sim = simulateMerge(state.records, state.mergeParsed.rows, {
       preserveManualParent: preserve,
+      refreshAutoGeo,
       skippedInvalid: state.mergeParsed.skippedInvalid,
-      geoMap: autoGeo ? (state.mergeParsed.geoMap || null) : null
+      geoMap: (autoGeo && !state.mergeParsed.geoSkipped) ? (state.mergeParsed.geoMap || null) : null
     });
     const st = sim.stats;
     setMergeSummaryAttrs(sum, {
@@ -10378,20 +10683,64 @@ window.__INITIAL_COMPACT__ = null;
     });
 
     const lines = [
-      '<div><strong>预览差异汇总（' + escHtml(state.mergeParsed.sourceLabel) + '，识别列：' + escHtml(state.mergeParsed.mappedColumns.join(', ')) + '）</strong></div>',
+      '<div><strong>预览差异汇总（' + escHtml(state.mergeParsed.sourceLabel) +
+        (state.mergeParsed.sheetName ? (' · 表「' + escHtml(state.mergeParsed.sheetName) + '」') : '') +
+        '，识别列：' + escHtml(state.mergeParsed.mappedColumns.join(', ')) + '）</strong></div>',
       '<div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1">' +
-        '<div>新增会员：<strong class="text-pos">' + st.added + '</strong></div>' +
-        '<div>更新已有会员：<strong class="text-prim">' + st.updated + '</strong></div>' +
-        '<div>100%保留人工资料：<strong>' + st.preservedProfiles + '</strong></div>' +
-        '<div>调线变更上级：<strong>' + st.parentUpdated + '</strong></div>' +
-        '<div>拦截环路跳过：<strong class="text-warn">' + st.skippedCycles + '</strong></div>' +
-        '<div>跳过无效行：<strong class="text-neg">' + st.skippedInvalid + '</strong></div>' +
+        '<div>🌱 新增会员/分支：<strong class="text-pos">' + st.added + '</strong></div>' +
+        '<div>🔄 更新已有会员：<strong class="text-prim">' + st.updated + '</strong></div>' +
+        '<div>🛡️ 100%保护原标注：<strong class="text-pos">' + st.preservedProfiles + '</strong></div>' +
+        '<div>🔀 上级调线：<strong class="text-warn">' + st.parentUpdated + '</strong></div>' +
+        '<div>🚫 拦截环路跳过：<strong class="text-warn">' + st.skippedCycles + '</strong></div>' +
+        '<div>⚠️ 跳过无效行：<strong class="text-neg">' + st.skippedInvalid + '</strong></div>' +
       '</div>'
     ];
     if (state.mergeParsed.geoLoading) {
-      lines.push('<div class="text-prim font-semibold pt-1">📍 正在批量解析「最近登录IP」归属地区（仅发纯 IP，已 📌 锁定地区绝不覆盖）…</div>');
-    } else if (autoGeo && ((st.geoTagged || 0) > 0 || (st.geoLockedProtected || 0) > 0)) {
-      lines.push('<div class="text-pos font-semibold pt-1">📍 自动 IP 地区推算：拟标注/更新 <strong>' + (st.geoTagged || 0) + '</strong> 人 · 🛡️ 已保护人工 📌 锁定地区 <strong>' + (st.geoLockedProtected || 0) + '</strong> 人</div>');
+      lines.push('<div class="text-prim font-semibold pt-1">📍 正在极速解析 <strong>' + (state.mergeParsed.geoPendingCount || 0) + '</strong> 个新增/空白地区成员 IP（已保护全部老会员 📌/📍 地区）…</div>');
+    } else if (autoGeo && ((st.geoTagged || 0) > 0 || (st.geoExistingProtected || 0) > 0 || (st.geoLockedProtected || 0) > 0)) {
+      lines.push('<div class="text-pos font-semibold pt-1">📍 IP 地区推算：拟为新/空白成员标注 <strong>' + (st.geoTagged || 0) + '</strong> 人 · 🛡️ 已保护人工 📌 与已有 📍 地区共 <strong>' + (st.geoExistingProtected || st.geoLockedProtected || 0) + '</strong> 人（绝不覆写）</div>');
+    }
+    if (state.mergeParsed.geoError) {
+      lines.push('<div class="text-warn">' + escHtml(state.mergeParsed.geoError) + '</div>');
+    }
+    if (sim.newRootNames && sim.newRootNames.length > 0) {
+      lines.push('<div class="text-pos font-semibold pt-1">✨ 检测到新建顶层分支：' + sim.newRootNames.map((n) => '<span class="badge badge-pos">' + escHtml(n) + '</span>').join(' ') + '</div>');
+    }
+    if (sim.addedBranches && sim.addedBranches.length > 0) {
+      const shown = sim.addedBranches.slice(0, 20);
+      lines.push(
+        '<div class="pt-1.5 border-t border-[var(--border,#e2e8f0)]">' +
+          '<div class="font-semibold text-pos mb-1">🌱 自动识别新增分支明细（共 ' + sim.addedBranches.length + ' 人，合并后自动展开高亮）：</div>' +
+          '<div class="space-y-0.5 text-[11px]" data-testid="merge-added-branches-list">' +
+            shown.map((b) => {
+              const badge = b.isNewRoot
+                ? '<span class="badge badge-pos">✨ 新顶层分支</span>'
+                : (b.isCascadedChild ? '<span class="badge badge-primary">🌱 级联子分支</span>' : '');
+              const depTxt = b.deposit > 0 ? (' · 充 ' + fmtMoney(b.deposit)) : '';
+              const regTxt = b.region ? (' · 📍' + escHtml(b.region)) : '';
+              return '<div class="flex flex-wrap items-center gap-1">' +
+                '<span class="font-mono font-semibold">' + escHtml(b.phone) + '</span>' +
+                '<span class="text-muted">→ 挂入</span>' +
+                '<span class="font-mono">' + escHtml(b.parent) + '</span>' +
+                '<span class="text-muted">(' + escHtml(b.topAgency) + ' · L' + b.depth + depTxt + regTxt + ')</span> ' + badge +
+              '</div>';
+            }).join('') +
+            (sim.addedBranches.length > 20 ? '<div class="text-muted">…其余 ' + (sim.addedBranches.length - 20) + ' 个新增分支已省略</div>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }
+    if (sim.parentChanges && sim.parentChanges.length > 0) {
+      const shownP = sim.parentChanges.slice(0, 10);
+      lines.push(
+        '<div class="pt-1.5 border-t border-[var(--border,#e2e8f0)]">' +
+          '<div class="font-semibold text-warn mb-1">🔀 按新后台表自动调线明细（共 ' + sim.parentChanges.length + ' 人，可勾选上方「锁定现有上级」跳过）：</div>' +
+          '<div class="space-y-0.5 text-[11px]" data-testid="merge-parent-changes-list">' +
+            shownP.map((pc) => '<div><span class="font-mono font-semibold">' + escHtml(pc.phone) + '</span>：' + escHtml(pc.oldParent) + ' → <strong>' + escHtml(pc.newParent) + '</strong></div>').join('') +
+            (sim.parentChanges.length > 10 ? '<div class="text-muted">…其余 ' + (sim.parentChanges.length - 10) + ' 条调线已省略</div>' : '') +
+          '</div>' +
+        '</div>'
+      );
     }
     if (st.deduped > 0) {
       lines.push('<div class="text-warn">提示：导入文件内存在 ' + st.deduped + ' 条重复手机号，已按最后一行覆盖去重。</div>');
@@ -10403,6 +10752,7 @@ window.__INITIAL_COMPACT__ = null;
       '</div>');
     }
     sum.innerHTML = lines.join('');
+    if (skipBtn) skipBtn.classList.toggle('hidden', !state.mergeParsed.geoLoading);
     btn.disabled = (st.added + st.updated) === 0 || !!state.mergeParsed.geoLoading;
   }
 
@@ -10420,7 +10770,7 @@ window.__INITIAL_COMPACT__ = null;
       if (seq !== state.mergeParseSeq) return;
       const parsed = await parseUploadBytes(new Uint8Array(buf), file.name);
       if (seq !== state.mergeParseSeq) return;
-      state.mergeParsed = Object.assign({ sourceLabel: file.name, geoMap: null, geoLoading: false }, parsed);
+      state.mergeParsed = Object.assign({ sourceLabel: file.name, geoMap: {}, geoResolvedIps: new Set(), geoLoading: false, geoSkipped: false }, parsed);
       refreshMergePreview();
       resolveMergeIpsIfEnabled(seq);
     } catch (err) {
@@ -10440,8 +10790,8 @@ window.__INITIAL_COMPACT__ = null;
     btn.disabled = true;
     try {
       const grid = parseCsvTextToGrid(text);
-      const parsed = gridToSparseRows(grid, false);
-      state.mergeParsed = Object.assign({ sourceLabel: '粘贴文本', geoMap: null, geoLoading: false }, parsed);
+      const parsed = gridToSparseRows(grid, false, { sheetName: '', sheetCount: 1, isCsv: true });
+      state.mergeParsed = Object.assign({ sourceLabel: '粘贴文本', geoMap: {}, geoResolvedIps: new Set(), geoLoading: false, geoSkipped: false }, parsed);
       refreshMergePreview();
       resolveMergeIpsIfEnabled(seq);
     } catch (err) {
@@ -10455,7 +10805,9 @@ window.__INITIAL_COMPACT__ = null;
     if (!state.mergeParsed || !state.mergeParsed.rows.length) return;
     const preserve = document.getElementById('merge-preserve-parent').checked;
     const autoGeoEl = document.getElementById('merge-auto-geo');
+    const refreshGeoEl = document.getElementById('merge-refresh-auto-geo');
     const autoGeo = !autoGeoEl || autoGeoEl.checked;
+    const refreshAutoGeo = !!(refreshGeoEl && refreshGeoEl.checked);
 
     if (state.mode === 'apps_script' && getGasRun()) {
       const btn = document.getElementById('btn-confirm-merge');
@@ -10493,8 +10845,9 @@ window.__INITIAL_COMPACT__ = null;
     const prevSnapshot = state.records.map(cloneRecord);
     const res = simulateMerge(state.records, state.mergeParsed.rows, {
       preserveManualParent: preserve,
+      refreshAutoGeo,
       skippedInvalid: state.mergeParsed.skippedInvalid,
-      geoMap: autoGeo ? (state.mergeParsed.geoMap || null) : null
+      geoMap: (autoGeo && !state.mergeParsed.geoSkipped) ? (state.mergeParsed.geoMap || null) : null
     });
     if (state.mode === 'desktop_exe' && state.collab.active) {
       const diff = diffAffectedRecords(prevSnapshot, res.records);
@@ -10514,12 +10867,33 @@ window.__INITIAL_COMPACT__ = null;
     state.records = res.records;
     pushUndoEntry('后台新表合并（新增' + res.stats.added + '/更新' + res.stats.updated + '）', prevSnapshot, state.records, null, null);
     saveArtifactLocalStorage();
+
+    // Auto-expand all ancestors & top agencies of newly added branches and re-parented members so they are immediately visible!
+    const byPh = new Map();
+    for (const r of state.records) { if (r && r.phone) byPh.set(r.phone, r); }
+    const expandTargets = [];
+    for (const b of (res.addedBranches || [])) expandTargets.push(b.phone);
+    for (const pc of (res.parentChanges || [])) expandTargets.push(pc.phone);
+    for (const ph of expandTargets) {
+      let cur = byPh.get(ph);
+      const guard = new Set();
+      while (cur && !guard.has(cur.phone)) {
+        guard.add(cur.phone);
+        if (cur.topAgency) state.expandedSet.add(cur.topAgency);
+        if (cur.parent) state.expandedSet.add(cur.parent);
+        cur = byPh.get(cur.parent);
+      }
+    }
+    const addedPhones = (res.addedBranches || []).map((b) => b.phone);
+    if (addedPhones.length > 0) flashRemotePhones(addedPhones);
+
     recomputeAndRenderAll();
     closeMergeModal();
+    showNewBranchNavBar(res.addedBranches || []);
     const st = res.stats;
-    showToast('增量合并完成：新增 ' + st.added + '，更新 ' + st.updated + '，保护资料 ' + st.preservedProfiles +
-      ((st.geoTagged || 0) > 0 ? ('，IP地区 ' + st.geoTagged + ' 人') : '') +
-      ((st.geoLockedProtected || 0) > 0 ? ('，防VPN保护 📌' + st.geoLockedProtected + ' 人') : '') +
+    showToast('✅ 增量合并完成：新增分支 ' + st.added + '，更新 ' + st.updated + '，保护原标注 ' + st.preservedProfiles +
+      ((st.geoTagged || 0) > 0 ? ('，新推算 IP 地区 ' + st.geoTagged + ' 人') : '') +
+      ((st.geoExistingProtected || 0) > 0 ? ('，已保护已有地区 ' + st.geoExistingProtected + ' 人') : '') +
       '，调线 ' + st.parentUpdated + '，跳环 ' + st.skippedCycles);
   }
 
@@ -11150,7 +11524,7 @@ window.__INITIAL_COMPACT__ = null;
     const ids = [
       'delete-modal', 'merge-modal', 'batch-profile-modal', 'png-export-modal',
       'gh-settings-modal', 'gh-conflict-modal', 'collab-room-modal', 'gh-update-progress-modal',
-      'web-backups-modal', 'web-invite-modal'
+      'web-backups-modal', 'web-invite-modal', 'drop-action-modal'
     ];
     for (const id of ids) {
       const el = document.getElementById(id);
@@ -11766,17 +12140,31 @@ window.__INITIAL_COMPACT__ = null;
    * 12D. Desktop EXE Manual Document (Open / Drop / Save / Save As),
    *      Hardened Split-Repo Updater, 4-Stage Progress Modal, Backups & Collab Modal
    * ========================================================================= */
-  async function desktopOpenFile() {
+  async function desktopOpenFile(forceReplace) {
     if (state.mode !== 'desktop_exe') return;
     if (state.isDocDirty) {
       const ok = window.confirm('当前有尚未保存的修改，继续打开新文件将放弃当前未保存更改。是否继续？');
       if (!ok) return;
     }
     try {
-      const res = await desktopApi('/api/open-file', {});
+      const res = await desktopApi('/api/open-file', {
+        hasExisting: state.records.length > 0,
+        forceReplace: forceReplace === true
+      });
       if (!res || res.canceled) return;
       if (!res.ok) {
         showToast('打开文件失败：' + (res.message || '未知错误'), true);
+        return;
+      }
+      if (res.interceptAsBackendMerge && res.fileBase64) {
+        const bin = window.atob(res.fileBase64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const f = new File([u8], res.fileName || 'backend_export.xlsx');
+        openMergeModalWithFile(
+          f,
+          '🛡️ 已自动识别为后台导出表，已为您切换至安全增量合并（100% 保护原姓名/地区/标签）'
+        );
         return;
       }
       state.records = normalizeIncomingRecords(res.records || []);
@@ -14032,8 +14420,29 @@ window.__INITIAL_COMPACT__ = null;
       document.querySelectorAll('input[data-conflict-choice][value="remote"]').forEach((r) => { r.checked = true; });
     });
 
-    // Window drag-and-drop .xlsx/.json open in Desktop EXE mode (disabled in Web Server Mode)
-    if (state.mode === 'desktop_exe' && !IS_WEB_SERVER) {
+    bindClick('btn-topbar-import-backend', openMergeModal);
+    bindClick('btn-new-branch-prev', () => stepNewBranchNav(-1));
+    bindClick('btn-new-branch-next', () => stepNewBranchNav(1));
+    bindClick('btn-new-branch-close', closeNewBranchNavBar);
+    bindClick('btn-close-drop-action', closeDropActionModal);
+    bindClick('btn-cancel-drop-action', closeDropActionModal);
+    bindClick('btn-drop-as-merge', () => {
+      const pend = state.pendingDropFile;
+      closeDropActionModal();
+      if (pend && pend.parsed) {
+        openMergeModalWithParsed(pend.parsed, pend.file ? pend.file.name : '导入表格', '🔄 已进入增量合并预览（100% 保护原有姓名/地区/标签）');
+      } else if (pend && pend.file) {
+        openMergeModalWithFile(pend.file);
+      }
+    });
+    bindClick('btn-drop-as-open', () => {
+      const pend = state.pendingDropFile;
+      closeDropActionModal();
+      if (pend && pend.file) desktopOpenDroppedFile(pend.file);
+    });
+
+    // Smart Window drag-and-drop .xlsx/.csv/.tsv/.json across BOTH Desktop EXE and Web Server Mode
+    if (state.mode === 'desktop_exe') {
       let dragDepth = 0;
       const overlay = document.getElementById('drop-file-overlay');
       window.addEventListener('dragenter', (e) => {
@@ -14057,7 +14466,7 @@ window.__INITIAL_COMPACT__ = null;
         if (overlay) overlay.classList.add('hidden');
         if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
           e.preventDefault();
-          desktopOpenDroppedFile(e.dataTransfer.files[0]);
+          handleSmartDroppedFile(e.dataTransfer.files[0]);
         }
       });
     }
@@ -14566,9 +14975,31 @@ window.__INITIAL_COMPACT__ = null;
     if (mergeAutoGeoEl) {
       mergeAutoGeoEl.addEventListener('change', () => {
         if (mergeAutoGeoEl.checked && state.mergeParsed) {
+          state.mergeParsed.geoSkipped = false;
           resolveMergeIpsIfEnabled(state.mergeParseSeq);
         }
         refreshMergePreview();
+      });
+    }
+    const mergeRefreshGeoEl = document.getElementById('merge-refresh-auto-geo');
+    if (mergeRefreshGeoEl) {
+      mergeRefreshGeoEl.addEventListener('change', () => {
+        if (mergeRefreshGeoEl.checked && state.mergeParsed) {
+          state.mergeParsed.geoSkipped = false;
+          if (mergeAutoGeoEl) mergeAutoGeoEl.checked = true;
+          resolveMergeIpsIfEnabled(state.mergeParseSeq);
+        }
+        refreshMergePreview();
+      });
+    }
+    const skipGeoBtn = document.getElementById('btn-merge-skip-geo');
+    if (skipGeoBtn) {
+      skipGeoBtn.addEventListener('click', () => {
+        if (!state.mergeParsed) return;
+        state.mergeParsed.geoSkipped = true;
+        state.mergeParsed.geoLoading = false;
+        refreshMergePreview();
+        showToast('⏭️ 已跳过联网 IP 解析，可直接点击「确认增量合并」');
       });
     }
     document.getElementById('btn-confirm-merge').addEventListener('click', confirmMerge);
@@ -15086,7 +15517,8 @@ window.__INITIAL_COMPACT__ = null;
           cancelQuickDraft(true);
           return;
         }
-        if (document.getElementById('web-invite-modal') && !document.getElementById('web-invite-modal').classList.contains('hidden')) closeWebInviteModal();
+        if (document.getElementById('drop-action-modal') && !document.getElementById('drop-action-modal').classList.contains('hidden')) closeDropActionModal();
+        else if (document.getElementById('web-invite-modal') && !document.getElementById('web-invite-modal').classList.contains('hidden')) closeWebInviteModal();
         else if (document.getElementById('web-backups-modal') && !document.getElementById('web-backups-modal').classList.contains('hidden')) closeWebBackupsModal();
         else if (document.getElementById('collab-room-modal') && !document.getElementById('collab-room-modal').classList.contains('hidden')) closeCollabRoomModal();
         else if (document.getElementById('png-export-modal') && !document.getElementById('png-export-modal').classList.contains('hidden')) closePngExportModal();
@@ -15289,6 +15721,9 @@ window.__INITIAL_COMPACT__ = null;
     },
     triggerPeerPoll() {
       return pollPeerVersion();
+    },
+    handleSmartDroppedFile(file) {
+      return handleSmartDroppedFile(file);
     }
   };
 

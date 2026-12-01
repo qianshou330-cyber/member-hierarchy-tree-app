@@ -802,3 +802,116 @@ func TestWebServerAuthAndCrossClientSync(t *testing.T) {
 		t.Fatalf("exported xlsx content mismatch: err=%v recs=%+v", err, expRecs)
 	}
 }
+
+func buildSyntheticBackendExportXlsx(t *testing.T) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	writeEntry := func(name, content string) {
+		w, err := zw.Create(name)
+		if err != nil {
+			t.Fatalf("zip create %s: %v", name, err)
+		}
+		_, _ = w.Write([]byte(content))
+	}
+	writeEntry("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`)
+	writeEntry("_rels/.rels", `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`)
+	writeEntry("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="用户数据" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`)
+	writeEntry("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>`)
+	writeEntry("xl/worksheets/sheet1.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="1">
+      <c r="A1" t="inlineStr"><is><t>会员账号</t></is></c>
+      <c r="B1" t="inlineStr"><is><t>上级账号</t></is></c>
+      <c r="C1" t="inlineStr"><is><t>充值金额</t></is></c>
+      <c r="D1" t="inlineStr"><is><t>最近登录IP</t></is></c>
+    </row>
+    <row r="2">
+      <c r="A2" t="inlineStr"><is><t>13800009901</t></is></c>
+      <c r="B2" t="inlineStr"><is><t>代理01A线</t></is></c>
+      <c r="C2"><v>8888</v></c>
+      <c r="D2" t="inlineStr"><is><t>114.219.79.216</t></is></c>
+    </row>
+  </sheetData>
+</worksheet>`)
+	if err := zw.Close(); err != nil {
+		t.Fatalf("zip close: %v", err)
+	}
+	return buf.Bytes()
+}
+
+func TestInspectXlsxKindBackendVsMaster(t *testing.T) {
+	// 1. 5-sheet master workbook -> isBackendExport == false
+	masterRecs := []MemberRecord{
+		{Phone: "13800009901", Parent: "代理01A线", Name: "已填姓名", Deposit: 5000, Note: "[#blue:📌江苏·南京] 核心队长"},
+	}
+	masterBytes, err := WriteCollabXlsx(masterRecs)
+	if err != nil {
+		t.Fatalf("WriteCollabXlsx failed: %v", err)
+	}
+	isBack, _, shName := InspectXlsxKind(masterBytes)
+	if isBack || shName != "会员主表（多人编辑）" {
+		t.Fatalf("expected 5-sheet master to be isBackendExport=false, got isBack=%v sheet=%q", isBack, shName)
+	}
+
+	// 2. Raw backend export (用户数据 + 会员账号 + 最近登录IP) -> isBackendExport == true, hasIPCol == true
+	backendBytes := buildSyntheticBackendExportXlsx(t)
+	isBack2, hasIP, shName2 := InspectXlsxKind(backendBytes)
+	if !isBack2 || !hasIP || shName2 != "用户数据" {
+		t.Fatalf("expected backend export detection, got isBack=%v hasIP=%v sheet=%q", isBack2, hasIP, shName2)
+	}
+
+	// 3. /api/open-file on populated workspace must intercept backend export instead of clobbering existing annotations!
+	cfgDir := t.TempDir()
+	backendPath := filepath.Join(cfgDir, "backend_export.xlsx")
+	if err := os.WriteFile(backendPath, backendBytes, 0o600); err != nil {
+		t.Fatalf("write backendPath: %v", err)
+	}
+	ds := newDesktopServer(cfgDir, "", cfgDir, backendPath, true)
+	ds.mu.Lock()
+	ds.records = masterRecs
+	ds.docFileName = "master.xlsx"
+	ds.mu.Unlock()
+
+	ts := httptest.NewServer(ds.routes())
+	defer ts.Close()
+
+	resp, err := http.Post(ts.URL+"/api/open-file", "application/json", bytes.NewReader([]byte(`{"hasExisting":true}`)))
+	if err != nil {
+		t.Fatalf("POST /api/open-file failed: %v", err)
+	}
+	var out struct {
+		Ok                      bool   `json:"ok"`
+		InterceptAsBackendMerge bool   `json:"interceptAsBackendMerge"`
+		FileName                string `json:"fileName"`
+		FileBase64              string `json:"fileBase64"`
+	}
+	_ = json.NewDecoder(resp.Body).Decode(&out)
+	resp.Body.Close()
+	if !out.Ok || !out.InterceptAsBackendMerge || out.FileBase64 == "" {
+		t.Fatalf("expected backend export interception, got %+v", out)
+	}
+	ds.mu.Lock()
+	stillName := ds.records[0].Name
+	ds.mu.Unlock()
+	if stillName != "已填姓名" {
+		t.Fatalf("existing workspace annotations were clobbered! name=%q", stillName)
+	}
+}
+

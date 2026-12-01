@@ -186,7 +186,9 @@ func (s *DesktopServer) routes() http.Handler {
 
 	mux.HandleFunc("/api/open-file", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
-			FilePath string `json:"filePath"`
+			FilePath     string `json:"filePath"`
+			ForceReplace bool   `json:"forceReplace"`
+			HasExisting  bool   `json:"hasExisting"`
 		}
 		_ = json.NewDecoder(r.Body).Decode(&req)
 		chosen := strings.TrimSpace(req.FilePath)
@@ -201,6 +203,28 @@ func (s *DesktopServer) routes() http.Handler {
 			if canceled || chosen == "" {
 				writeJSON(w, http.StatusOK, map[string]any{"ok": true, "canceled": true})
 				return
+			}
+		}
+		s.mu.Lock()
+		existingCount := len(s.records)
+		s.mu.Unlock()
+		if !req.ForceReplace && (existingCount > 0 || req.HasExisting) {
+			ext := strings.ToLower(filepath.Ext(chosen))
+			if rawBytes, rerr := os.ReadFile(chosen); rerr == nil {
+				isBackend := ext == ".csv" || ext == ".tsv"
+				if ext == ".xlsx" || ext == ".xlsm" {
+					isBackend, _, _ = InspectXlsxKind(rawBytes)
+				}
+				if isBackend {
+					writeJSON(w, http.StatusOK, map[string]any{
+						"ok":                      true,
+						"interceptAsBackendMerge": true,
+						"filePath":                chosen,
+						"fileName":                filepath.Base(chosen),
+						"fileBase64":              base64.StdEncoding.EncodeToString(rawBytes),
+					})
+					return
+				}
 			}
 		}
 		recs, err := ReadDocumentFile(chosen)

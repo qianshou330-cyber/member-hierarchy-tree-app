@@ -11,7 +11,7 @@ import (
 )
 
 var (
-	AppVersion     = "v1.2.3"
+	AppVersion     = "v1.2.4"
 	InitialDataSha = ""
 )
 

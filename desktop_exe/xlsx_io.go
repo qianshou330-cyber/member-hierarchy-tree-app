@@ -105,6 +105,153 @@ func excelSerialToDateTime(raw string) string {
 	return dt.Format("2006-01-02 15:04:05")
 }
 
+// InspectXlsxKind classifies an OOXML .xlsx file as a raw backend export (e.g., sheet "用户数据"
+// or headers containing 会员账号/上级账号/最近登录IP without 5-sheet 所属顶层代理) vs a 5-sheet master workbook.
+func InspectXlsxKind(data []byte) (isBackendExport bool, hasIPCol bool, sheetName string) {
+	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		return false, false, ""
+	}
+	files := make(map[string]*zip.File, len(zr.File))
+	for _, f := range zr.File {
+		files[strings.TrimPrefix(path.Clean(f.Name), "/")] = f
+	}
+	readZipEntry := func(name string) ([]byte, error) {
+		f, ok := files[strings.TrimPrefix(path.Clean(name), "/")]
+		if !ok {
+			return nil, fmt.Errorf("missing %s", name)
+		}
+		rc, err := f.Open()
+		if err != nil {
+			return nil, err
+		}
+		defer rc.Close()
+		return io.ReadAll(rc)
+	}
+	var sharedStrings []string
+	if rawSST, err := readZipEntry("xl/sharedStrings.xml"); err == nil {
+		var sst xmlSST
+		if err := xml.Unmarshal(rawSST, &sst); err == nil {
+			sharedStrings = make([]string, len(sst.Items))
+			for i, si := range sst.Items {
+				if len(si.Runs) > 0 {
+					var sb strings.Builder
+					for _, run := range si.Runs {
+						sb.WriteString(run.T)
+					}
+					sharedStrings[i] = sb.String()
+				} else {
+					sharedStrings[i] = si.T
+				}
+			}
+		}
+	}
+	sheetPath := "xl/worksheets/sheet1.xml"
+	hasMasterSheetName := false
+	hasBackendSheetName := false
+	if rawWB, err := readZipEntry("xl/workbook.xml"); err == nil {
+		var wb xmlWorkbook
+		if err := xml.Unmarshal(rawWB, &wb); err == nil && len(wb.Sheets) > 0 {
+			relMap := make(map[string]string)
+			if rawRels, err := readZipEntry("xl/_rels/workbook.xml.rels"); err == nil {
+				var rels xmlRelationships
+				if err := xml.Unmarshal(rawRels, &rels); err == nil {
+					for _, r := range rels.Rels {
+						relMap[r.ID] = r.Target
+					}
+				}
+			}
+			chosenRID := wb.Sheets[0].RID
+			sheetName = wb.Sheets[0].Name
+			for _, sh := range wb.Sheets {
+				if sh.Name == "会员主表（多人编辑）" {
+					hasMasterSheetName = true
+					chosenRID = sh.RID
+					sheetName = sh.Name
+					break
+				}
+				if sh.Name == "用户数据" {
+					hasBackendSheetName = true
+					chosenRID = sh.RID
+					sheetName = sh.Name
+				}
+			}
+			if tgt, ok := relMap[chosenRID]; ok && tgt != "" {
+				tgt = strings.TrimPrefix(tgt, "/")
+				if !strings.HasPrefix(tgt, "xl/") {
+					tgt = "xl/" + strings.TrimPrefix(tgt, "./")
+				}
+				sheetPath = path.Clean(tgt)
+			}
+		}
+	}
+	rawSheet, err := readZipEntry(sheetPath)
+	if err != nil {
+		return hasBackendSheetName && !hasMasterSheetName, false, sheetName
+	}
+	var ws xmlWorksheet
+	if err := xml.Unmarshal(rawSheet, &ws); err != nil {
+		return hasBackendSheetName && !hasMasterSheetName, false, sheetName
+	}
+	hasAccountCol := false
+	hasTopAgencyCol := false
+	hasNameCol := false
+	for i := 0; i < len(ws.Rows) && i < 10; i++ {
+		foundHeader := false
+		for _, c := range ws.Rows[i].Cells {
+			var v string
+			switch c.Type {
+			case "s":
+				if si, err := strconv.Atoi(strings.TrimSpace(c.Value)); err == nil && si >= 0 && si < len(sharedStrings) {
+					v = sharedStrings[si]
+				}
+			case "inlineStr":
+				if len(c.Inline.Runs) > 0 {
+					var sb strings.Builder
+					for _, run := range c.Inline.Runs {
+						sb.WriteString(run.T)
+					}
+					v = sb.String()
+				} else {
+					v = c.Inline.T
+				}
+			default:
+				v = c.Value
+			}
+			h := strings.TrimSpace(v)
+			if h == "" {
+				continue
+			}
+			if strings.Contains(h, "会员账号") || strings.Contains(h, "上级账号") {
+				hasAccountCol = true
+				foundHeader = true
+			}
+			if strings.Contains(h, "手机号") {
+				foundHeader = true
+			}
+			if strings.Contains(strings.ToLower(h), "ip") {
+				hasIPCol = true
+			}
+			if strings.Contains(h, "所属顶层代理") || strings.Contains(h, "完整上级链路") {
+				hasTopAgencyCol = true
+			}
+			if strings.Contains(h, "姓名") {
+				hasNameCol = true
+			}
+		}
+		if foundHeader {
+			break
+		}
+	}
+	if hasMasterSheetName || hasTopAgencyCol {
+		return false, hasIPCol, sheetName
+	}
+	if hasBackendSheetName || hasAccountCol || hasIPCol || !hasNameCol {
+		return true, hasIPCol, sheetName
+	}
+	return false, hasIPCol, sheetName
+}
+
 func ReadXlsxRecords(data []byte) ([]MemberRecord, error) {
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
