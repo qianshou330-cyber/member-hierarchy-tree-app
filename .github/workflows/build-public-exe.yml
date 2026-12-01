@@ -39,7 +39,7 @@ jobs:
         working-directory: desktop_exe
         run: |
           VERSION="${GITHUB_REF_NAME:-dev}"
-          if [[ "$VERSION" != v* ]]; then VERSION="v1.2.2"; fi
+          if [[ "$VERSION" != v* ]]; then VERSION="v1.2.3"; fi
           mkdir -p ../dist
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build \
             -ldflags="-s -w -H windowsgui -X main.AppVersion=${VERSION}" \
@@ -66,7 +66,12 @@ jobs:
 
             > 🔒 **零数据纯净公开版**：本仓库与 EXE 均不包含任何客户数据，支持 **免填 GitHub Token 自动检测并一键在线更新**，更新前强制落盘双重本地备份，绝不影响本地数据！
 
-            ### 🛡️ v1.2.2 核心加固（更新重启零数据丢失）
+            ### 🌐 v1.2.3 核心新增（独立云端服务器 + 网页与桌面 EXE 全端 50ms 实时同步）
+            - **一体化云端服务器模式（`--serve-web-hub`）**：同一个零依赖二进制支持部署到 Linux 服务器独立隔离端口，在单端口同时提供「安全登录网页工作台 + 50ms SSE 多端实时同步中心」；
+            - **网页版 ↔ Windows 桌面 EXE 双向实时同步**：浏览器打开云端工作台输入口令即可直接编辑、导入新表与查看地区战力雷达，点「📋 复制桌面版邀请码」发给使用 Windows EXE 的同事，粘贴到「🌐 多人协作」即可实现浏览器与多台电脑 EXE 之间的 **50ms 毫秒级实时双向同步**；
+            - **安全鉴权与原子落盘**：未登录仅返回零 PII 登录页，支持 HMAC-SHA256 `HttpOnly` 签名 Cookie、10 次/5 分钟防爆破限流、每次编辑原子写入服务器 `master.xlsx`、每 15 分钟自动滚动快照（最多 50 份）及网页端一键历史回滚与实时导出最新 5 工作表 Excel。
+
+            ### 🛡️ 同步包含 v1.2.2（更新重启零数据丢失加固）
             - **持久草稿防丢失**：更新前的未保存编辑快照（`pending_recovery.json`）在重启后**不再立即删除**；即使更新后未按 `Ctrl+S` 直接关掉窗口再二次重开，顶部仍持续显示恢复横幅并 100% 保留全部修改，直到您显式按 `Ctrl+S` / 另存为 / 忽略草稿才清理；
             - **杀软拦截手动重开也能恢复**：取消 `--recover-after-update` 参数硬门槛，无论自动重启还是手动双击新版 EXE 均自动恢复更新前现场；
             - **拖放文件永不回落空白页**：通过拖放打开或无磁盘路径的会话在更新前自动落盘 `%APPDATA%\MemberHierarchyTree\recovered_workspace.xlsx`；

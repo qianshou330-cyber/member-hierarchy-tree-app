@@ -250,8 +250,8 @@ func saveAutoBackup(cfgDir string, reason string, docName string, records []Memb
 	if err := atomicWriteFile(target, b, 0o600); err != nil {
 		return "", err
 	}
-	// Prune older backups beyond 25 newest
-	if entries, err := os.ReadDir(bDir); err == nil && len(entries) > 25 {
+	// Prune older backups beyond 50 newest
+	if entries, err := os.ReadDir(bDir); err == nil && len(entries) > 50 {
 		names := make([]string, 0, len(entries))
 		for _, e := range entries {
 			if !e.IsDir() && strings.HasSuffix(e.Name(), ".json") {
@@ -259,7 +259,7 @@ func saveAutoBackup(cfgDir string, reason string, docName string, records []Memb
 			}
 		}
 		sort.Strings(names)
-		for i := 0; i < len(names)-25; i++ {
+		for i := 0; i < len(names)-50; i++ {
 			_ = os.Remove(filepath.Join(bDir, names[i]))
 		}
 	}

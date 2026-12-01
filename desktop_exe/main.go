@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	_ "embed"
 	"encoding/base64"
 	"encoding/json"
@@ -12,9 +13,11 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -810,9 +813,12 @@ func (s *DesktopServer) routes() http.Handler {
 func main() {
 	headless := flag.Bool("headless-test-server", false, "Run loopback HTTP server without GUI window for automated testing")
 	serveHub := flag.Bool("serve-collab-hub", false, "Run standalone real-time SSE collaboration hub server")
+	serveWebHub := flag.Bool("serve-web-hub", false, "Run unified production password-protected Web App + 50ms real-time Desktop Sync server")
 	port := flag.Int("port", 0, "TCP port (0 = ephemeral)")
-	roomKeyFlag := flag.String("room-key", "", "Room key for standalone --serve-collab-hub")
-	dataFileFlag := flag.String("data-file", "", "Excel/JSON backing file for standalone --serve-collab-hub")
+	roomKeyFlag := flag.String("room-key", "", "Room/access key (prefer MHT_ROOM_KEY env var in production)")
+	dataDirFlag := flag.String("data-dir", "", "Persistent data directory for --serve-web-hub (master.xlsx, ip_geo_cache.json, backups/)")
+	dataFileFlag := flag.String("data-file", "", "Excel/JSON backing file for standalone --serve-collab-hub or --serve-web-hub")
+	publicURLFlag := flag.String("public-url", "", "Public base URL (e.g. http://177.201.235.194:18888) for desktop invite codes")
 	configDirFlag := flag.String("config-dir", "", "Override AppData config directory")
 	testOutDir := flag.String("test-out-dir", "", "Directory for headless save dialogs")
 	testOpenFile := flag.String("test-open-file", "", "File path for headless open dialog")
@@ -822,6 +828,70 @@ func main() {
 	recoverFlag := flag.Bool("recover-after-update", false, "Recover unsaved edits after self-update restart")
 	cleanupOld := flag.String("cleanup-old", "", "Path of old .exe.old to remove after self-update")
 	flag.Parse()
+
+	if *serveWebHub {
+		dataDir := strings.TrimSpace(*dataDirFlag)
+		if dataDir == "" {
+			dataDir = resolveConfigDir(*configDirFlag)
+		}
+		_ = os.MkdirAll(dataDir, 0o700)
+		masterPath := strings.TrimSpace(*dataFileFlag)
+		if masterPath == "" {
+			masterPath = filepath.Join(dataDir, "master.xlsx")
+		}
+		var initRecs []MemberRecord
+		if st, err := os.Stat(masterPath); err == nil && !st.IsDir() {
+			if recs, rerr := ReadDocumentFile(masterPath); rerr == nil {
+				initRecs = recs
+			} else {
+				fmt.Fprintf(os.Stderr, "[WARN] 读取主表 %s 失败：%v\n", masterPath, rerr)
+			}
+		}
+		key := strings.TrimSpace(os.Getenv("MHT_ROOM_KEY"))
+		if key == "" {
+			key = strings.TrimSpace(*roomKeyFlag)
+		}
+		if key == "" {
+			key = generateStrongRoomKey(20)
+		}
+		p := *port
+		if p == 0 {
+			p = 18888
+		}
+		pubURL := strings.TrimSpace(*publicURLFlag)
+		if pubURL == "" {
+			pubURL = strings.TrimSpace(os.Getenv("MHT_PUBLIC_URL"))
+		}
+		ws := newWebHubServer(dataDir, masterPath, key, pubURL, *geoApiUrl, initRecs)
+		ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", p))
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "启动云端同步服务监听 0.0.0.0:%d 失败：%v\n", p, err)
+			os.Exit(1)
+		}
+		httpSrv := &http.Server{
+			Handler:           ws.routes(),
+			ReadHeaderTimeout: 10 * time.Second,
+		}
+		fmt.Printf("WEB_HUB_READY listen=0.0.0.0:%d records=%d master=%s version=%s\n",
+			ln.Addr().(*net.TCPAddr).Port, len(initRecs), masterPath, AppVersion)
+		sigCh := make(chan os.Signal, 1)
+		signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
+		go func() {
+			<-sigCh
+			recs, _ := ws.hub.SnapshotRecords()
+			if len(recs) > 0 {
+				_ = WriteDocumentFile(masterPath, recs)
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			_ = httpSrv.Shutdown(ctx)
+		}()
+		if err := httpSrv.Serve(ln); err != nil && err != http.ErrServerClosed {
+			fmt.Fprintf(os.Stderr, "云端同步服务异常退出：%v\n", err)
+			os.Exit(1)
+		}
+		return
+	}
 
 	if *serveHub {
 		hub := newCollabHub()

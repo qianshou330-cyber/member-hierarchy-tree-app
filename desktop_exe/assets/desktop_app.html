@@ -1115,7 +1115,7 @@ body {
   </div>
   <!-- Compact Top Header -->
   <header class="shrink-0 bg-[var(--card,#ffffff)] border-b border-[var(--border,#e2e8f0)] px-3 py-1 flex flex-col gap-1">
-    <div id="desktop-file-bar" data-testid="desktop-file-bar" class="flex flex-wrap items-center gap-1.5 pb-1 border-b border-[var(--border,#e2e8f0)]"><button type="button" data-testid="btn-file-open" id="btn-file-open" class="pill-btn" title="打开本地 .xlsx 或 .json (Ctrl+O)">📂 打开</button><button type="button" data-testid="btn-file-save" id="btn-file-save" class="pill-btn btn-primary" title="保存到当前文件 (Ctrl+S)">💾 保存</button><button type="button" data-testid="btn-file-save-as" id="btn-file-save-as" class="pill-btn" title="另存为标准 5 工作表 Excel 或 JSON (Ctrl+Shift+S)">💾 另存为</button><span id="doc-filename-badge" data-testid="doc-filename-badge" class="badge badge-neutral">空白工作区</span><span id="doc-dirty-dot" data-testid="doc-dirty-dot" class="dirty-dot hidden">● 未保存</span><span class="flex-1"></span><button type="button" data-testid="collab-presence-pill" id="collab-presence-pill" class="hidden" title="点击查看在线协作成员或管理协作房间">🟢 实时同步中 · 1人在线</button><button type="button" data-testid="btn-open-collab" id="btn-open-collab" class="pill-btn" title="多人同时打开实时同步（Google Sheets 云端 / 局域网 50ms 主机）">🌐 多人协作</button><button type="button" data-testid="btn-gh-check-update" id="btn-gh-check-update" class="pill-btn" title="检查公开软件版本（免Token）与私有源表格">🔄 检查更新</button><button type="button" data-testid="btn-open-gsheet-sync" id="btn-open-gsheet-sync" class="pill-btn" title="同步到私有 Google Sheets 云端备份">☁️ Google Sheets</button><button type="button" data-testid="btn-open-gh-settings" id="btn-open-gh-settings" class="pill-btn" title="配置软件更新、私有仓库、云端备份与历史备份恢复">⚙️ 更新与设置</button></div>
+    <div id="desktop-file-bar" data-testid="desktop-file-bar" class="flex flex-wrap items-center gap-1.5 pb-1 border-b border-[var(--border,#e2e8f0)]"><button type="button" data-testid="btn-file-open" id="btn-file-open" class="pill-btn" title="打开本地 .xlsx 或 .json (Ctrl+O)">📂 打开</button><button type="button" data-testid="btn-file-save" id="btn-file-save" class="pill-btn btn-primary" title="保存到当前文件 (Ctrl+S)">💾 保存</button><button type="button" data-testid="btn-file-save-as" id="btn-file-save-as" class="pill-btn" title="另存为标准 5 工作表 Excel 或 JSON (Ctrl+Shift+S)">💾 另存为</button><span id="doc-filename-badge" data-testid="doc-filename-badge" class="badge badge-neutral">空白工作区</span><span id="doc-dirty-dot" data-testid="doc-dirty-dot" class="dirty-dot hidden">● 未保存</span><span id="web-server-badge" data-testid="web-server-badge" class="badge badge-pos hidden" title="所有修改已通过 50ms SSE 实时写入服务器 master.xlsx">🌐 云端权威主库 · 50ms 实时同步</span><span class="flex-1"></span><button type="button" data-testid="collab-presence-pill" id="collab-presence-pill" class="hidden" title="点击查看在线协作成员或管理协作房间">🟢 实时同步中 · 1人在线</button><button type="button" data-testid="btn-web-download-xlsx" id="btn-web-download-xlsx" class="pill-btn btn-primary hidden" title="下载服务器当前最新完整 5 工作表 Excel 主表">📥 下载最新 Excel</button><button type="button" data-testid="btn-web-copy-invite" id="btn-web-copy-invite" class="pill-btn hidden" title="获取桌面 EXE 一键接入本服务器的实时协作邀请码">📋 复制桌面版邀请码</button><button type="button" data-testid="btn-web-backups" id="btn-web-backups" class="pill-btn hidden" title="查看服务器自动快照并一键回滚">⏪ 历史备份回滚</button><button type="button" data-testid="btn-web-logout" id="btn-web-logout" class="pill-btn hidden" title="清除登录状态并退出当前会话">🚪 退出登录</button><button type="button" data-testid="btn-open-collab" id="btn-open-collab" class="pill-btn" title="多人同时打开实时同步（Google Sheets 云端 / 局域网 50ms 主机）">🌐 多人协作</button><button type="button" data-testid="btn-gh-check-update" id="btn-gh-check-update" class="pill-btn" title="检查公开软件版本（免Token）与私有源表格">🔄 检查更新</button><button type="button" data-testid="btn-open-gsheet-sync" id="btn-open-gsheet-sync" class="pill-btn" title="同步到私有 Google Sheets 云端备份">☁️ Google Sheets</button><button type="button" data-testid="btn-open-gh-settings" id="btn-open-gh-settings" class="pill-btn" title="配置软件更新、私有仓库、云端备份与历史备份恢复">⚙️ 更新与设置</button></div>
     <!-- Row 1: Title + Live KPI Summary + Search + Mobile Controls Toggle -->
     <div id="header-row-1" class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 min-w-0">
       <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -2222,6 +2222,49 @@ body {
       </div>
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border,#e2e8f0)]">
         <button type="button" id="btn-cancel-gh-settings" class="pill-btn">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Web Server Rolling Backups Modal -->
+  <div data-testid="web-backups-modal" id="web-backups-modal" role="dialog" aria-modal="true" aria-label="服务器历史备份与回滚" class="modal-backdrop hidden">
+    <div class="modal-card max-w-xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border,#e2e8f0)] pb-2">
+        <h3 class="text-sm font-bold">⏪ 云端服务器历史快照回滚</h3>
+        <button type="button" data-testid="btn-close-web-backups" id="btn-close-web-backups" class="pill-btn">✕</button>
+      </div>
+      <div class="text-xs text-muted leading-relaxed">
+        服务器每隔 15 分钟在发生编辑时自动保存历史快照（最多滚动保留 50 份）。点击「恢复此快照」将立即原子写回服务器主表并通过 50ms SSE 实时同步给所有在线同事。
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold">可用快照列表</span>
+        <button type="button" data-testid="btn-refresh-web-backups" id="btn-refresh-web-backups" class="pill-btn">🔄 刷新列表</button>
+      </div>
+      <div id="web-backup-list-box" data-testid="web-backup-list-box" class="space-y-1.5 max-h-64 overflow-y-auto text-xs text-muted">正在加载服务器备份列表…</div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border,#e2e8f0)]">
+        <button type="button" id="btn-cancel-web-backups" class="pill-btn">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Web Server Desktop EXE Invite Code Modal -->
+  <div data-testid="web-invite-modal" id="web-invite-modal" role="dialog" aria-modal="true" aria-label="Windows 桌面 EXE 实时接入邀请码" class="modal-backdrop hidden">
+    <div class="modal-card max-w-lg p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border,#e2e8f0)] pb-2">
+        <h3 class="text-sm font-bold">📋 Windows 桌面版 EXE 50ms 实时接入邀请码</h3>
+        <button type="button" data-testid="btn-close-web-invite" id="btn-close-web-invite" class="pill-btn">✕</button>
+      </div>
+      <div class="text-xs text-muted leading-relaxed">
+        把下方邀请码发给使用 <strong>Windows 桌面版 EXE</strong> 的同事：打开 EXE 后点击顶部 <strong>「🌐 多人协作」→ 粘贴邀请码 → 一键填入并加入</strong>，即可与当前网页版双向 50ms 毫秒级实时同步！
+      </div>
+      <label class="flex flex-col gap-1 text-xs">
+        <span class="font-semibold">桌面版专用房间邀请码（内含服务器地址与访问口令，请勿外泄）</span>
+        <textarea id="web-invite-code-input" data-testid="web-invite-code-input" rows="3" readonly class="field-input font-mono text-xs select-all"></textarea>
+      </label>
+      <div id="web-invite-online-summary" class="text-xs text-muted"></div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border,#e2e8f0)]">
+        <button type="button" data-testid="btn-copy-web-invite-now" id="btn-copy-web-invite-now" class="pill-btn btn-primary">📋 复制邀请码</button>
+        <button type="button" id="btn-cancel-web-invite" class="pill-btn">关闭</button>
       </div>
     </div>
   </div>
@@ -4895,6 +4938,7 @@ window.__INITIAL_COMPACT__ = [];
    * 4. Application State & Dual-Runtime Persistence / GAS RPC Adapter
    * ========================================================================= */
   const APP_MODE = window.__APP_MODE__ || window.__RUNTIME_MODE__ || 'artifact';
+  const IS_WEB_SERVER = !!(typeof window !== 'undefined' && window.__WEB_SERVER_MODE__);
 
   const state = {
     mode: APP_MODE,
@@ -4961,7 +5005,7 @@ window.__INITIAL_COMPACT__ = [];
     docFileName: '空白工作区',
     isDocDirty: false,
     isSelfUpdating: false,
-    appVersion: 'v1.2.2',
+    appVersion: (typeof window !== 'undefined' && window.__APP_VERSION__) ? String(window.__APP_VERSION__) : 'v1.2.3',
     ghAppUpdate: null,
     ghDataUpdate: null,
     pendingGhMerge: null,
@@ -4975,7 +5019,7 @@ window.__INITIAL_COMPACT__ = [];
     flashTimer: null,
     collab: {
       active: false,
-      mode: '',                  // '' | 'gsheet' | 'lan'
+      mode: '',                  // '' | 'gsheet' | 'lan' | 'web_server'
       url: '',
       key: '',
       nickname: '',
@@ -5197,14 +5241,28 @@ window.__INITIAL_COMPACT__ = [];
 
   async function desktopApi(path, bodyObj) {
     const opts = bodyObj !== undefined
-      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj) }
-      : { method: 'GET' };
+      ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj) }
+      : { method: 'GET', credentials: 'same-origin' };
     const resp = await window.fetch(path, opts);
+    if (IS_WEB_SERVER && resp.status === 401) {
+      showToast('登录会话已失效，正在返回登录页…', true);
+      window.setTimeout(() => { window.location.replace('/'); }, 450);
+      return { ok: false, unauthorized: true, message: '登录会话已失效' };
+    }
     const data = await resp.json();
     return data;
   }
 
   function markDocDirty(dirty, fileName, filePath) {
+    if (IS_WEB_SERVER) {
+      state.isDocDirty = false;
+      state.docFileName = fileName || '云端权威主库';
+      state.docFilePath = '';
+      const dot = document.getElementById('doc-dirty-dot');
+      if (dot) dot.classList.add('hidden');
+      document.title = '云端实时工作台 - 会员层级树状图 (' + state.appVersion + ')';
+      return;
+    }
     state.isDocDirty = !!dirty;
     if (!state.isDocDirty) {
       const rb = document.getElementById('pending-recovery-banner');
@@ -5551,7 +5609,10 @@ window.__INITIAL_COMPACT__ = [];
         pill.setAttribute('data-online-count', String(count));
         const suffix = shortNames.length ? ('：' + shortNames.slice(0, 3).join('、') + (shortNames.length > 3 ? '…' : '')) : '';
         pill.textContent = '🟢 实时同步中 · ' + count + '人在线' + suffix;
-        pill.title = '当前房间（' + (state.collab.mode === 'lan' ? '局域网 50ms SSE' : 'Google Sheets 云端 3秒同步') + ' · v' + state.collab.version + '）\n在线成员：' + (names.join('、') || state.collab.nickname);
+        const modeDesc = state.collab.mode === 'web_server'
+          ? '云端主库 50ms SSE'
+          : (state.collab.mode === 'lan' ? '局域网 50ms SSE' : 'Google Sheets 云端 3秒同步');
+        pill.title = '当前房间（' + modeDesc + ' · v' + state.collab.version + '）\n在线成员：' + (names.join('、') || state.collab.nickname);
       } else {
         pill.classList.add('hidden');
         pill.setAttribute('data-online-count', '0');
@@ -5559,7 +5620,9 @@ window.__INITIAL_COMPACT__ = [];
     }
     if (stEl) {
       if (active) {
-        const modeTxt = state.collab.mode === 'lan' ? '局域网/自建 50ms SSE 房间' : 'Google Sheets 云端实时房间';
+        const modeTxt = state.collab.mode === 'web_server'
+          ? '云端服务器 50ms SSE 实时工作台'
+          : (state.collab.mode === 'lan' ? '局域网/自建 50ms SSE 房间' : 'Google Sheets 云端实时房间');
         stEl.textContent = '🟢 已连接 ' + modeTxt + '（v' + state.collab.version + ' · ' + count + ' 人在线）';
       } else {
         stEl.textContent = '⚪ 当前未加入协作房间（单机离线模式）';
@@ -5570,7 +5633,7 @@ window.__INITIAL_COMPACT__ = [];
     }
     if (copyBtn) copyBtn.classList.toggle('hidden', !active);
     if (discBtn) discBtn.classList.toggle('hidden', !active);
-    if (invDisp && active) {
+    if (invDisp && active && state.collab.mode !== 'web_server') {
       const code = encodeCollabInviteCode(state.collab);
       invDisp.textContent = '房间邀请码：' + code;
       invDisp.classList.remove('hidden');
@@ -5583,7 +5646,14 @@ window.__INITIAL_COMPACT__ = [];
     if (!state.collab.active || state.mode !== 'desktop_exe') return;
     const ap = activePhone ? String(activePhone) : '';
     try {
-      if (state.collab.mode === 'lan') {
+      if (state.collab.mode === 'web_server') {
+        await desktopApi('/collab/op', {
+          action: 'heartbeat',
+          clientId: state.collab.clientId,
+          nickname: state.collab.nickname || '协作成员',
+          activePhone: ap
+        });
+      } else if (state.collab.mode === 'lan') {
         await desktopApi('/api/collab/proxy-op', {
           serverUrl: state.collab.url,
           body: {
@@ -5659,6 +5729,9 @@ window.__INITIAL_COMPACT__ = [];
       operator: state.collab.nickname || '协作成员',
       activePhone: state.isDrawerOpen && state.drawerPhone ? state.drawerPhone : (state.selectedPhone || '')
     }, extra || {});
+    if (state.collab.mode === 'web_server') {
+      return desktopApi('/collab/op', baseBody);
+    }
     if (state.collab.mode === 'lan') {
       return desktopApi('/api/collab/proxy-op', {
         serverUrl: state.collab.url,
@@ -5689,6 +5762,78 @@ window.__INITIAL_COMPACT__ = [];
     renderCollabPresenceUi();
     if (state.activeView === 'tree') renderTreeSvg(false);
     if (!silent) showToast('已断开多人实时协作房间，回到单机模式');
+  }
+
+  async function collabConnectWebServer(nickname) {
+    const nick = String(nickname || '').trim() || '协作成员';
+    collabDisconnect(true);
+    const pullRes = await desktopApi('/collab/op', {
+      action: 'pull',
+      clientId: state.collab.clientId,
+      nickname: nick
+    });
+    if (!pullRes || !pullRes.ok) {
+      showToast('连接云端主库失败：' + (pullRes && pullRes.message ? pullRes.message : '请刷新重试'), true);
+      return false;
+    }
+    state.collab.active = true;
+    state.collab.mode = 'web_server';
+    state.collab.url = window.location.origin;
+    state.collab.key = '';
+    state.collab.nickname = nick;
+    state.collab.version = Number(pullRes.version || 1);
+    state.collab.onlineUsers = Array.isArray(pullRes.onlineUsers)
+      ? pullRes.onlineUsers
+      : [{ clientId: state.collab.clientId, nickname: nick, activePhone: '' }];
+    state.undoStack = [];
+    state.redoStack = [];
+    syncUndoRedoButtons();
+    applyRemoteCollabPayload({
+      type: 'hello',
+      version: state.collab.version,
+      records: pullRes.records || [],
+      onlineUsers: state.collab.onlineUsers
+    });
+
+    const qs = new URLSearchParams({
+      clientId: state.collab.clientId,
+      nickname: nick
+    });
+    const es = new window.EventSource('/collab/events?' + qs.toString());
+    es.addEventListener('hello', (ev) => {
+      try {
+        const d = JSON.parse(ev.data);
+        if (Array.isArray(d.onlineUsers)) state.collab.onlineUsers = d.onlineUsers;
+        if (Number(d.version || 0) > state.collab.version) applyRemoteCollabPayload(d);
+        else renderCollabPresenceUi();
+      } catch (_e) {}
+    });
+    es.addEventListener('presence', (ev) => {
+      try {
+        const d = JSON.parse(ev.data);
+        if (Array.isArray(d.onlineUsers)) {
+          state.collab.onlineUsers = d.onlineUsers;
+          renderCollabPresenceUi();
+          if (state.activeView === 'tree') renderTreeSvg(false);
+        }
+      } catch (_e) {}
+    });
+    es.addEventListener('patch', (ev) => {
+      try { applyRemoteCollabPayload(JSON.parse(ev.data)); } catch (_e) {}
+    });
+    es.addEventListener('full', (ev) => {
+      try { applyRemoteCollabPayload(JSON.parse(ev.data)); } catch (_e) {}
+    });
+    state.collab.eventSource = es;
+    state.collab.pollTimer = window.setInterval(() => {
+      if (!document.hidden && state.collab.active && state.collab.mode === 'web_server') {
+        notifyCollabActivePhone(state.isDrawerOpen && state.drawerPhone ? state.drawerPhone : (state.selectedPhone || ''));
+      }
+    }, 25000);
+    markDocDirty(false, '云端权威主库', '');
+    renderCollabPresenceUi();
+    showToast('🟢 已接入云端主库 50ms 实时同步（昵称：' + nick + ' · ' + state.records.length + ' 人）');
+    return true;
   }
 
   async function collabJoinLanRoom(serverUrl, roomKey, nickname) {
@@ -11120,7 +11265,8 @@ window.__INITIAL_COMPACT__ = [];
   function hasOpenModal() {
     const ids = [
       'delete-modal', 'merge-modal', 'batch-profile-modal', 'png-export-modal',
-      'gh-settings-modal', 'gh-conflict-modal', 'collab-room-modal', 'gh-update-progress-modal'
+      'gh-settings-modal', 'gh-conflict-modal', 'collab-room-modal', 'gh-update-progress-modal',
+      'web-backups-modal', 'web-invite-modal'
     ];
     for (const id of ids) {
       const el = document.getElementById(id);
@@ -11690,7 +11836,7 @@ window.__INITIAL_COMPACT__ = [];
         prevWrap.classList.remove('hidden');
       }
 
-      if (state.mode === 'desktop_exe') {
+      if (state.mode === 'desktop_exe' && !IS_WEB_SERVER) {
         const res = await desktopApi('/api/save-png', {
           filename: fileName,
           dataBase64: dataUrl.split(',')[1] || ''
@@ -11896,6 +12042,157 @@ window.__INITIAL_COMPACT__ = [];
     } catch (err) {
       showToast('恢复历史备份异常：' + (err && err.message ? err.message : err), true);
     }
+  }
+
+  function copyTextWithFallback(text) {
+    const val = String(text || '');
+    if (!val) return Promise.resolve(false);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(val).then(() => true).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return !!ok;
+        } catch (_e) {
+          return false;
+        }
+      });
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = val;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return Promise.resolve(!!ok);
+    } catch (_e) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function webDownloadLatestXlsx() {
+    if (!IS_WEB_SERVER) return;
+    const a = document.createElement('a');
+    a.href = '/api/export-xlsx?_ts=' + Date.now();
+    a.download = '';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('📥 正在下载服务器最新完整 5 工作表 Excel 主表…');
+  }
+
+  async function openWebInviteModal() {
+    if (!IS_WEB_SERVER) return;
+    const modal = document.getElementById('web-invite-modal');
+    const inp = document.getElementById('web-invite-code-input');
+    const sumEl = document.getElementById('web-invite-online-summary');
+    if (!modal || !inp) return;
+    try {
+      const res = await desktopApi('/api/server/invite-info');
+      if (!res || !res.ok || !res.inviteCode) {
+        showToast('获取桌面版邀请码失败：' + (res && res.message ? res.message : '未知错误'), true);
+        return;
+      }
+      inp.value = res.inviteCode;
+      if (sumEl) {
+        const users = Array.isArray(state.collab.onlineUsers) ? state.collab.onlineUsers : [];
+        const names = users.map((u) => u.nickname || '协作成员');
+        sumEl.textContent = '当前服务器地址：' + (res.url || window.location.origin) + ' · 当前在线（' + Math.max(1, users.length) + '人）：' + (names.join('、') || state.collab.nickname);
+      }
+      modal.classList.remove('hidden');
+      inp.focus();
+      inp.select();
+      const copied = await copyTextWithFallback(res.inviteCode);
+      if (copied) {
+        showToast('📋 已自动复制 Windows 桌面版邀请码，直接粘贴到桌面 EXE 的「多人协作」即可接入！');
+      }
+    } catch (err) {
+      showToast('获取邀请码异常：' + (err && err.message ? err.message : err), true);
+    }
+  }
+
+  function closeWebInviteModal() {
+    const modal = document.getElementById('web-invite-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  async function refreshWebBackupsList() {
+    const box = document.getElementById('web-backup-list-box');
+    if (!box || !IS_WEB_SERVER) return;
+    box.innerHTML = '<div class="text-muted">正在加载服务器快照列表…</div>';
+    try {
+      const res = await desktopApi('/api/backups/list');
+      const list = (res && res.ok && Array.isArray(res.backups)) ? res.backups : [];
+      if (list.length === 0) {
+        box.innerHTML = '<div class="text-muted">暂无历史自动快照（系统每 15 分钟发生编辑后自动创建快照，也可随时点击顶部「下载最新 Excel」本地归档）</div>';
+        return;
+      }
+      box.innerHTML = list.map((b) => {
+        const reasonLabel = b.reason === 'server_auto' ? '服务器定时快照' : (b.reason || '自动备份');
+        return '<div class="backup-row" data-backup-name="' + escHtml(b.name) + '">' +
+          '<div class="min-w-0">' +
+            '<div class="font-semibold truncate">' + escHtml(reasonLabel) + ' · ' + escHtml(b.savedAt || b.name) + '</div>' +
+            '<div class="text-muted truncate">' + escHtml(b.docName || 'master.xlsx') + ' · ' + (b.recordCount || 0) + ' 人</div>' +
+          '</div>' +
+          '<button type="button" class="pill-btn shrink-0" data-web-restore-backup="' + escHtml(b.name) + '">⏪ 恢复此快照</button>' +
+        '</div>';
+      }).join('');
+    } catch (_e) {
+      box.innerHTML = '<div class="text-neg">读取服务器备份列表失败</div>';
+    }
+  }
+
+  async function openWebBackupsModal() {
+    if (!IS_WEB_SERVER) return;
+    const modal = document.getElementById('web-backups-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    await refreshWebBackupsList();
+  }
+
+  function closeWebBackupsModal() {
+    const modal = document.getElementById('web-backups-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  async function restoreWebBackup(name) {
+    if (!IS_WEB_SERVER || !name) return;
+    const ok = window.confirm('确认将服务器主表回滚到快照「' + name + '」？\n恢复后将实时推送同步给所有在线网页端与桌面端同事！');
+    if (!ok) return;
+    try {
+      const res = await desktopApi('/api/backups/restore', { name });
+      if (!res || !res.ok || !Array.isArray(res.records)) {
+        showToast('恢复服务器快照失败：' + (res && res.message ? res.message : '未知错误'), true);
+        return;
+      }
+      if (res.version) state.collab.version = Number(res.version) || state.collab.version;
+      state.records = normalizeIncomingRecords(res.records);
+      state.metrics = computeThreeLens(state.records, state.stagnantThreshold);
+      initDefaultExpansion();
+      recomputeAndRenderAll();
+      closeWebBackupsModal();
+      showToast('⏪ 服务器主表已回滚至 ' + (res.savedAt || name) + '（' + state.records.length + ' 人）并已全员实时同步！');
+    } catch (err) {
+      showToast('恢复服务器快照异常：' + (err && err.message ? err.message : err), true);
+    }
+  }
+
+  async function webServerLogout() {
+    if (!IS_WEB_SERVER) return;
+    try {
+      collabDisconnect(true);
+      await desktopApi('/auth/logout', {});
+    } catch (_e) {}
+    window.location.replace('/');
   }
 
   async function openGhSettingsModal() {
@@ -12344,6 +12641,9 @@ window.__INITIAL_COMPACT__ = [];
   }
 
   async function openCollabRoomModal() {
+    if (IS_WEB_SERVER) {
+      return openWebInviteModal();
+    }
     const modal = document.getElementById('collab-room-modal');
     if (!modal || state.mode !== 'desktop_exe') return;
     try {
@@ -13810,6 +14110,31 @@ window.__INITIAL_COMPACT__ = [];
         if (rb) restoreLocalBackup(rb.getAttribute('data-restore-backup'));
       });
     }
+    // Web Server Mode toolbar & modal bindings
+    bindClick('btn-web-download-xlsx', webDownloadLatestXlsx);
+    bindClick('btn-web-copy-invite', openWebInviteModal);
+    bindClick('btn-web-backups', openWebBackupsModal);
+    bindClick('btn-web-logout', webServerLogout);
+    bindClick('btn-close-web-backups', closeWebBackupsModal);
+    bindClick('btn-cancel-web-backups', closeWebBackupsModal);
+    bindClick('btn-refresh-web-backups', refreshWebBackupsList);
+    const webBackupBox = document.getElementById('web-backup-list-box');
+    if (webBackupBox) {
+      webBackupBox.addEventListener('click', (e) => {
+        const rb = e.target.closest('[data-web-restore-backup]');
+        if (rb) restoreWebBackup(rb.getAttribute('data-web-restore-backup'));
+      });
+    }
+    bindClick('btn-close-web-invite', closeWebInviteModal);
+    bindClick('btn-cancel-web-invite', closeWebInviteModal);
+    bindClick('btn-copy-web-invite-now', async () => {
+      const inp = document.getElementById('web-invite-code-input');
+      const val = inp ? inp.value : '';
+      if (!val) return;
+      if (inp) { inp.focus(); inp.select(); }
+      const ok = await copyTextWithFallback(val);
+      showToast(ok ? '📋 已复制 Windows 桌面版邀请码！' : '请按 Ctrl+C 复制上方选中的邀请码');
+    });
     bindClick('btn-gsheet-pull', () => desktopSyncGoogleSheets('pull', 'merge'));
     bindClick('btn-gsheet-push-merge', () => desktopSyncGoogleSheets('push', 'merge'));
     bindClick('btn-gsheet-push-replace', () => desktopSyncGoogleSheets('push', 'replace'));
@@ -13823,8 +14148,8 @@ window.__INITIAL_COMPACT__ = [];
       document.querySelectorAll('input[data-conflict-choice][value="remote"]').forEach((r) => { r.checked = true; });
     });
 
-    // Window drag-and-drop .xlsx/.json open in Desktop EXE mode
-    if (state.mode === 'desktop_exe') {
+    // Window drag-and-drop .xlsx/.json open in Desktop EXE mode (disabled in Web Server Mode)
+    if (state.mode === 'desktop_exe' && !IS_WEB_SERVER) {
       let dragDepth = 0;
       const overlay = document.getElementById('drop-file-overlay');
       window.addEventListener('dragenter', (e) => {
@@ -14837,12 +15162,17 @@ window.__INITIAL_COMPACT__ = [];
 
       if (state.mode === 'desktop_exe' && mod) {
         if (k === 'o') {
+          if (IS_WEB_SERVER) return;
           e.preventDefault();
           desktopOpenFile();
           return;
         }
         if (k === 's') {
           e.preventDefault();
+          if (IS_WEB_SERVER) {
+            showToast('☁️ 云端模式每次编辑已实时写入服务器主表（点击顶部「下载最新 Excel」可导出备份）');
+            return;
+          }
           if (e.shiftKey) desktopSaveAsFile();
           else desktopSaveFile();
           return;
@@ -14872,7 +15202,9 @@ window.__INITIAL_COMPACT__ = [];
           cancelQuickDraft(true);
           return;
         }
-        if (document.getElementById('collab-room-modal') && !document.getElementById('collab-room-modal').classList.contains('hidden')) closeCollabRoomModal();
+        if (document.getElementById('web-invite-modal') && !document.getElementById('web-invite-modal').classList.contains('hidden')) closeWebInviteModal();
+        else if (document.getElementById('web-backups-modal') && !document.getElementById('web-backups-modal').classList.contains('hidden')) closeWebBackupsModal();
+        else if (document.getElementById('collab-room-modal') && !document.getElementById('collab-room-modal').classList.contains('hidden')) closeCollabRoomModal();
         else if (document.getElementById('png-export-modal') && !document.getElementById('png-export-modal').classList.contains('hidden')) closePngExportModal();
         else if (document.getElementById('gh-conflict-modal') && !document.getElementById('gh-conflict-modal').classList.contains('hidden')) closeGhConflictModal();
         else if (document.getElementById('gh-settings-modal') && !document.getElementById('gh-settings-modal').classList.contains('hidden')) closeGhSettingsModal();
@@ -14985,9 +15317,9 @@ window.__INITIAL_COMPACT__ = [];
       }
     });
 
-    // Unsaved document exit guard in Desktop EXE mode (bypassed during intentional self-update restart)
+    // Unsaved document exit guard in Desktop EXE mode (bypassed in Web Server Mode & during intentional self-update restart)
     window.addEventListener('beforeunload', (e) => {
-      if (state.mode === 'desktop_exe' && state.isDocDirty && !state.isSelfUpdating) {
+      if (state.mode === 'desktop_exe' && !IS_WEB_SERVER && state.isDocDirty && !state.isSelfUpdating) {
         e.preventDefault();
         e.returnValue = '';
       }
@@ -15023,6 +15355,7 @@ window.__INITIAL_COMPACT__ = [];
     getState() {
       return {
         mode: state.mode,
+        isWebServer: IS_WEB_SERVER,
         version: state.version,
         appVersion: state.appVersion,
         activeView: state.activeView,
@@ -15082,7 +15415,30 @@ window.__INITIAL_COMPACT__ = [];
     syncUndoRedoButtons();
 
     const modeBadge = document.getElementById('mode-badge');
-    if (state.mode === 'desktop_exe') {
+    if (state.mode === 'desktop_exe' && IS_WEB_SERVER) {
+      // Dedicated Server Unified Web + 50ms Sync Hub Mode
+      state.appVersion = (typeof window !== 'undefined' && window.__APP_VERSION__) ? String(window.__APP_VERSION__) : state.appVersion;
+      if (modeBadge) modeBadge.textContent = '云端实时版 ' + state.appVersion;
+      const hideIds = [
+        'btn-file-open', 'btn-file-save', 'btn-file-save-as',
+        'doc-filename-badge', 'doc-dirty-dot',
+        'btn-open-collab', 'btn-gh-check-update', 'btn-open-gsheet-sync', 'btn-open-gh-settings'
+      ];
+      for (const hid of hideIds) {
+        const el = document.getElementById(hid);
+        if (el) el.classList.add('hidden');
+      }
+      const showIds = [
+        'web-server-badge', 'btn-web-download-xlsx',
+        'btn-web-copy-invite', 'btn-web-backups', 'btn-web-logout'
+      ];
+      for (const sid of showIds) {
+        const el = document.getElementById(sid);
+        if (el) el.classList.remove('hidden');
+      }
+      const webNick = (typeof window !== 'undefined' && window.__WEB_NICKNAME__) ? String(window.__WEB_NICKNAME__) : '协作成员';
+      await collabConnectWebServer(webNick);
+    } else if (state.mode === 'desktop_exe') {
       if (modeBadge) modeBadge.textContent = '桌面独立版';
       state.initialRecordsCount = Array.isArray(window.__INITIAL_COMPACT__) ? window.__INITIAL_COMPACT__.length : 0;
       let loaded = false;

@@ -676,3 +676,129 @@ func TestSelfUpdateRecoverySurvivesDoubleRestartAndManualLaunch(t *testing.T) {
 		t.Fatalf("empty-screen update masked existing LastDocPath! len=%d", len(e1.records))
 	}
 }
+
+func TestWebServerAuthAndCrossClientSync(t *testing.T) {
+	dataDir := t.TempDir()
+	masterPath := filepath.Join(dataDir, "master.xlsx")
+	initRecs := []MemberRecord{
+		{Phone: "13800008801", Parent: "代理01A线", Name: "初始老大", Deposit: 20000, Note: "[#teal:📍江苏·南京]"},
+		{Phone: "13800008802", Parent: "13800008801", Name: "初始队员", Deposit: 5000},
+	}
+	if err := WriteDocumentFile(masterPath, initRecs); err != nil {
+		t.Fatalf("write initial master.xlsx failed: %v", err)
+	}
+	secretKey := "TestStrongKey_2026_XYZ"
+	ws := newWebHubServer(dataDir, masterPath, secretKey, "http://example.test:18888", "", initRecs)
+	ts := httptest.NewServer(ws.routes())
+	defer ts.Close()
+
+	// 1. Unauthenticated `/` returns login page with ZERO customer phones leaked
+	resp, err := http.Get(ts.URL + "/")
+	if err != nil {
+		t.Fatalf("GET / failed: %v", err)
+	}
+	bodyBytes, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if !strings.Contains(string(bodyBytes), "团队访问口令") || strings.Contains(string(bodyBytes), "13800008801") {
+		t.Fatalf("unauthenticated / must show login gate with zero customer PII")
+	}
+
+	// 2. Unauthenticated APIs MUST return 401 Unauthorized
+	for _, ep := range []struct{ method, path string }{
+		{"GET", "/api/export-xlsx"},
+		{"GET", "/api/server/invite-info"},
+		{"GET", "/api/backups/list"},
+		{"GET", "/collab/events?clientId=x"},
+	} {
+		req, _ := http.NewRequest(ep.method, ts.URL+ep.path, nil)
+		r, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatalf("req %s failed: %v", ep.path, err)
+		}
+		r.Body.Close()
+		if r.StatusCode != http.StatusUnauthorized {
+			t.Fatalf("expected 401 for unauthenticated %s, got %d", ep.path, r.StatusCode)
+		}
+	}
+
+	// 3. Login with valid password -> receives HttpOnly mht_session cookie
+	loginBody, _ := json.Marshal(map[string]string{"password": secretKey, "nickname": "张总"})
+	lResp, err := http.Post(ts.URL+"/auth/login", "application/json", bytes.NewReader(loginBody))
+	if err != nil {
+		t.Fatalf("POST /auth/login failed: %v", err)
+	}
+	cookies := lResp.Cookies()
+	lResp.Body.Close()
+	if lResp.StatusCode != http.StatusOK || len(cookies) == 0 {
+		t.Fatalf("expected 200 and session cookie, got %d cookies=%d", lResp.StatusCode, len(cookies))
+	}
+	var sessCookie *http.Cookie
+	for _, c := range cookies {
+		if c.Name == webSessionCookieName && c.HttpOnly {
+			sessCookie = c
+		}
+	}
+	if sessCookie == nil {
+		t.Fatalf("missing HttpOnly mht_session cookie")
+	}
+
+	// 4. Web Cookie client mutates member via POST /collab/op -> Desktop EXE roomKey client sees update & master.xlsx persists!
+	opPayload, _ := json.Marshal(map[string]any{
+		"action":   "updateMember",
+		"clientId": "web_1",
+		"nickname": "张总",
+		"payload":  MemberRecord{Phone: "13800008801", Parent: "代理01A线", Name: "网页端实时改名", Deposit: 25000, Note: "[#blue:📌广东·深圳]"},
+	})
+	opReq, _ := http.NewRequest("POST", ts.URL+"/collab/op", bytes.NewReader(opPayload))
+	opReq.Header.Set("Content-Type", "application/json")
+	opReq.AddCookie(sessCookie)
+	opResp, err := http.DefaultClient.Do(opReq)
+	if err != nil {
+		t.Fatalf("web /collab/op failed: %v", err)
+	}
+	var opOut map[string]any
+	_ = json.NewDecoder(opResp.Body).Decode(&opOut)
+	opResp.Body.Close()
+	if ok, _ := opOut["ok"].(bool); !ok {
+		t.Fatalf("web mutation failed: %+v", opOut)
+	}
+
+	// Desktop EXE client authenticates ONLY with roomKey (no cookie) and pulls live state!
+	pullPayload, _ := json.Marshal(map[string]any{"action": "pull", "key": secretKey, "clientId": "exe_1", "nickname": "王姐"})
+	pullResp, err := http.Post(ts.URL+"/collab/op", "application/json", bytes.NewReader(pullPayload))
+	if err != nil {
+		t.Fatalf("desktop pull failed: %v", err)
+	}
+	var pullOut struct {
+		Ok      bool           `json:"ok"`
+		Records []MemberRecord `json:"records"`
+	}
+	_ = json.NewDecoder(pullResp.Body).Decode(&pullOut)
+	pullResp.Body.Close()
+	if !pullOut.Ok || len(pullOut.Records) != 2 || pullOut.Records[0].Name != "网页端实时改名" {
+		t.Fatalf("desktop client did not receive web mutation: %+v", pullOut)
+	}
+
+	// Verify master.xlsx on disk persisted the mutation & survives full server restart!
+	reloaded, err := ReadDocumentFile(masterPath)
+	if err != nil || len(reloaded) != 2 || reloaded[0].Name != "网页端实时改名" || reloaded[0].Note != "[#blue:📌广东·深圳]" {
+		t.Fatalf("master.xlsx did not persist mutation: err=%v recs=%+v", err, reloaded)
+	}
+
+	// Verify authenticated /api/export-xlsx returns valid 5-sheet Excel with edited name
+	expReq, _ := http.NewRequest("GET", ts.URL+"/api/export-xlsx", nil)
+	expReq.AddCookie(sessCookie)
+	expResp, err := http.DefaultClient.Do(expReq)
+	if err != nil {
+		t.Fatalf("export-xlsx failed: %v", err)
+	}
+	expBytes, _ := io.ReadAll(expResp.Body)
+	expResp.Body.Close()
+	if expResp.StatusCode != http.StatusOK {
+		t.Fatalf("export-xlsx status=%d", expResp.StatusCode)
+	}
+	expRecs, err := ReadXlsxRecords(expBytes)
+	if err != nil || len(expRecs) != 2 || expRecs[0].Name != "网页端实时改名" {
+		t.Fatalf("exported xlsx content mismatch: err=%v recs=%+v", err, expRecs)
+	}
+}

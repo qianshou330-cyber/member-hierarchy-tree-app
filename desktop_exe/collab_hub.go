@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 	"math/big"
@@ -15,19 +16,22 @@ import (
 // CollabHub is a zero-dependency real-time multi-user collaboration room server
 // powered by Go net/http + SSE (Server-Sent Events) for < 50ms Tencent Docs-style sync.
 type CollabHub struct {
-	mu          sync.Mutex
-	running     bool
-	listener    net.Listener
-	server      *http.Server
-	port        int
-	roomKey     string
-	persistPath string
-	version     int
-	updatedAt   string
-	updatedBy   string
-	records     []MemberRecord
-	clients     map[string]*sseClient
-	presence    map[string]CollabPresence
+	mu             sync.Mutex
+	running        bool
+	listener       net.Listener
+	server         *http.Server
+	port           int
+	roomKey        string
+	persistPath    string
+	backupDir      string
+	lastAutoBackup time.Time
+	authCheck      func(r *http.Request, providedKey string) bool
+	version        int
+	updatedAt      string
+	updatedBy      string
+	records        []MemberRecord
+	clients        map[string]*sseClient
+	presence       map[string]CollabPresence
 }
 
 type sseClient struct {
@@ -205,9 +209,83 @@ func (h *CollabHub) broadcastLocked(eventType string, payload map[string]any) {
 	}
 }
 
+func (h *CollabHub) InitStandalone(roomKey string, initialRecords []MemberRecord, persistPath string, backupDir string, authCheck func(*http.Request, string) bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.roomKey = strings.TrimSpace(roomKey)
+	h.persistPath = strings.TrimSpace(persistPath)
+	h.backupDir = strings.TrimSpace(backupDir)
+	h.authCheck = authCheck
+	h.records = normalizeRecords(initialRecords)
+	if h.version == 0 {
+		h.version = 1
+	}
+	h.updatedAt = nowDateTimeStr()
+	h.updatedBy = "云端服务器启动"
+	h.running = true
+	if h.clients == nil {
+		h.clients = make(map[string]*sseClient)
+	}
+	if h.presence == nil {
+		h.presence = make(map[string]CollabPresence)
+	}
+}
+
+func (h *CollabHub) SnapshotRecords() ([]MemberRecord, int) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	out := make([]MemberRecord, len(h.records))
+	copy(out, h.records)
+	return out, h.version
+}
+
+func (h *CollabHub) ReplaceAllFromBackup(records []MemberRecord, operator string, label string) int {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.backupDir != "" && len(h.records) > 0 {
+		_, _ = saveAutoBackup(h.backupDir, "pre_restore", "master.xlsx", h.records)
+	}
+	h.records = normalizeRecords(records)
+	h.version++
+	h.updatedAt = nowDateTimeStr()
+	if strings.TrimSpace(operator) == "" {
+		operator = "管理员"
+	}
+	h.updatedBy = operator
+	h.persistLocked()
+	if h.backupDir != "" && len(h.records) > 0 {
+		_, _ = saveAutoBackup(h.backupDir, "post_restore", "master.xlsx", h.records)
+		h.lastAutoBackup = time.Now()
+	}
+	h.broadcastLocked("full", map[string]any{
+		"type":     "full",
+		"version":  h.version,
+		"operator": operator,
+		"clientId": "",
+		"opLabel":  label,
+		"records":  h.records,
+	})
+	return h.version
+}
+
+func (h *CollabHub) isAuthorizedLocked(r *http.Request, providedKey string) bool {
+	if h.authCheck != nil {
+		return h.authCheck(r, providedKey)
+	}
+	if h.roomKey == "" {
+		return true
+	}
+	return subtle.ConstantTimeCompare([]byte(providedKey), []byte(h.roomKey)) == 1
+}
+
 func (h *CollabHub) persistLocked() {
 	if h.persistPath != "" {
 		_ = WriteDocumentFile(h.persistPath, h.records)
+	}
+	if h.backupDir != "" && len(h.records) > 0 && time.Since(h.lastAutoBackup) >= 15*time.Minute {
+		if _, err := saveAutoBackup(h.backupDir, "auto_sync", "master.xlsx", h.records); err == nil {
+			h.lastAutoBackup = time.Now()
+		}
 	}
 }
 
@@ -215,7 +293,7 @@ func (h *CollabHub) handleEvents(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	key := strings.TrimSpace(r.URL.Query().Get("key"))
 	h.mu.Lock()
-	if h.roomKey != "" && key != h.roomKey {
+	if !h.isAuthorizedLocked(r, key) {
 		h.mu.Unlock()
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
@@ -384,8 +462,8 @@ func (h *CollabHub) handleOp(w http.ResponseWriter, r *http.Request) {
 
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if h.roomKey != "" && providedKey != h.roomKey {
-		writeJSON(w, http.StatusUnauthorized, map[string]any{"ok": false, "errorCode": "UNAUTHORIZED", "message": "房间口令错误"})
+	if !h.isAuthorizedLocked(r, providedKey) {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"ok": false, "errorCode": "UNAUTHORIZED", "message": "房间口令错误或登录已过期"})
 		return
 	}
 
