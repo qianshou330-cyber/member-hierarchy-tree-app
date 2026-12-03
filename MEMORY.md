@@ -38,7 +38,7 @@
 | `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含 `TestUpdateMemberFieldLevelMerge`、`TestPublishWebUIHotReload`、`TestMultiUserSafeUndoCAS`、`TestPendingCloudEditsPersistence`、`TestProtectManualEditsOnBatchMerge`、分享链接、更新器等） |
 | `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、同构字段级 CAS 安全撤销与 `changedFields` 字段级局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 22 项全量单元测试（T01–T22，含 T21 字段级 CAS 安全撤销与 T22 `changedFields` 局部合并） |
-| `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release 并双同步 EXE 与 Web UI 至专属协同服务器 |
+| `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release，并通过仓库加密 Secrets 自动完成 EXE 推送、Linux 服务端原子升级（仅重启协同服务、严格隔离同机其他服务与数据）及分享链接 Web UI 热同步 |
 | `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态、框内直编、Tab/Enter 框内新建（V6）、长按拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/内置筛选/`Ctrl+0/1/=`/整支折叠展开（V8）、Solar 图标审计与 2× Retina 实拍门禁 |
 | `verify_v7_4_9_cloud_autosave_e2e.py` | 真双进程桌面端 + 服务端 E2E（C1–C5）：在线直编/新建/拖放自动落盘、后台表更新零覆盖、断网编辑/断网新建/断网 F2 抽屉跨重启零点击自动补推 |
 | `verify_v7_4_7_fluidity_perf.py` | 60fps 流畅度回归门禁（0 实时 SVG Filter、IME 防抖、纯滚轮上下平移 + `Ctrl+滚轮` 缩放平均 JS < 3ms） |
