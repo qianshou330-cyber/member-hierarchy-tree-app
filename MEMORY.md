@@ -6,7 +6,7 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-03（**v7.5.1 / 桌面端 v1.3.15**）
+- **最后更新**：2026-12-03（**v7.5.2 / 桌面端 v1.3.16**）
 
 ---
 
@@ -14,7 +14,7 @@
 
 本系统是一套面向多级代理/会员团队运营的 **XMind 级树状层级可视化、战力诊断与多人 50ms 实时协同系统**，支持三大运行形态：
 1. **Windows 桌面端单文件 EXE**（Go 1.24 + WebView2 / Edge App 模式，Per-Monitor V2 HiDPI 锐利渲染，内嵌前端静态资产 `desktop_exe/assets/desktop_app.html`）；
-2. **云端多人协同 Web Hub 服务端**（同一 Go 二进制 `--serve-web-hub` 模式，提供 50ms SSE 实时广播、免密编辑/只读分享链接 `/s/<token>`、后台表智能合并、版本归档与桌面端专属在线更新接口 `/api/app/*`）；
+2. **云端多人协同 Web Hub 服务端**（同一 Go 二进制 `--serve-web-hub` 模式，提供 50ms SSE 实时广播、免密编辑/只读分享链接 `/s/<token>`、后台表智能合并、版本归档、桌面端专属在线更新接口 `/api/app/publish-release` 以及 **分享链接 Web UI 零重启热更新接口 `/api/app/publish-web-ui`**）；
 3. **Google Sheets + Apps Script（V8）后端**（`apps_script/Code.gs` + `TreeApp.html` 5 页签联动工作簿与公式保护引擎）。
 
 | 仓库 | 可见性 | 职责 |
@@ -29,26 +29,27 @@
 | 路径 | 职责说明 |
 |---|---|
 | `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.15"`）、成员结构、配置结构、`PendingCloudEdit`（含 `IsNew` / `RegTime` 断网新建队列字段）、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.16"`）、成员结构、配置结构、`PendingCloudEdit`（含 `IsNew` / `RegTime` 断网新建队列字段）、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
 | `desktop_exe/storage.go` | 配置持久化、5 页签 `master.xlsx` 读写、本地历史备份扫描与 `pending_cloud_edits.json` 断网待上云队列读写 |
-| `desktop_exe/collab_hub.go` | 50ms SSE 实时协同中枢、`updateMember` / `addMember` / `deleteMember` / `restorePatch` 原子落盘、并发防覆盖锁 `protectManualEditsOnBatchMerge()`、多人安全撤销原子引擎 `applySafeUndoOpsLocked()`、免密分享链接 `/s/<token>` |
+| `desktop_exe/collab_hub.go` | 50ms SSE 实时协同中枢、支持 `changedFields` 字段级局部合并的 `updateMember` / `addMember` / `deleteMember` / `restorePatch` 原子落盘、并发防覆盖锁 `protectManualEditsOnBatchMerge()`、多人安全撤销原子引擎 `applySafeUndoOpsLocked()`、轻量系统事件广播 `BroadcastSystemEvent()`、免密分享链接 `/s/<token>` |
+| `desktop_exe/web_server.go` | 协同 Web Hub HTTP 路由、`/health`（`version`/`serverVersion`/`webUiVersion`）、桌面端归档发布 `/api/app/publish-release` 与 **分享链接 Web UI 零重启热更新 `/api/app/publish-web-ui`**（含严格零数据校验、原子落盘持久化、启动防降级与 SSE `ui_updated` 通知） |
 | `desktop_exe/updater.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护（AV 重试 + RAM 直写回退 + 原生 Go 分阶段替换）与版本归档 `/api/app/download` |
 | `desktop_exe/main.go` | 桌面端入口、Web Hub 路由注册、`/api/collab/pending-edits` 接口、Per-Monitor V2 DPI 声明 |
-| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含 `TestMultiUserSafeUndoCAS` 6 场景、`TestPendingCloudEditsPersistence`、`TestProtectManualEditsOnBatchMerge`、分享链接、更新器等） |
-| `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护与同构字段级 CAS 安全撤销） |
-| `tests/test_code_gs.mjs` | GAS V8 21 项全量单元测试（T01–T21，含 T21 字段级 CAS 安全撤销测试） |
-| `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译 Win64 EXE、生成 `SHA256SUMS.txt`、发布 GitHub Release 并推送至专属更新服务 |
-| `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态、框内直编、Tab/Enter 框内新建（V6）、长按拖拽蓝线预览与滚轮人体工学（V7）、Solar 图标审计与 2× Retina 实拍门禁 |
-| `verify_v7_4_9_cloud_autosave_e2e.py` | 真双进程桌面端 + 服务端 E2E（C1–C4）：在线直编/新建/拖放自动落盘、后台表更新零覆盖、断网编辑与断网新建树枝跨重启零点击自动补推 |
+| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含 `TestUpdateMemberFieldLevelMerge`、`TestPublishWebUIHotReload`、`TestMultiUserSafeUndoCAS`、`TestPendingCloudEditsPersistence`、`TestProtectManualEditsOnBatchMerge`、分享链接、更新器等） |
+| `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、同构字段级 CAS 安全撤销与 `changedFields` 字段级局部合并） |
+| `tests/test_code_gs.mjs` | GAS V8 22 项全量单元测试（T01–T22，含 T21 字段级 CAS 安全撤销与 T22 `changedFields` 局部合并） |
+| `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release 并双同步 EXE 与 Web UI 至专属协同服务器 |
+| `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态、框内直编、Tab/Enter 框内新建（V6）、长按拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/内置筛选/`Ctrl+0/1/=`/整支折叠展开（V8）、Solar 图标审计与 2× Retina 实拍门禁 |
+| `verify_v7_4_9_cloud_autosave_e2e.py` | 真双进程桌面端 + 服务端 E2E（C1–C5）：在线直编/新建/拖放自动落盘、后台表更新零覆盖、断网编辑/断网新建/断网 F2 抽屉跨重启零点击自动补推 |
 | `verify_v7_4_7_fluidity_perf.py` | 60fps 流畅度回归门禁（0 实时 SVG Filter、IME 防抖、纯滚轮上下平移 + `Ctrl+滚轮` 缩放平均 JS < 3ms） |
 | `verify_v7_studio_ui.py` | Spatial Studio 暗黑/亮色双主题、分层卡片、多选批处理、搜索定位、代理/地区雷达、多分辨率顶栏零重叠回归门禁 |
 | `verify_v6_3_internal_ux_icons_tour.py` | 内部极简顶栏、0 卡通 Emoji、在线同行气泡、专属服务器更新与错误恢复、历史备份零点击扫描、6 步交互引导门禁 |
-| `verify_v6_2_share_link_and_hidpi.py` | ClearType 2× HiDPI、免密协作/只读链接 50ms 双向同步、管理员一键重置踢人门禁 |
-| `verify_v3_collab_and_ux.py` | 零数据欢迎页、纯滚轮平移 + `Ctrl+滚轮` 1.5%–800% 全景 LOD、Backspace 级联删+Undo、双窗口并发字段级 CAS 安全撤销（T4E-U1/U2/U3）、跨重启零丢失门禁 |
+| `verify_v6_2_share_link_and_hidpi.py` | ClearType 2× HiDPI、免密协作/只读链接 50ms 双向同步、管理员一键重置踢人、在线同事点击定位（S5A）与 `POST /api/app/publish-web-ui` 分享链接 Web UI 零重启热同步（S5B）门禁 |
+| `verify_v3_collab_and_ux.py` | 零数据欢迎页、纯滚轮平移 + `Ctrl+滚轮` 1.5%–800% 全景 LOD、Backspace 级联删+Undo、双窗口字段级 CAS 安全撤销（T4E-U1/U2/U3）、F2 抽屉并发异字段合并与拖放中 SSE 延后渲染（T4F）、跨重启零丢失门禁 |
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.1 / v1.3.15）
+## 三、版本演进里程碑（v1.0 → v7.5.2 / v1.3.16）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并（备注去重追加、预合并备份、并发预拉取、IP 重试）；分层卡片显示注册日期（7 天翠绿高亮）与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -57,26 +58,24 @@
 - **v1.3.12（v7.4.8 清爽树枝极简态）**：默认灰白 `#f3f4f6` 画布 +「清爽树枝」极简展开态、纯黑精确金额、矢量团队长奖章、翡翠绿直角圆角折线、智能鲜红备注（短备注同行 / >12 字自动折 2 行）+ 红底白字警示块、双击树枝无弹窗直编 + 61 枚 Solar Bold Duotone 矢量图标统一。
 - **v1.3.13（v7.4.9 真 XMind 框内全字段直编 + 四重防覆盖上云）**：双击树枝在蓝框/红框内部原地编辑全字段（彻底去除外飘白框与黑色提示条）、内嵌一键标红圆点、打字实时撑宽自动右推 `-N` 圆标与右侧下级零重叠；建立「在线原子上云 + 断网 `pending_cloud_edits.json` 持久化补推 + 服务端互斥锁 `protectManualEditsOnBatchMerge` + 升级前自动落盘」四重防覆盖护盾。
 - **v1.3.14（v7.5.0 纯 XMind 极速建树 + 拖拽实时蓝线预览 + 滚轮人体工学）**：全 4 种视图统一取消顶部 `#tab-quick-bar`，按 `Tab`/`Enter` 直接在新树枝蓝框内原地打字并双栖解析纯文字/标准会员；左键长按拖拽 1:1 XMind 实时蓝线目标预览与循环红框拦截；单独鼠标滚轮上下平移、`Ctrl/Cmd + 滚轮` 缩放（1.5%–800%）。
-- **v1.3.15（v7.5.1 多人并发字段级 CAS 安全撤销/重做）**：
-  1. **只撤回本人错误字段，绝不误伤同事数据**：前端 `diffAffectedRecords()` 改为字段级变更记录（`update_fields` / `delete_created` / `restore_deleted`），并采用调用前作用域快照 diff，彻底消除并发同事 SSE 混入与自发 SSE 回声竞态；
-  2. **三端同构字段级 CAS（Compare-And-Swap）+ 活子节点守护**：Go 协同服务端（`applySafeUndoOpsLocked()` 互斥锁原子执行）、GAS V8（`withScriptLock_` 下同构执行）与前端预合并（双层向后兼容旧版服务端）全部支持：
-     - **同节点异字段互不干扰**：我改了备注、同事改了同一节点的姓名与充值 → 我按 `Ctrl+Z` 只回退我的备注，同事的姓名与充值 100% 保留；
-     - **同节点同字段 CAS 保护**：我写完备注后同事覆盖更新了更新版本 → 我按 `Ctrl+Z` 时校验失败自动跳过，弹出清晰中文提示「未覆盖同事数据」，绝不把同事的新内容倒退覆盖；
-     - **同事挂接下级 / 修改资料阻删守护**：我新建了节点、同事已在其下挂载下级或修改资料 → 我按 `Ctrl+Z` 时自动阻止删除，防止同事下级断链或丢失；
-     - **环路拦截 + 对称重做栈**：回退移动若与同事新层级成环自动拦截；仅将实际生效的 `appliedOps` 取反压入重做栈，无改动时返回 `noop: true` 不递增服务端版本号。
+- **v1.3.15（v7.5.1 多人并发字段级 CAS 安全撤销/重做）**：三端同构字段级 CAS + 活子节点阻删守护 + 调用前作用域快照 diff，按 `Ctrl+Z` 只撤回本人做错的字段，绝不误伤或覆盖同事数据。
+- **v1.3.16（v7.5.2 分享链接永久自动热同步 + 并发体验加固 + XMind 高频提效）**：
+  1. **分享链接界面永久免重启自动同步**：服务端新增 `POST /api/app/publish-web-ui`（严格校验零数据 HTML 与 SHA-256、原子落盘持久化、内存热切换并防旧文件降级），发布后通过 SSE `ui_updated` 向已打开的分享链接网页弹出无打扰顶部提示条，一键平滑刷新且保留登录会话；CI 同步产出 Win64 EXE、Linux 服务端二进制与零数据 Web UI 三产物并自动双推送，彻底根治分享链接界面落后于 EXE 的问题；
+  2. **3 项零感知并发协作加固（A1–A3）**：Go/GAS/前端三端实现 `updateMember` `changedFields` 同节点字段级局部合并（F2 抽屉/直编互不覆盖同事同节点其他字段）；拖放与直编期间远端 SSE 零打断（拖放延后渲染 + 保留光标 + `Esc` 取消拖放零吞点击修复）；F2 抽屉与右键批处理全覆盖断网排队自动补推；清爽树枝在线同事微徽章与顶栏在线列表一键点击定位；
+  3. **5 项高频 XMind 快捷操作（B1–B5）**：自由文字 `待补号_xxx` 分支双击填 11 位真实手机号自动原子转正并迁移全部直推下级（支持 `Ctrl+Z`/`Ctrl+Y`）；选中 `Ctrl+C`/右键复制手机号；`Alt+R`/右键一键切换红标警示与内置「全部红标警示 / 待补手机号自由树枝」筛选器；`Ctrl+0`/`Ctrl+1`/`Ctrl+=`/`Ctrl+-` 缩放与右键递归展开/折叠整支子树；2.5 秒同同事协同 Toast 合并降噪与 0 卡通 Emoji 清扫。
 
 ---
 
 ## 四、不可违背的工程红线与设计规范
 
 1. **零隐私与零凭证提交红线**：
-   - `desktop_exe/assets/desktop_app.html` 在 Git 提交中必须保持 **零数据态**（`python3 build_frontend.py` 默认 `zero_data=True`，即 `window.__INITIAL_COMPACT__ = [];`）；仅在私有 Win64 CI 发布流程中显式传 `zero_data_desktop=False`。
+   - `desktop_exe/assets/desktop_app.html` 在 Git 提交中必须保持 **零数据态**（`python3 build_frontend.py` 默认 `zero_data=True`，即 `window.__INITIAL_COMPACT__ = [];`）；仅在私有 Win64 CI 发布流程中显式传 `zero_data_desktop=False`；通过 `/api/app/publish-web-ui` 发布的 Web UI 同样强制校验 `window.__INITIAL_COMPACT__ = [];`。
    - 公开仓库 `member-hierarchy-tree-app` 及其 `MEMORY.md` 严禁出现任何客户真实数据、私服 IP/端口、Sheet ID、房间密钥或 Token。
 2. **视觉与性能硬规范**：
-   - 顶部工具栏、侧栏、小地图、弹窗、引导与撤销提示等 UI Chrome 保持 **61/61 Solar Bold Duotone SVG 矢量图标，0 卡通 Emoji**。
+   - 顶部工具栏、侧栏、小地图、弹窗、引导、撤销提示与协同 Toast 等 UI Chrome 保持 **61/61 Solar Bold Duotone SVG 矢量图标，0 卡通 Emoji**（仅保留语义地区锁图标 `📌`）。
    - 实时画布 SVG 保持 **0 个 `[filter]` 高斯模糊元素**（60fps 流畅缩放/平移保障），字体保持 `text-rendering: auto` 以适配 Windows ClearType HiDPI 锐度。
-3. **四重数据安全、零覆盖护盾与多人安全撤销**：
-   - 所有人工编辑（框内直改、框内新建、拖拽换上级、F2 抽屉、右键批处理）在线必须原子落盘服务端，断网必须写入 `pending_cloud_edits.json`（含 `isNew` / `regTime`），联网或软件升级重启后在 Pass 0 自动字段级合并补推，且处理 `待补号_xxx` 多端冲突自动重号与子级 `parent` 同步重映射。
+3. **四重数据安全、零覆盖护盾与多人安全协作**：
+   - 所有人工编辑（框内直改、框内新建、拖拽换上级、F2 抽屉、右键批处理、占位号转正）在线必须原子落盘服务端（且更新走 `changedFields` 字段级局部合并），断网必须写入 `pending_cloud_edits.json`（含 `isNew` / `regTime`），联网或软件升级重启后在 Pass 0 自动字段级合并补推。
    - 后台表导入与服务端并发合并绝不可覆盖人工 `📌` 锁地区、姓名、红标/彩色标签、人工备注及自由文字分支。
    - 多人协同下的撤销/重做必须严格遵循 **字段级 CAS + 活子节点守护 + 服务端原子终裁**，严禁使用整行快照直接覆盖他人数据。
 4. **跨会话记忆强制规范**：
@@ -90,26 +89,26 @@
 # 1. 重建前端三件套（保持 desktop_app.html 为 zero_data=True）
 python3 build_frontend.py
 
-# 2. Go 桌面端与协同服务端单元测试（含 TestMultiUserSafeUndoCAS）
+# 2. Go 桌面端与协同服务端单元测试（含字段级合并、Web UI 热更新与 CAS 安全撤销）
 (cd desktop_exe && go test -count=1 ./...)
 
-# 3. Google Apps Script V8 21 项引擎测试（含 T21 字段级 CAS 安全撤销）
+# 3. Google Apps Script V8 22 项引擎测试（含 T21 CAS 安全撤销与 T22 字段级局部合并）
 node tests/test_code_gs.mjs
 
 # 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能回归门禁
+python3 verify_v6_2_share_link_and_hidpi.py
+python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_8_clean_branch.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 python3 verify_v7_4_7_fluidity_perf.py
 python3 verify_v7_studio_ui.py
 python3 verify_v6_3_internal_ux_icons_tour.py
-python3 verify_v6_2_share_link_and_hidpi.py
-python3 verify_v3_collab_and_ux.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.15" -o /tmp/member-hierarchy-server-v1315 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.16" -o /tmp/member-hierarchy-server-v1316 .)
 
-# 6. 私有主仓打 Tag 触发 GitHub Actions Win64 EXE 构建与自动同步
-git tag -a v1.3.15 -m "Release v1.3.15 (v7.5.1)"
+# 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动双同步
+git tag -a v1.3.16 -m "Release v1.3.16 (v7.5.2)"
 git push origin main --follow-tags
 ```
 
@@ -118,8 +117,8 @@ git push origin main --follow-tags
 ## 六、已验证用户核心交互偏好（请持续遵守）
 
 - **清爽树枝极简默认**：默认亮灰白 `#f3f4f6` 画布 + 全展开树枝态，精确金额展示（不缩写成 `万`），无多余花哨卡片外壳。
-- **纯 XMind 零打断直编体验**：双击树枝原地编辑、按 `Tab`（下级）/ `Enter`（同级）在新建树枝蓝框内原地打字、绝不弹出独立的 `#tab-quick-bar` 表单卡片或黑色浮动提示条，一键标红圆点精致缩在框内最右端。
-- **拖拽所见即所得**：左键长按树枝拖动时，必须有清晰的 XMind 实线蓝色直角折线、目标父框高亮与悬浮蓝卡，一眼看清松开后会挂在谁的下级。
-- **滚轮习惯**：单独鼠标滚轮上下滚动页面，`Ctrl + 滚轮` 放大缩小画布。
-- **防覆盖、自动保存与多人安全撤回**：编辑完/新建完/拖放完必须自动保存到公司服务器，下次更新软件或导入后台表绝不能覆盖已改好的内容；按 `Ctrl+Z` 撤回时必须只撤回本人做错的字段，绝不覆盖或破坏同事同步的数据。
+- **纯 XMind 零打断直编体验**：双击树枝原地编辑、按 `Tab`（下级）/ `Enter`（同级）在新建树枝蓝框内原地打字、绝不弹出独立的 `#tab-quick-bar` 表单卡片或黑色浮动提示条，一键标红圆点精致缩在框内最右端；自由文字分支补录手机号时自动转正并保留全部下级。
+- **拖拽所见即所得**：左键长按树枝拖动时，必须有清晰的 XMind 实线蓝色直角折线、目标父框高亮与悬浮蓝卡，一眼看清松开后会挂在谁的下级，且拖放过程中不被同事远端更新打断。
+- **滚轮与快捷键习惯**：单独鼠标滚轮上下滚动页面，`Ctrl + 滚轮` 放大缩小画布；支持 `Ctrl+C` 复制手机号、`Alt+R` 标红切换、`Ctrl+0/1/=/−` 缩放。
+- **防覆盖、自动保存、多人安全撤回与分享链接同步**：编辑完/新建完/拖放完必须自动保存到服务器，下次更新软件或导入后台表绝不覆盖已改内容；按 `Ctrl+Z` 撤回只撤回本人错误字段绝不伤及同事数据；EXE 发版更新后分享链接网页端须自动同步最新版界面。
 - **公开记忆持续同步**：每次更新完毕后，将最新脱敏记忆上传到公开仓库 `qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md` 并向用户附上链接地址。
