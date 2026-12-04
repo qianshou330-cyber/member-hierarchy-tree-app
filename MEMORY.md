@@ -6,7 +6,7 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-03（**v7.5.4 / 桌面端 v1.3.18**）
+- **最后更新**：2026-12-04（**v7.5.5 / 桌面端 v1.3.19**）
 
 ---
 
@@ -29,8 +29,9 @@
 | 路径 | 职责说明 |
 |---|---|
 | `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.18"`）、成员结构、配置结构、`PendingCloudEdit`（含 `IsNew` / `RegTime` 断网新建队列字段）、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
-| `desktop_exe/storage.go` | 配置持久化、5 页签 `master.xlsx` 读写、本地历史备份扫描与 `pending_cloud_edits.json` 断网待上云队列读写 |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.19"`）、成员结构、配置结构、`PendingCloudEdit`（含 `IsNew` / `RegTime` 断网新建队列字段）、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
+| `desktop_exe/xlsx_io.go` | 5 页签 `master.xlsx` 读写与后台表导入列映射（兼容「最近登录时间」与「最后登录时间」双表头） |
+| `desktop_exe/storage.go` | 配置持久化、本地历史备份扫描与 `pending_cloud_edits.json` 断网待上云队列读写 |
 | `desktop_exe/collab_hub.go` | 50ms SSE 实时协同中枢、支持 `changedFields` 字段级局部合并的 `updateMember` / `addMember` / `deleteMember` / `restorePatch` 原子落盘、并发防覆盖锁 `protectManualEditsOnBatchMerge()`、多人安全撤销原子引擎 `applySafeUndoOpsLocked()`、轻量系统事件广播 `BroadcastSystemEvent()`、免密分享链接 `/s/<token>` |
 | `desktop_exe/web_server.go` | 协同 Web Hub HTTP 路由、`/health`（`version`/`serverVersion`/`webUiVersion`）、桌面端归档发布 `/api/app/publish-release` 与 **分享链接 Web UI 零重启热更新 `/api/app/publish-web-ui`**（含严格零数据校验、原子落盘持久化、启动防降级与 SSE `ui_updated` 通知） |
 | `desktop_exe/updater.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护（AV 重试 + RAM 直写回退 + 原生 Go 分阶段替换）与版本归档 `/api/app/download` |
@@ -39,17 +40,17 @@
 | `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、同构字段级 CAS 安全撤销与 `changedFields` 字段级局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 22 项全量单元测试（T01–T22，含 T21 字段级 CAS 安全撤销与 T22 `changedFields` 局部合并） |
 | `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release，并通过仓库加密 Secrets 自动完成 EXE 推送、Linux 服务端原子升级（仅重启协同服务、严格隔离同机其他服务与数据）及分享链接 Web UI 热同步 |
-| `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态（含左侧控制台默认收起）、XMind 明黄搜索高亮（V5A）、框内直编、Tab/Enter 框内新建（V6）、长按拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/缩放与整支折叠（V8A–C）、红标选中外圈电光蓝亮环（V8D）、微信/IM 多行备注智能粘贴补录+原子撤销（V8E）、175% 缩放点击 `-N`/`+N` 零跳屏视角锚定（V8F）、Solar 图标审计与 2× Retina 实拍门禁 |
+| `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态（含左侧控制台默认收起）、XMind 明黄搜索高亮（V5A）、框内直编、Tab/Enter 框内新建（V6）、长按拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/缩放与整支折叠（V8A–C）、红标选中外圈电光蓝亮环（V8D）、微信/IM 多行备注智能粘贴补录+原子撤销（V8E）、高倍缩放点击 `− ↔ +N` 左端锚定零跳屏（V8F）、默认自动隐藏 >30 天非活跃会员全链路口径隔离/虚线桥接/`+N` 团队有充值药丸/搜索一键显露（V8G）、Solar 图标审计与 2× Retina 实拍门禁 |
 | `verify_v7_4_9_cloud_autosave_e2e.py` | 真双进程桌面端 + 服务端 E2E（C1–C5）：在线直编/新建/拖放自动落盘、后台表更新零覆盖、断网编辑/断网新建/断网 F2 抽屉跨重启零点击自动补推 |
 | `verify_v7_4_7_fluidity_perf.py` | 60fps 流畅度回归门禁（0 实时 SVG Filter、IME 防抖、纯滚轮上下平移 + `Ctrl+滚轮` 缩放平均 JS < 3ms） |
-| `verify_v7_studio_ui.py` | Spatial Studio 暗黑/亮色双主题、默认收起控制台、分层卡片、多选批处理、搜索定位、代理/地区雷达、多分辨率顶栏零重叠回归门禁 |
+| `verify_v7_studio_ui.py` | Spatial Studio 暗黑/亮色双主题、默认收起控制台、默认自动隐藏 >30 天、分层卡片、多选批处理、搜索定位、代理/地区雷达、多分辨率顶栏零重叠回归门禁 |
 | `verify_v6_3_internal_ux_icons_tour.py` | 内部极简顶栏、0 卡通 Emoji、在线同行气泡、专属服务器更新与错误恢复、历史备份零点击扫描、6 步交互引导门禁 |
 | `verify_v6_2_share_link_and_hidpi.py` | ClearType 2× HiDPI、免密协作/只读链接 50ms 双向同步、管理员一键重置踢人、在线同事点击定位（S5A）与 `POST /api/app/publish-web-ui` 分享链接 Web UI 零重启热同步（S5B）门禁 |
-| `verify_v3_collab_and_ux.py` | 零数据欢迎页、纯滚轮平移 + `Ctrl+滚轮` 1.5%–800% 全景 LOD、Backspace 级联删+Undo、双窗口字段级 CAS 安全撤销（T4E-U1/U2/U3）、F2 抽屉并发异字段合并与拖放中 SSE 延后渲染（T4F）、跨重启零丢失门禁 |
+| `verify_v3_collab_and_ux.py` | 零数据欢迎页、默认自动隐藏 >30 天校验、纯滚轮平移 + `Ctrl+滚轮` 1.5%–800% 全景 LOD、Backspace 级联删+Undo、双窗口字段级 CAS 安全撤销（T4E-U1/U2/U3）、F2 抽屉并发异字段合并与拖放中 SSE 延后渲染（T4F）、跨重启零丢失门禁 |
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.4 / v1.3.18）
+## 三、版本演进里程碑（v1.0 → v7.5.5 / v1.3.19）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并（备注去重追加、预合并备份、并发预拉取、IP 重试）；分层卡片显示注册日期（7 天翠绿高亮）与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -61,9 +62,11 @@
 - **v1.3.15（v7.5.1 多人并发字段级 CAS 安全撤销/重做）**：三端同构字段级 CAS + 活子节点阻删守护 + 调用前作用域快照 diff，按 `Ctrl+Z` 只撤回本人做错的字段，绝不误伤或覆盖同事数据。
 - **v1.3.16（v7.5.2 分享链接永久自动热同步 + 并发体验加固 + XMind 高频提效）**：服务端 `POST /api/app/publish-web-ui` 零重启热加载与 SSE 平滑更新条、CI 三产物自动同步、同节点 `changedFields` 局部合并（A1）、拖放与直编期间远端 SSE 零打断（A2）、抽屉/批处理离线排队与同事一键定位（A3）、自由文字占位号转正/`Ctrl+C`/`Alt+R`/内置筛选/`Ctrl+0/1/=`/整支折叠展开/Toast 合并降噪（B1–B5）。
 - **v1.3.17（v7.5.3 红标外圈亮环 + 控制台默认收起 + 微信多行备注智能补录 + XMind 明黄搜索高亮）**：红标选中纯红底白字+外圈电光蓝亮环、左侧控制台默认收起为左上角药丸、内置双引擎微信/IM 多行客户备注智能粘贴补录器、清爽树枝 XMind 明黄搜索高亮。
-- **v1.3.18（v7.5.4 折叠/展开树枝视角锚定，点击 `-N`/`+N` 原地收拢零跳屏）**：
-  - 在 `renderTreeSvg(recomputeLayout, opts)` 中新增 `findLayoutNode()` 与 `getLayoutNodeAnchorPoint()`，重算布局后、视口裁剪与 SVG DOM 重绘**之前**对 `state.viewport.tx / ty` 执行精确反向锚定补偿（`tx -= dx * scale`, `ty -= dy * scale`）；
-  - 统一覆盖成员 `-N`/`+N` 圆标点击、L0 代理线 `-`/`+` 圆标与折叠卡片点击、右键「折叠/展开下级」与「折叠/展开整支全部下级」、键盘 `Space` / `ArrowRight` 全部 7 个入口及 4 种显示模式，任意缩放倍数下点击折叠/展开均以 `0px` 屏幕漂移原地完成、绝不跳往无关树枝。
+- **v1.3.18（v7.5.4 折叠/展开树枝视角锚定）**：全 7 入口与 4 种视图单帧相机反向补偿，任意高倍缩放点击折叠/展开均以 `0px` 屏幕漂移原地完成、绝不跳往无关树枝。
+- **v1.3.19（v7.5.5 折叠药丸改显团队有充值人数 + 默认自动隐藏 >30 天未登录会员并排除所有统计）**：
+  - **折叠药丸显示下级团队有充值记录人数（`+N`）与极简 `−` 展开圆标**：展开态统一显示极简 `17×17` `−` 圆标；折叠态显示自适应宽度药丸 **`+N`**（严格统计整个下级团队不含本人有充值记录人数，L0 代理线统计整线有充值人数；`>0` 为翡翠绿 `#059669`/`#10b981`，`+0` 为冷静石板灰 `#64748b`/`#475569`，悬停自带完整人数明细 `<title>`）；清爽树枝采用左端圆心锁定（`expX + 8.5`），`− ↔ +N` 宽度变化时文字与锚点 `0.00px` 零抖动；
+  - **默认自动隐藏最后登录 >30 天非活跃会员并彻底排除所有树状图统计**：每次启动/刷新强制默认开启（`hideInactive30d = true`，非破坏性不删原始数据），底栏提供常驻一键切换药丸（同步左侧控制台复选框，不持久化临时关闭状态）；通过 `computeThreeLens()` 浅拷贝活跃投影将 >30 天会员彻底排除出树状图、KPI、`+N`、当日 TOP 3、雷达、大纲、小地图、筛选、多选含下级与 PNG 导出（自由文字占位分支永不隐藏；Go 导入端同步兼容「最近登录时间」与「最后登录时间」双表头）；
+  - **跨失联上级虚线无损桥接 & 搜索一键显露**：活跃下级的直属上级若因 >30 天被隐藏，自动在同条代理线内向上虚线桥接（`stroke-dasharray="4,3"`）至最近活跃祖先或 L0 根，同时在 `F2` 抽屉中保留原始表格直属上级；搜索命中被隐藏会员时下拉列表底部自动提供一键显露并直达定位按钮。
 
 ---
 
@@ -73,12 +76,13 @@
    - `desktop_exe/assets/desktop_app.html` 在 Git 提交中必须保持 **零数据态**（`python3 build_frontend.py` 默认 `zero_data=True`，即 `window.__INITIAL_COMPACT__ = [];`）；仅在私有 Win64 CI 发布流程中显式传 `zero_data_desktop=False`；通过 `/api/app/publish-web-ui` 发布的 Web UI 同样强制校验 `window.__INITIAL_COMPACT__ = [];`。
    - 公开仓库 `member-hierarchy-tree-app` 及其 `MEMORY.md` 严禁出现任何客户真实数据、私服 IP/端口、Sheet ID、房间密钥或 Token。
 2. **视觉与性能硬规范**：
-   - 顶部工具栏、侧栏、小地图、弹窗、引导、撤销提示与协同 Toast 等 UI Chrome 保持 **61/61 Solar Bold Duotone SVG 矢量图标，0 卡通 Emoji**（仅保留语义地区锁图标 `📌`）。
+   - 顶部工具栏、侧栏、底栏、小地图、弹窗、引导、撤销提示与协同 Toast 等 UI Chrome 保持 **61/61 Solar Bold Duotone SVG 矢量图标，0 卡通 Emoji**（仅保留语义地区锁图标 `📌`）。
    - 实时画布 SVG 保持 **0 个 `[filter]` 高斯模糊元素**（60fps 流畅缩放/平移保障），字体保持 `text-rendering: auto` 以适配 Windows ClearType HiDPI 锐度。
 3. **四重数据安全、零覆盖护盾与多人安全协作**：
    - 所有人工编辑（框内直改、框内新建、拖拽换上级、F2 抽屉、右键批处理、批量补录、占位号转正）在线必须原子落盘服务端（且更新走 `changedFields` 字段级局部合并），断网必须写入 `pending_cloud_edits.json`（含 `isNew` / `regTime`），联网或软件升级重启后在 Pass 0 自动字段级合并补推。
    - 后台表导入与服务端并发合并绝不可覆盖人工 `📌` 锁地区、姓名、红标/彩色标签、人工备注及自由文字分支。
    - 多人协同下的撤销/重做必须严格遵循 **字段级 CAS + 活子节点守护 + 服务端原子终裁**，严禁使用整行快照直接覆盖他人数据。
+   - 默认自动隐藏 >30 天非活跃会员必须严格保持**纯视图投影（非破坏性）**：绝不可修改或删除原始表格数据，桥接虚线节点的编辑抽屉必须保留其原始直属上级。
 4. **跨会话记忆强制规范**：
    - 每次任务开始前读取 `MEMORY.md`；每次更新发版后同步刷新私有与公开 `MEMORY.md`、执行零隐私扫描并推送至公开仓库，同时向用户提供公开记忆链接。
 
@@ -106,10 +110,10 @@ python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.18" -o /tmp/member-hierarchy-server-v1318 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.19" -o /tmp/member-hierarchy-server-v1319 .)
 
 # 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.18 -m "Release v1.3.18 (v7.5.4)"
+git tag -a v1.3.19 -m "Release v1.3.19 (v7.5.5)"
 git push origin main --follow-tags
 ```
 
@@ -117,9 +121,10 @@ git push origin main --follow-tags
 
 ## 六、已验证用户核心交互偏好（请持续遵守）
 
+- **默认聚焦活跃战力 + 零数据破坏**：每次启动/刷新自动隐藏最后登录超过 30 天的非活跃会员，并彻底将其排除出树状图节点与所有统计口径（底栏一键可随时临时查看全表、不持久化关闭状态；跨失联上级的活跃下级虚线无损桥接不断链；搜索命中隐藏人员可一键显露直达）。
+- **折叠一眼看清团队有充值人数**：分支展开态仅留克制极简的 `−` 圆标，折叠收拢态药丸直观显示整个下级团队（不含本人）的有充值记录人数 `+N`（翡翠绿有充值 / 石板灰 `+0`），且点击 `− ↔ +N` 时以左端圆心锁死原地收拢展开、任意高倍缩放均零跳屏零抖动。
 - **清爽树枝极简默认 + 控制台默认收起**：默认亮灰白 `#f3f4f6` 画布 + 全展开树枝态 + 左侧控制台默认收起为左上角小药丸，精确金额展示（不缩写成 `万`），无多余花哨卡片外壳。
 - **清晰克制的视觉高亮**：红标警示节点在全选/选中/筛选时保持纯红底白字，仅在外圈绘制电光蓝发光轮廓环（不要把红底冲淡成浅蓝）；清爽树枝搜索命中采用 XMind 风格明黄底 `#fef08a` + 粗金橙边框 `#f59e0b` + 纯黑清晰文字（不要右侧多余「命中」胶囊）。
-- **原地锚定零跳屏折叠/展开**：无论在 100% 还是高倍缩放（如 175%）下，点击分支 `-N`/`+N`、顶层代理线 `-`/`+`、右键整支折叠展开或按 `Space` 时，必须保持被操作节点与圆标钉在原屏幕位置不漂移，下级就在当前画面中原地收拢/展开，绝不可失焦跳往其他树枝。
 - **纯 XMind 零打断直编体验**：双击树枝原地编辑、按 `Tab`（下级）/ `Enter`（同级）在新建树枝蓝框内原地打字、绝不弹出独立的 `#tab-quick-bar` 表单卡片或黑色浮动提示条，一键标红圆点精致缩在框内最右端；自由文字分支补录手机号时自动转正并保留全部下级。
 - **一键粘贴微信备注智能补录**：在软件内直接整段粘贴微信/IM 多行客户备注（前号=本人、后号=推荐人），默认智能精简备注、含「退」自动标红、微信姓名与真实地区优先（同省保留原城市）、自动拦截同号与残缺号、支持 ≥7 位截断号唯一匹配与单步 `Ctrl+Z` 整批撤销。
 - **拖拽所见即所得**：左键长按树枝拖动时，必须有清晰的 XMind 实线蓝色直角折线、目标父框高亮与悬浮蓝卡，一眼看清松开后会挂在谁的下级，且拖放过程中不被同事远端更新打断。
