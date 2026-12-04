@@ -6,7 +6,7 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-03（**v7.5.3 / 桌面端 v1.3.17**）
+- **最后更新**：2026-12-03（**v7.5.4 / 桌面端 v1.3.18**）
 
 ---
 
@@ -29,7 +29,7 @@
 | 路径 | 职责说明 |
 |---|---|
 | `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.17"`）、成员结构、配置结构、`PendingCloudEdit`（含 `IsNew` / `RegTime` 断网新建队列字段）、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.18"`）、成员结构、配置结构、`PendingCloudEdit`（含 `IsNew` / `RegTime` 断网新建队列字段）、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
 | `desktop_exe/storage.go` | 配置持久化、5 页签 `master.xlsx` 读写、本地历史备份扫描与 `pending_cloud_edits.json` 断网待上云队列读写 |
 | `desktop_exe/collab_hub.go` | 50ms SSE 实时协同中枢、支持 `changedFields` 字段级局部合并的 `updateMember` / `addMember` / `deleteMember` / `restorePatch` 原子落盘、并发防覆盖锁 `protectManualEditsOnBatchMerge()`、多人安全撤销原子引擎 `applySafeUndoOpsLocked()`、轻量系统事件广播 `BroadcastSystemEvent()`、免密分享链接 `/s/<token>` |
 | `desktop_exe/web_server.go` | 协同 Web Hub HTTP 路由、`/health`（`version`/`serverVersion`/`webUiVersion`）、桌面端归档发布 `/api/app/publish-release` 与 **分享链接 Web UI 零重启热更新 `/api/app/publish-web-ui`**（含严格零数据校验、原子落盘持久化、启动防降级与 SSE `ui_updated` 通知） |
@@ -39,7 +39,7 @@
 | `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、同构字段级 CAS 安全撤销与 `changedFields` 字段级局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 22 项全量单元测试（T01–T22，含 T21 字段级 CAS 安全撤销与 T22 `changedFields` 局部合并） |
 | `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release，并通过仓库加密 Secrets 自动完成 EXE 推送、Linux 服务端原子升级（仅重启协同服务、严格隔离同机其他服务与数据）及分享链接 Web UI 热同步 |
-| `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态（含左侧控制台默认收起）、XMind 明黄搜索高亮（V5A）、框内直编、Tab/Enter 框内新建（V6）、长按拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/缩放与整支折叠（V8A–C）、红标选中外圈电光蓝亮环（V8D）、微信/IM 多行备注智能粘贴补录+原子撤销（V8E）、Solar 图标审计与 2× Retina 实拍门禁 |
+| `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态（含左侧控制台默认收起）、XMind 明黄搜索高亮（V5A）、框内直编、Tab/Enter 框内新建（V6）、长按拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/缩放与整支折叠（V8A–C）、红标选中外圈电光蓝亮环（V8D）、微信/IM 多行备注智能粘贴补录+原子撤销（V8E）、175% 缩放点击 `-N`/`+N` 零跳屏视角锚定（V8F）、Solar 图标审计与 2× Retina 实拍门禁 |
 | `verify_v7_4_9_cloud_autosave_e2e.py` | 真双进程桌面端 + 服务端 E2E（C1–C5）：在线直编/新建/拖放自动落盘、后台表更新零覆盖、断网编辑/断网新建/断网 F2 抽屉跨重启零点击自动补推 |
 | `verify_v7_4_7_fluidity_perf.py` | 60fps 流畅度回归门禁（0 实时 SVG Filter、IME 防抖、纯滚轮上下平移 + `Ctrl+滚轮` 缩放平均 JS < 3ms） |
 | `verify_v7_studio_ui.py` | Spatial Studio 暗黑/亮色双主题、默认收起控制台、分层卡片、多选批处理、搜索定位、代理/地区雷达、多分辨率顶栏零重叠回归门禁 |
@@ -49,7 +49,7 @@
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.3 / v1.3.17）
+## 三、版本演进里程碑（v1.0 → v7.5.4 / v1.3.18）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并（备注去重追加、预合并备份、并发预拉取、IP 重试）；分层卡片显示注册日期（7 天翠绿高亮）与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -60,11 +60,10 @@
 - **v1.3.14（v7.5.0 纯 XMind 极速建树 + 拖拽实时蓝线预览 + 滚轮人体工学）**：全 4 种视图统一取消顶部 `#tab-quick-bar`，按 `Tab`/`Enter` 直接在新树枝蓝框内原地打字并双栖解析纯文字/标准会员；左键长按拖拽 1:1 XMind 实时蓝线目标预览与循环红框拦截；单独鼠标滚轮上下平移、`Ctrl/Cmd + 滚轮` 缩放（1.5%–800%）。
 - **v1.3.15（v7.5.1 多人并发字段级 CAS 安全撤销/重做）**：三端同构字段级 CAS + 活子节点阻删守护 + 调用前作用域快照 diff，按 `Ctrl+Z` 只撤回本人做错的字段，绝不误伤或覆盖同事数据。
 - **v1.3.16（v7.5.2 分享链接永久自动热同步 + 并发体验加固 + XMind 高频提效）**：服务端 `POST /api/app/publish-web-ui` 零重启热加载与 SSE 平滑更新条、CI 三产物自动同步、同节点 `changedFields` 局部合并（A1）、拖放与直编期间远端 SSE 零打断（A2）、抽屉/批处理离线排队与同事一键定位（A3）、自由文字占位号转正/`Ctrl+C`/`Alt+R`/内置筛选/`Ctrl+0/1/=`/整支折叠展开/Toast 合并降噪（B1–B5）。
-- **v1.3.17（v7.5.3 红标外圈亮环 + 控制台默认收起 + 微信多行备注智能补录 + XMind 明黄搜索高亮）**：
-  1. **红标选中外圈亮环**：清爽树枝标红节点在选中/多选/框选/「全部红标警示」筛选时保持饱和红底（`#ef4444` / `#dc2626`）+ 纯白粗字 `#ffffff`，不再被淡蓝渐变冲淡，外侧隔 ~1.5px 绘制零滤镜双层电光蓝发光外环并右移 `-N` 圆标防重叠；同步解决筛选横幅与多选工具条共显时的纵向防重叠；
-  2. **左侧控制台默认收起**：每次启动/刷新均默认收起为左上角暖白陶瓷 `[控制台]` 药丸，最大化全宽树状画布；
-  3. **内置微信/IM 多行客户备注智能粘贴补录器**：升级 `#batch-profile-modal`（顶栏 `···`、空白右键与控制台三入口直达），双引擎自动兼容 Excel/CSV 与多行微信/IM 客户备注（按「前号=本人、后号=推荐人」拆解姓名/标准年龄/地区/精简备注；默认开启姓名微信优先覆盖、锁定真实地区且同省保原城市、含「退」自动标红警示；支持保留原文切换、同号红色拦截、≥7 位截断号唯一前缀自动匹配、可选自动挂入缺失成员、无损保留历史手写备注、离线排队补推与单步 `Ctrl+Z` 整批安全撤回）；
-  4. **清爽树枝 XMind 明黄搜索高亮**：当前搜索命中改为明黄底 `#fef08a` + 粗金橙边框 `#f59e0b` + 纯黑字 `#111827` + 柔和金黄无滤镜外光晕，其余命中为浅柠檬黄 `#fef9c3` + `#fcd34d`，并去除右侧多余橙色「命中」胶囊。
+- **v1.3.17（v7.5.3 红标外圈亮环 + 控制台默认收起 + 微信多行备注智能补录 + XMind 明黄搜索高亮）**：红标选中纯红底白字+外圈电光蓝亮环、左侧控制台默认收起为左上角药丸、内置双引擎微信/IM 多行客户备注智能粘贴补录器、清爽树枝 XMind 明黄搜索高亮。
+- **v1.3.18（v7.5.4 折叠/展开树枝视角锚定，点击 `-N`/`+N` 原地收拢零跳屏）**：
+  - 在 `renderTreeSvg(recomputeLayout, opts)` 中新增 `findLayoutNode()` 与 `getLayoutNodeAnchorPoint()`，重算布局后、视口裁剪与 SVG DOM 重绘**之前**对 `state.viewport.tx / ty` 执行精确反向锚定补偿（`tx -= dx * scale`, `ty -= dy * scale`）；
+  - 统一覆盖成员 `-N`/`+N` 圆标点击、L0 代理线 `-`/`+` 圆标与折叠卡片点击、右键「折叠/展开下级」与「折叠/展开整支全部下级」、键盘 `Space` / `ArrowRight` 全部 7 个入口及 4 种显示模式，任意缩放倍数下点击折叠/展开均以 `0px` 屏幕漂移原地完成、绝不跳往无关树枝。
 
 ---
 
@@ -107,10 +106,10 @@ python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.17" -o /tmp/member-hierarchy-server-v1317 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.18" -o /tmp/member-hierarchy-server-v1318 .)
 
 # 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.17 -m "Release v1.3.17 (v7.5.3)"
+git tag -a v1.3.18 -m "Release v1.3.18 (v7.5.4)"
 git push origin main --follow-tags
 ```
 
@@ -120,6 +119,7 @@ git push origin main --follow-tags
 
 - **清爽树枝极简默认 + 控制台默认收起**：默认亮灰白 `#f3f4f6` 画布 + 全展开树枝态 + 左侧控制台默认收起为左上角小药丸，精确金额展示（不缩写成 `万`），无多余花哨卡片外壳。
 - **清晰克制的视觉高亮**：红标警示节点在全选/选中/筛选时保持纯红底白字，仅在外圈绘制电光蓝发光轮廓环（不要把红底冲淡成浅蓝）；清爽树枝搜索命中采用 XMind 风格明黄底 `#fef08a` + 粗金橙边框 `#f59e0b` + 纯黑清晰文字（不要右侧多余「命中」胶囊）。
+- **原地锚定零跳屏折叠/展开**：无论在 100% 还是高倍缩放（如 175%）下，点击分支 `-N`/`+N`、顶层代理线 `-`/`+`、右键整支折叠展开或按 `Space` 时，必须保持被操作节点与圆标钉在原屏幕位置不漂移，下级就在当前画面中原地收拢/展开，绝不可失焦跳往其他树枝。
 - **纯 XMind 零打断直编体验**：双击树枝原地编辑、按 `Tab`（下级）/ `Enter`（同级）在新建树枝蓝框内原地打字、绝不弹出独立的 `#tab-quick-bar` 表单卡片或黑色浮动提示条，一键标红圆点精致缩在框内最右端；自由文字分支补录手机号时自动转正并保留全部下级。
 - **一键粘贴微信备注智能补录**：在软件内直接整段粘贴微信/IM 多行客户备注（前号=本人、后号=推荐人），默认智能精简备注、含「退」自动标红、微信姓名与真实地区优先（同省保留原城市）、自动拦截同号与残缺号、支持 ≥7 位截断号唯一匹配与单步 `Ctrl+Z` 整批撤销。
 - **拖拽所见即所得**：左键长按树枝拖动时，必须有清晰的 XMind 实线蓝色直角折线、目标父框高亮与悬浮蓝卡，一眼看清松开后会挂在谁的下级，且拖放过程中不被同事远端更新打断。
