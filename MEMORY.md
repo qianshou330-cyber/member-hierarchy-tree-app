@@ -6,7 +6,7 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-04（**v7.5.6 / 桌面端 v1.3.20**）
+- **最后更新**：2026-12-04（**v7.5.7 / 桌面端 v1.3.21**）
 
 ---
 
@@ -29,7 +29,7 @@
 | 路径 | 职责说明 |
 |---|---|
 | `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.20"`）、成员结构、配置结构、`PendingCloudEdit`（含 `IsNew` / `RegTime` 断网新建队列字段）、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.21"`）、成员结构、配置结构、`PendingCloudEdit`（含 `IsNew` / `RegTime` 断网新建队列字段）、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
 | `desktop_exe/xlsx_io.go` | 5 页签 `master.xlsx` 读写与后台表导入列映射（兼容「最近登录时间」与「最后登录时间」双表头） |
 | `desktop_exe/storage.go` | 配置持久化、本地历史备份扫描与 `pending_cloud_edits.json` 断网待上云队列读写 |
 | `desktop_exe/collab_hub.go` | 30 人并发 50ms SSE 实时协同中枢：锁内零写盘零网络 I/O（`< 0.5ms`）、毫秒级崩溃安全 WAL（`collab_wal.jsonl`）与启动重放、60ms 后台合并落盘 + 优雅停机 `FlushPersist()`、协商式 `compactResp` 增量响应（`< 1KB`）、Presence 去重 + 120ms 防抖合批 + 128 槽分级优先 SSE 队列与 `sinceVersion`、字段级局部合并、并发防覆盖锁 `protectManualEditsOnBatchMerge()`、多人安全撤销原子引擎 `applySafeUndoOpsLocked()` 与免密分享链接 `/s/<token>` |
@@ -40,7 +40,7 @@
 | `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、同构字段级 CAS 安全撤销与 `changedFields` 字段级局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 22 项全量单元测试（T01–T22，含 T21 字段级 CAS 安全撤销与 T22 `changedFields` 局部合并） |
 | `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release，并通过仓库加密 Secrets 自动完成 EXE 推送、Linux 服务端原子升级（仅重启协同服务、严格隔离同机其他服务与数据）及分享链接 Web UI 热同步 |
-| `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态（含左侧控制台默认收起）、XMind 明黄搜索高亮（V5A）、框内直编、Tab/Enter 框内新建（V6）、长按拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/缩放与整支折叠（V8A–C）、红标选中外圈电光蓝亮环（V8D）、微信/IM 多行备注智能粘贴补录+原子撤销（V8E）、高倍缩放点击 `− ↔ +N` 左端锚定零跳屏（V8F）、默认自动隐藏 >30 天非活跃会员全链路口径隔离/虚线桥接/`+N` 团队有充值药丸/搜索一键显露（V8G）、**双击直编框紧凑留白 `8–10px` 与零裁字实时扩缩（V8H）**、Solar 图标审计与 2× Retina 实拍门禁 |
+| `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态（含左侧控制台默认收起）、XMind 明黄搜索高亮（V5A）、框内直编、Tab/Enter 框内新建（V6）、长按拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/缩放与整支折叠（V8A–C）、红标选中外圈电光蓝亮环（V8D）、微信/IM 多行备注智能粘贴补录+原子撤销（V8E）、高倍缩放点击 `− ↔ +N` 左端锚定零跳屏（V8F）、默认自动隐藏 >30 天非活跃会员全链路口径隔离/虚线桥接/`+N` 团队有充值药丸/搜索一键显露（V8G）、**双击直编框紧凑留白 `8–10px` + 打开/点空白/改长/改短/`Esc` 全程 `0.00px` 零横向漂移（V8H + V8H-DRIFT）**、Solar 图标审计与 2× Retina 实拍门禁 |
 | `verify_v7_4_9_cloud_autosave_e2e.py` | 真双进程桌面端 + 服务端 E2E（C1–C5）：在线直编/新建/拖放自动落盘、后台表更新零覆盖、断网编辑/断网新建/断网 F2 抽屉跨重启零点击自动补推 |
 | `verify_v7_4_7_fluidity_perf.py` | 60fps 流畅度回归门禁（0 实时 SVG Filter、IME 防抖、纯滚轮上下平移 + `Ctrl+滚轮` 缩放平均 JS < 3ms） |
 | `verify_v7_studio_ui.py` | Spatial Studio 暗黑/亮色双主题、单成员 gzip 分享链接实时加载与同行气泡、默认收起控制台、默认自动隐藏 >30 天、分层卡片、多选批处理、搜索定位、代理/地区雷达、多分辨率顶栏零重叠回归门禁 |
@@ -50,7 +50,7 @@
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.6 / v1.3.20）
+## 三、版本演进里程碑（v1.0 → v7.5.7 / v1.3.21）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并（备注去重追加、预合并备份、并发预拉取、IP 重试）；分层卡片显示注册日期（7 天翠绿高亮）与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -64,10 +64,8 @@
 - **v1.3.17（v7.5.3 红标外圈亮环 + 控制台默认收起 + 微信多行备注智能补录 + XMind 明黄搜索高亮）**：红标选中纯红底白字+外圈电光蓝亮环、左侧控制台默认收起为左上角药丸、内置双引擎微信/IM 多行客户备注智能粘贴补录器、清爽树枝 XMind 明黄搜索高亮。
 - **v1.3.18（v7.5.4 折叠/展开树枝视角锚定）**：全 7 入口与 4 种视图单帧相机反向补偿，任意高倍缩放点击折叠/展开均以 `0px` 屏幕漂移原地完成、绝不跳往无关树枝。
 - **v1.3.19（v7.5.5 折叠药丸改显团队有充值人数 + 默认自动隐藏 >30 天未登录会员并排除所有统计）**：展开极简 `−` 圆标、折叠自适应 `+N` 翡翠绿/石板灰药丸（统计整个下级团队不含本人有充值人数，左基准零抖动）、每次启动默认自动隐藏最后登录 >30 天成员且零计入树状图所有指标（非破坏性、底栏一键临时切换、跨失联上级虚线无损桥接与搜索一键显露）。
-- **v1.3.20（v7.5.6 30 人并发丝滑零卡顿零互扰引擎 + 双击直编框紧凑留白）**：
-  - **Go 服务端锁内零写盘 + WAL 崩溃日志 + 单成员 RFC 1952 Gzip + 极简增量协议**：全局互斥锁内彻底零磁盘与网络 I/O（`< 0.5ms` 解锁），常开句柄 WAL 日志保证断电重启自动重放零丢失，60ms 后台单协程合并刷盘；新增协商式 `compactResp` 增量返回（`< 1KB`）、`sinceVersion` 零全表重发、单成员 RFC 1952 Gzip 64 槽缓存 HTML（100% 兼容 Chromium/Edge/Safari，体积降 80%+）、透明 JSON Gzip（压缩率 84%+）、桌面端 32 长连接池与后台异步镜像；
-  - **前端 30 人零干扰 60fps 协同渲染管线**：Presence 服务端去重 + 120ms 合批 + 128 槽分级 SSE 队列，前端彻底移除同事点选引发的整树 SVG 重建（全 4 种视图改为 `< 0.1ms` 原位微更新，`svgRebuildCount` 增量 `= 0`）；远端同事在上方增删节点自动单帧视口锚定 `0.00px` 零跳屏；滚轮/拖拽/框选/直编期间静默合入延后重绘；Leading-Edge 首帧即时 + 120ms 高并发合批 + 3 秒跨同事 Toast 聚合降噪 + 0ms 乐观即时编辑上屏；
-  - **双击框内直编紧凑留白（`8–10px` 精致呼吸距）**：收紧 4 层叠加空白至紧凑 `8–10px`、按当前缩放比精确预留标红圆点空间并内置真实 DOM `scrollWidth` 零裁字兜底，打字自动丝滑扩宽、删字自动干净回缩。
+- **v1.3.20（v7.5.6 30 人并发丝滑零卡顿零互扰引擎 + 双击直编框紧凑留白）**：Go 锁内零写盘 + WAL 崩溃日志 + 60ms 合并刷盘 + 单成员 RFC 1952 Gzip 缓存 + `compactResp` 增量协议 + 32 长连接池；前端 Presence `<0.1ms` 原位微更新零 SVG 重建 + 远端 0.00px 视口锚定 + 交互期延后 + Leading-Edge/120ms 合批 + 0ms 乐观即时上屏；双击直编框收紧至 `8–10px` 紧凑呼吸距并内置真实 DOM 防裁字兜底。
+- **v1.3.21（v7.5.7 彻底修复双击编辑树枝后点空白/退出屏幕自动右移）**：将 `getLayoutNodeAnchorPoint()` 水平基准统一改为节点稳定左起点 `node.x`（同步覆盖进入直编与实时打字扩缩重排），消除因退出直编框 `🔴` 消失或改长/改短文字引起的画布右移/左移（100%/195% 全流程实测 `tx` 漂移 `= 0.00px`），同时保持折叠 `− ↔ +N` 与 30 人并发 `0.00px` 零跳屏。
 
 ---
 
@@ -80,6 +78,7 @@
    - 顶部工具栏、侧栏、底栏、小地图、弹窗、引导、撤销提示与协同 Toast 等 UI Chrome 保持 **61/61 Solar Bold Duotone SVG 矢量图标，0 卡通 Emoji**（仅保留语义地区锁图标 `📌`）。
    - 实时画布 SVG 保持 **0 个 `[filter]` 高斯模糊元素**（60fps 流畅缩放/平移保障），字体保持 `text-rendering: auto` 以适配 Windows ClearType HiDPI 锐度。
    - HTTP Gzip 响应必须输出 **单成员 RFC 1952 Gzip 流**（严禁拼接多成员 gzip 块，避免 Chromium/Edge 截断 `<body>`）。
+   - 视口锚点 `getLayoutNodeAnchorPoint()` 水平坐标必须锁定在节点稳定**左起点 `node.x`**（严禁使用随本节点宽度变化的右边缘 `node.x + w` / `contentRightX`），确保进出直编、改长改短与折叠展开全程 `0.00px` 横向零漂移。
 3. **四重数据安全、零覆盖护盾与 30 人级零互扰协作**：
    - 所有人工编辑（框内直改、框内新建、拖拽换上级、F2 抽屉、右键批处理、批量补录、占位号转正）在线必须原子落盘服务端（WAL + 合并刷盘，更新走 `changedFields` 字段级局部合并），断网必须写入 `pending_cloud_edits.json`（含 `isNew` / `regTime`），联网或软件升级重启后在 Pass 0 自动字段级合并补推。
    - 后台表导入与服务端并发合并绝不可覆盖人工 `📌` 锁地区、姓名、红标/彩色标签、人工备注及自由文字分支。
@@ -112,10 +111,10 @@ python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.20" -o /tmp/member-hierarchy-server-v1320 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.21" -o /tmp/member-hierarchy-server-v1321 .)
 
 # 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.20 -m "Release v1.3.20 (v7.5.6)"
+git tag -a v1.3.21 -m "Release v1.3.21 (v7.5.7)"
 git push origin main --follow-tags
 ```
 
@@ -124,9 +123,9 @@ git push origin main --follow-tags
 ## 六、已验证用户核心交互偏好（请持续遵守）
 
 - **30 人同时在线依然丝滑流畅、互不打扰**：同事点选绝不引发自己的画布卡顿或重建；同事在上方增删分支绝不让眼前树枝跳屏；打字、滚轮、拖拽、框选绝不被远端消息打断；按 `Enter` 编辑瞬间生效零等待感。
-- **双击框内直编紧凑清爽**：树枝框内直编时文字末尾与右侧标红圆点 `🔴` 保持约 `8–10px` 紧凑呼吸距，拒绝多余大段空白，输入变长时丝滑自动扩宽、删短时干净回缩且不裁字不撞 `−`/`+N`。
+- **双击框内直编紧凑清爽且全程零漂移**：树枝框内直编时文字末尾与右侧标红圆点 `🔴` 保持约 `8–10px` 紧凑呼吸距，拒绝多余大段空白，输入变长时丝滑自动扩宽、删短时干净回缩且不裁字不撞 `−`/`+N`；双击打开、点击空白退出、按 `Esc` 取消或改长/改短文字保存，屏幕均 `0.00px` 原地纹丝不动绝不右移/左移。
 - **默认聚焦活跃战力 + 零数据破坏**：每次启动/刷新自动隐藏最后登录超过 30 天的非活跃会员，并彻底将其排除出树状图节点与所有统计口径（底栏一键可随时临时查看全表、不持久化关闭状态；跨失联上级的活跃下级虚线无损桥接不断链；搜索命中隐藏人员可一键显露直达）。
-- **折叠一眼看清团队有充值人数**：分支展开态仅留克制极简的 `−` 圆标，折叠收拢态药丸直观显示整个下级团队（不含本人）的有充值记录人数 `+N`（翡翠绿有充值 / 石板灰 `+0`），且点击 `− ↔ +N` 时以左端圆心锁死原地收拢展开、任意高倍缩放均零跳屏零抖动。
+- **折叠一眼看清团队有充值人数**：分支展开态仅留克制极简的 `−` 圆标，折叠收拢态药丸直观显示整个下级团队（不含本人）的有充值记录人数 `+N`（翡翠绿有充值 / 石板灰 `+0`），且点击 `− ↔ +N` 时以左端锚定锁死原地收拢展开、任意高倍缩放均零跳屏零抖动。
 - **清爽树枝极简默认 + 控制台默认收起**：默认亮灰白 `#f3f4f6` 画布 + 全展开树枝态 + 左侧控制台默认收起为左上角小药丸，精确金额展示（不缩写成 `万`），无多余花哨卡片外壳。
 - **清晰克制的视觉高亮**：红标警示节点在全选/选中/筛选时保持纯红底白字，仅在外圈绘制电光蓝发光轮廓环（不要把红底冲淡成浅蓝）；清爽树枝搜索命中采用 XMind 风格明黄底 `#fef08a` + 粗金橙边框 `#f59e0b` + 纯黑清晰文字（不要右侧多余「命中」胶囊）。
 - **纯 XMind 零打断直编体验**：双击树枝原地编辑、按 `Tab`（下级）/ `Enter`（同级）在新建树枝蓝框内原地打字、绝不弹出独立的 `#tab-quick-bar` 表单卡片或黑色浮动提示条，一键标红圆点精致缩在框内最右端；自由文字分支补录手机号时自动转正并保留全部下级。
