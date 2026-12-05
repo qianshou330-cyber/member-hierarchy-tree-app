@@ -6,7 +6,7 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-05（**v7.5.10 / 桌面端 v1.3.24**）
+- **最后更新**：2026-12-05（**v7.5.11 / 桌面端 v1.3.25**）
 
 ---
 
@@ -29,10 +29,11 @@
 | 路径 | 职责说明 |
 |---|---|
 | `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.24"`）、可选编译期默认配置变量（公开构建全空）、成员结构、`AdminSyncStatus`、`PendingCloudEdit`、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.25"`）、可选编译期默认配置变量（公开构建全空）、成员结构、`AdminSyncStatus`、`PendingCloudEdit`、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
 | `desktop_exe/cdp_client.go` | 纯 Go 标准库本地回环（仅 `127.0.0.1`）RFC 6455 WebSocket + Chrome DevTools Protocol（CDP）客户端（零第三方依赖，`CGO_ENABLED=0` 跨平台可编译） |
 | `desktop_exe/admin_cred_windows.go` / `admin_cred_other.go` | 后台同步本机加密凭据库：Windows 使用原生 DPAPI（`CryptProtectData` / `CryptUnprotectData`）加密存储账号密码至 `admin_sync_cred.dat`（绝不保存/硬编码验证码、绝不明文落盘、绝不上传云端）；非 Windows 使用本机 AES-256-GCM 便于开发与 E2E 测试 |
-| `desktop_exe/admin_sync.go` | 桌面端专属受控 Edge/Chromium（`1440×900`）后台一键登录启动与自动导出状态机：独立 Profile 持久化免登、代理隔离 Origin 精准 Target 匹配、`Runtime.addBinding` `<1ms` 同步捕获人工登录账密、Vue 2 / Element UI 表单兼容填充、**严格遵守验证码合规边界（遇验证码框仅自动填好账密并聚焦验证码框由人工输码回车，绝不绕过）**、RuoYi-Vue `TopNav` 全自动 SPA 寻路（顶部「用户会员」→ 自动展开折叠侧栏点击「用户管理」→ 点击「重置」刷新全量列表并等加载完成 → 点击「导出」与确认弹窗 + 35s 长耗时生成保护）、CDP `Browser.setDownloadBehavior` 静默拦截 `.xlsx/.csv` 与 `Browser.close` 优雅落盘登录态 |
+| `desktop_exe/admin_proc_windows.go` / `admin_proc_other.go` | 定向孤儿进程清理模块：仅在检测到单实例交接占用 `AdminSyncBrowserProfile` 且无 CDP 端口时，精准清理命令行含该独立 Profile 的残留 `msedge.exe/chrome.exe`（隐藏窗口无黑框闪烁，绝不触碰用户个人日常浏览器或主程序 `WebView2Cache`） |
+| `desktop_exe/admin_sync.go` | 桌面端专属受控 Edge/Chromium（`1440×900`）后台一键登录启动与自动导出状态机：4 层防交接 CDP 启动（优雅关闭旧同步窗 + 预分配空闲回环端口 + 禁用 `msEdgeStartupBoost` + 孤儿进程定向自愈重试 + `browserCDP.Done()` 真实生命周期监控）、独立 Profile 持久化免登、`Runtime.addBinding` `<1ms` 同步捕获人工登录账密、Vue 2 / Element UI 表单兼容填充、**严格遵守验证码合规边界（遇验证码框仅自动填好账密并聚焦验证码框由人工输码回车，绝不绕过）**、RuoYi-Vue `TopNav` 全自动 SPA 寻路（优先直点顶部「用户会员」→ 自动展开折叠侧栏点击「用户管理」→ 点击「重置」刷新全量列表并等加载完成 → 点击「导出」与确认弹窗 + 35s 长耗时生成保护）、CDP `Browser.setDownloadBehavior` 静默拦截 `.xlsx/.csv` 与 `Browser.close` 优雅落盘登录态 |
 | `desktop_exe/xlsx_io.go` | 5 页签 `master.xlsx` 读写与后台表导入列映射（兼容「最近登录时间」与「最后登录时间」双表头） |
 | `desktop_exe/storage.go` | 配置持久化（含非敏感后台同步网址与开关配置，绝不存密码）、本地历史备份扫描、`pending_cloud_edits.json` 断网待上云队列读写，以及 `resetStaleWebView2HostZoom()` 启动清理遗留 WebView2 Host 缩放 |
 | `desktop_exe/collab_hub.go` | 30 人并发 50ms SSE 实时协同中枢：锁内零写盘零网络 I/O（`< 0.5ms`）、毫秒级崩溃安全 WAL（`collab_wal.jsonl`）与启动重放、60ms 后台合并落盘 + 优雅停机 `FlushPersist()`、协商式 `compactResp` 增量响应（`< 1KB`）、Presence 去重 + 120ms 防抖合批 + 128 槽分级优先 SSE 队列与 `sinceVersion`、字段级局部合并、并发防覆盖锁 `protectManualEditsOnBatchMerge()`（含自由主题 `[#teal:自由主题@X,Y]` 去重保护）、多人安全撤销原子引擎 `applySafeUndoOpsLocked()` 与免密分享链接 `/s/<token>` |
@@ -43,7 +44,7 @@
 | `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、同构字段级 CAS 安全撤销与 `changedFields` 字段级局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 22 项全量单元测试（T01–T22，含 T21 字段级 CAS 安全撤销与 T22 `changedFields` 局部合并） |
 | `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release，并通过仓库加密 Secrets 自动完成内部默认配置注入、EXE 推送、Linux 服务端原子升级及分享链接 Web UI 热同步 |
-| `verify_v7_5_9_admin_auto_sync_e2e.py` | 1:1 高仿真 RuoYi-Vue `TopNav` 后台一键登录启动与自动导出同步真浏览器全链路 E2E（S1–S4）：模拟硬跳 `/member/user` 弹回 `/index`、顶部「用户会员」→ 自动展开折叠侧栏点击「用户管理」→ 必须先点「重置」刷新列表 → 延迟加载 Blob「导出」+ 确认弹窗，校验精确 1 次点击遥测与默认停在核对预览等待人工确认、S2 免登直合、S3 过期验证码人机接力（0 绕过）、S4 清密与分享端隔离 |
+| `verify_v7_5_9_admin_auto_sync_e2e.py` | 1:1 高仿真 RuoYi-Vue `TopNav` + 孤儿进程交接自愈全链路 E2E（S0–S4）：S0 预先拉起真实无 CDP 孤儿进程占住 `AdminSyncBrowserProfile` 验证自动回收重连；模拟收起侧栏首页与硬跳 `/member/user` 弹回 `/index`、优先直点顶部「用户会员」（`hamburger_clicks=0` / `home_reset_clicks=0`）→ 展开侧栏「用户管理」→ 必须先「重置」刷新 → 延迟加载 Blob「导出」+ 确认弹窗，默认停在核对预览等待人工确认；S2 免登直合；S3 过期验证码人机接力（0 绕过）；S4 清密与分享端隔离 |
 | `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态、XMind 明黄搜索高亮（V5A）、框内直编、Tab/Enter 框内新建（V6）、拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/缩放与整支折叠（V8A–C）、红标外圈电光蓝亮环（V8D）、微信多行备注智能补录（V8E）、高倍缩放 `− ↔ +N` 左端锚定零跳屏（V8F）、默认隐>30天与 `+N` 团队有充值药丸（V8G）、双击直编紧凑留白与 `0.00px` 零漂移（V8H）、全窗口页面缩放锁定（V8I）、XMind 自由主题全流程（V8J）与 Solar 图标审计门禁 |
 | `verify_v7_4_9_cloud_autosave_e2e.py` | 真双进程桌面端 + 服务端 E2E（C1–C5）：在线直编/新建/拖放自动落盘、后台表更新零覆盖、断网编辑/断网新建/断网 F2 抽屉跨重启零点击自动补推 |
 | `verify_v7_4_7_fluidity_perf.py` | 60fps 流畅度回归门禁（0 实时 SVG Filter、IME 防抖、纯滚轮上下平移 + `Ctrl+滚轮` 缩放平均 JS < 3ms） |
@@ -54,7 +55,7 @@
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.10 / v1.3.24）
+## 三、版本演进里程碑（v1.0 → v7.5.11 / v1.3.25）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并（备注去重追加、预合并备份、并发预拉取、IP 重试）；分层卡片显示注册日期（7 天翠绿高亮）与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -72,7 +73,8 @@
 - **v1.3.21（v7.5.7 彻底修复双击编辑树枝后点空白/退出屏幕自动右移）**：将 `getLayoutNodeAnchorPoint()` 水平基准统一改为节点稳定左起点 `node.x`（同步覆盖进入直编与实时打字扩缩重排），消除因退出直编框 `🔴` 消失或改长/改短文字引起的画布右移/左移（100%/195% 全流程实测 `tx` 漂移 `= 0.00px`），同时保持折叠 `− ↔ +N` 与 30 人并发 `0.00px` 零跳屏。
 - **v1.3.22（v7.5.8 XMind 自由主题 + 全窗口页面缩放彻底锁定）**：双击空白原地新建柔和薄荷绿「自由主题」独立胶囊（`[#teal:自由主题@X,Y]` 零表结构破坏持久化、严格隔离 `(无上级)`/雷达/总人数/`refDate` 统计、支持 `Tab` 建子枝/左键拖放停放主树不动/拖近任意树枝或代理线蓝线整支并入与 `Ctrl+Z` 还原）；全窗口捕获期锁定 `Ctrl+滚轮`/`Ctrl+ +/-/0` 永久杜绝顶栏与浏览器 UI 缩放、直编态 1:1 画布无缝缩放 + Windows 启动自愈清理 WebView2 遗留 Host 缩放。
 - **v1.3.23（v7.5.9 后台一键「登录启动同步」+ 自动导出 + 树状图自动核对补齐）**：纯 Go 标准库本地 CDP 驱动受控 Edge 独立 Profile，首次人工登录通过 Windows 原生 DPAPI 加密保存账号密码至本机（绝不明文落盘/不上传云端/不保存或绕过验证码），下次免登或过期自动填账密并聚焦验证码框人工接力，静默拦截最新 `.xlsx` 并送入智能增量合并引擎。
-- **v1.3.24（v7.5.10 RuoYi-Vue `TopNav` 自动菜单寻路 + 重置刷新 + 导出 + 人工确认闭环）**：将受控窗口升至 `1440×900` 并加固无代理 Origin Target 匹配，登录后全自动依次点击顶部「用户会员」→ 自动展开折叠侧栏点击「用户管理」（带防重击保护与 Vue Router/直接 URL 双兜底）→ 自动点击「重置」刷新全量列表并等待 Loading 结束 → 点击「导出」与确认弹窗（35s 异步大表生成等待），底部无遮挡提示条不挡顶部菜单，导出完成后自动回传树状图前置聚焦并脉冲高亮「确认增量合并」等待人工核对确认。
+- **v1.3.24（v7.5.10 RuoYi-Vue `TopNav` 自动菜单寻路 + 重置刷新 + 导出 + 人工确认闭环）**：登录后全自动依次点击顶部「用户会员」→ 自动展开折叠侧栏点击「用户管理」→ 自动点击「重置」刷新全量列表并等待 Loading 结束 → 点击「导出」与确认弹窗（35s 异步大表生成等待），导出完成后自动回传树状图前置聚焦并脉冲高亮「确认增量合并」等待人工核对确认。
+- **v1.3.25（v7.5.11 Windows Edge 单实例交接 CDP 零失手接管 + 真实首页点击顺序优化）**：新增 4 层防交接启动引擎（优雅回收旧 CDP 同步窗、预分配显式调试端口 + 禁用 `msEdgeStartupBoost`、定向清理 `AdminSyncBrowserProfile` 无 CDP 孤儿窗口并无缝重试、建连后全程监控 `browserCDP.Done()`），彻底根治 Windows Edge 启动器交接秒退引发的「等待后台浏览器就绪超时：浏览器启动中止或已关闭」，同时在默认收起侧栏的首页优先直点顶部「用户会员」（`hamburger_clicks=0` / `home_reset_clicks=0`）并补齐零隐私诊断摘要。
 
 ---
 
@@ -82,6 +84,7 @@
    - `desktop_exe/assets/desktop_app.html` 在 Git 提交中必须保持 **零数据态**（`python3 build_frontend.py` 默认 `zero_data=True`，即 `window.__INITIAL_COMPACT__ = [];`）；仅在私有 Win64 CI 发布流程中显式传 `zero_data_desktop=False`；通过 `/api/app/publish-web-ui` 发布的 Web UI 同样强制校验 `window.__INITIAL_COMPACT__ = [];`。
    - 公开仓库 `member-hierarchy-tree-app` 及其 `MEMORY.md` 严禁出现任何客户真实数据、私服/后台 IP 或端口、Sheet ID、房间密钥或 Token；后台同步默认网址仅通过私有 CI 加密 Secrets 注入或用户本机 `config.json` 配置，账号密码仅用 Windows DPAPI 加密存本机，绝不落盘明文、绝不回传前端、绝不上传云端。
    - 验证码合规红线：后台登录页若存在验证码/动态口令，严禁自动填码、识别或绕过验证码；仅自动填充已保存账密并将焦点移至验证码框由用户人工完成。
+   - 孤儿进程清理红线：`terminateOrphanAdminSyncBrowsers` 必须严格校验目标进程命令行包含完整隔离路径 `AdminSyncBrowserProfile`，绝不可终止用户的个人 Edge/Chrome 浏览器或主程序 `WebView2Cache`。
 2. **视觉与性能硬规范**：
    - 顶部工具栏、侧栏、底栏、小地图、弹窗、引导、撤销提示与协同 Toast 等 UI Chrome 保持 **61/61 Solar Bold Duotone SVG 矢量图标，0 卡通 Emoji**（仅保留语义地区锁图标 `📌`）。
    - 实时画布 SVG 保持 **0 个 `[filter]` 高斯模糊元素**（60fps 流畅缩放/平移保障），字体保持 `text-rendering: auto` 以适配 Windows ClearType HiDPI 锐度。
@@ -110,7 +113,7 @@ python3 build_frontend.py
 # 3. Google Apps Script V8 22 项引擎测试（含 T21 CAS 安全撤销与 T22 字段级局部合并）
 node tests/test_code_gs.mjs
 
-# 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能/30人并发/RuoYi TopNav 后台一键同步回归门禁
+# 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能/30人并发/孤儿自愈+RuoYi TopNav 后台同步回归门禁
 python3 verify_v7_5_9_admin_auto_sync_e2e.py
 python3 verify_v7_4_8_clean_branch.py
 python3 verify_v7_4_7_fluidity_perf.py
@@ -121,10 +124,10 @@ python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.24" -o /tmp/member-hierarchy-server-v1324 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.25" -o /tmp/member-hierarchy-server-v1325 .)
 
 # 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.24 -m "Release v1.3.24 (v7.5.10)"
+git tag -a v1.3.25 -m "Release v1.3.25 (v7.5.11)"
 git push origin main --follow-tags
 ```
 
@@ -132,7 +135,7 @@ git push origin main --follow-tags
 
 ## 六、已验证用户核心交互偏好（请持续遵守）
 
-- **后台一键「登录启动同步」省心安全**：入口放在顶栏「导入后台表」弹窗最顶部、更多菜单第一项与左侧控制台（不挤占顶栏空间）；首次人工登录成功后本机 DPAPI 加密记住账号密码并持久保留登录态，下次免重登或自动填账密直指验证码框接力；登录就绪后全自动依次执行顶部 **「用户会员」→ 左侧「用户管理」→「重置」刷新列表 →「导出」** 并静默拦截最新 `.xlsx`，自动关闭辅助窗口并回到树状图弹窗前置聚焦等待人工点「确认增量合并」（亦可勾选全自动合并免确认）。
+- **后台一键「登录启动同步」省心安全**：入口放在顶栏「导入后台表」弹窗最顶部、更多菜单第一项与左侧控制台（不挤占顶栏空间）；4 层防交接 CDP 通道自动处理残留同步窗绝不干扰个人日常浏览器；首次人工登录成功后本机 DPAPI 加密记住账号密码并持久保留登录态，下次免重登或自动填账密直指验证码框接力；登录就绪后全自动依次执行顶部 **「用户会员」→ 左侧「用户管理」→「重置」刷新列表 →「导出」** 并静默拦截最新 `.xlsx`，自动关闭辅助窗口并回到树状图弹窗前置聚焦高亮等待人工点「确认增量合并」（亦可勾选全自动合并免确认）。
 - **自由主题随手记录、随时并入**：双击画布空白区域原地新建柔和薄荷绿「自由主题」独立胶囊，不属于任何人也不干扰任何统计；可挂下级、可左键拖到任意空白处停放（主树画面不动），需要归队时直接左键拖到任意树枝/代理线松开即可整支并入并滚算团队，且 `Ctrl+Z` 可一键还原。
 - **永不意外放大工具栏**：任何时候（包括双击正在编辑树枝时）按 `Ctrl + 滚轮` 或 `Ctrl + +/-/0` 都只缩放画布与当前编辑框本身，顶部工具栏、底栏与侧栏永远固定 100% 大小绝不跟随放大。
 - **30 人同时在线依然丝滑流畅、互不打扰**：同事点选绝不引发自己的画布卡顿或重建；同事在上方增删分支绝不让眼前树枝跳屏；打字、滚轮、拖拽、框选绝不被远端消息打断；按 `Enter` 编辑瞬间生效零等待感。
