@@ -6,7 +6,7 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-06（**v7.5.17 / 桌面端 v1.3.31**）
+- **最后更新**：2026-12-06（**v7.5.18 / 桌面端 v1.3.32**）
 
 ---
 
@@ -28,15 +28,15 @@
 
 | 路径 | 职责说明 |
 |---|---|
-| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；默认自动隐藏最后登录 `>7天` 成员（底栏 `隐>7天 (N)` 一键切全量历史、左侧控制台支持 `7天（默认）/ 30天` 切换且与 30 天雷达诊断窗口彻底解耦）；内置当天首存全局原始树唤醒归因、脱敏手机号唯一匹配、主表首充双向补齐（`主表补齐`）与一键 **`核对明细`** 审计弹窗（支持实时切换「红标 + 主表补齐 / 仅看后台红标」与点击成员自动显露直达树枝）；同时集成搜索下拉直接右键/行内导出/隐藏号免显露直导、画布右键置顶显示精确人数与多选多支去重合并导出（纯 JS 零依赖标准 OOXML `.xlsx` / BOM `.csv` / 复制 / `BigInt` 合计）、清爽树枝彩色圆角胶囊标签与导入前后对照体检看板 |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.31"`）、可选编译期默认配置变量（公开构建全空）、成员结构、`AdminSyncStatus`、`FirstDepositEntry` / `FirstDepositSnapshot`（含 `PaginationTotal` / `PageSizeUsed` / `ParseDropCount` / `SkippedEntries` 完整度审计字段）/`MemberCashPoint`/`RadarAnalyticsStore`、`PendingCloudEdit`、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
+| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；默认自动隐藏最后登录 `>7天` 成员（底栏 `隐>7天 (N)` 一键切全量历史、左侧控制台支持 `7天（默认）/ 30天` 切换且与 30 天雷达诊断窗口彻底解耦）；**内置当天首存树枝前置鲜红矢量 `首存` 徽标（`appendTodayFirstDepositBadgeSvg`，纯红 `红标` 块自动白底红字反白，0 滤镜 60fps、零污染 `master.xlsx` 原备注、HD PNG & 50ms SSE 实时同步）、顶栏搜索框输入 `首存` 秒查今日首存全名单（下拉顶部聚合人数/实额与一键 `核对明细`，支持沉睡唤醒显露提示与自动展开明黄高亮）、以及严格按北京时间 UTC+8 跨零点免刷新自动过期取消引擎（`scheduleBeijingMidnightRollover`）**；同时集成当天首存全局原始树唤醒归因、脱敏手机号唯一匹配、主表首充双向补齐（`主表补齐`）与一键 **`核对明细`** 审计弹窗、搜索下拉直接右键/行内导出/隐藏号免显露直导、画布右键置顶显示精确人数与多选多支去重合并导出（纯 JS 零依赖标准 OOXML `.xlsx` / BOM `.csv` / 复制 / `BigInt` 合计）、清爽树枝彩色圆角胶囊标签与导入前后对照体检看板 |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.32"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()`、可选编译期默认配置变量（公开构建全空）、成员结构、`AdminSyncStatus`、`FirstDepositEntry` / `FirstDepositSnapshot`（含 `PaginationTotal` / `PageSizeUsed` / `ParseDropCount` / `SkippedEntries` 完整度审计字段）/`MemberCashPoint`/`RadarAnalyticsStore`、`PendingCloudEdit`、`SafeFieldChange` / `SafeUndoOp` / `UndoConflict` 字段级 CAS 撤销结构 |
 | `desktop_exe/cdp_client.go` | 纯 Go 标准库本地回环（仅 `127.0.0.1`）RFC 6455 WebSocket + Chrome DevTools Protocol（CDP）客户端（零第三方依赖，`CGO_ENABLED=0` 跨平台可编译） |
 | `desktop_exe/admin_cred_windows.go` / `admin_cred_other.go` | 后台同步本机加密凭据库：Windows 使用原生 DPAPI（`CryptProtectData` / `CryptUnprotectData`）加密存储账号密码至 `admin_sync_cred.dat`（绝不保存/硬编码验证码、绝不明文落盘、绝不上传云端）；非 Windows 使用本机 AES-256-GCM 便于开发与 E2E 测试 |
 | `desktop_exe/admin_proc_windows.go` / `admin_proc_other.go` | 定向孤儿进程清理模块：仅在检测到单实例交接占用 `AdminSyncBrowserProfile` 且无 CDP 端口时，精准清理命令行含该独立 Profile 的残留 `msedge.exe/chrome.exe`（隐藏窗口无黑框闪烁，绝不触碰用户个人日常浏览器或主程序 `WebView2Cache`） |
-| `desktop_exe/admin_sync.go` | 桌面端专属受控 Edge/Chromium（`1440×900`）双阶段后台一键同步状态机：4 层防交接 CDP 启动、独立 Profile 持久化免登、`Runtime.addBinding` `<1ms` 捕获账密、**严格遵守验证码合规边界**；**Stage 1** 自动执行顶部「用户会员」→ 左侧「用户管理」→「重置」→「导出」静默拦截 `.xlsx/.csv`；**Stage 2** 复用同一已登录窗口自动执行顶部「资金管理」→ 左侧「充值管理」→「今日」（等待 300ms 稳态）→「刷新」（严禁误点「重置」）→ 异步两步调大每页条数 → 严格按 DOM 行签名/行数真变翻完当日全部页（`65s` 超时、`50` 页上限、重复页重试与分页总数 `PaginationTotal` 完整度核验）→ 精准识别含 `#F56C6C` 浅红/珊瑚红在内的红底白字「首存」徽章、单遍合并 `.el-table__fixed`/`.el-table__fixed-right` 中与主表 `.is-hidden` 互补列防漏抓与防双算、排除上级/代理列防手机号串号、成功订单白名单优先防「超时补单成功」误杀，并完整输出 `SkippedEntries` 与 `ParseDropCount`（无资金管理菜单的后台 `<500ms` 无感跳过不阻断导入） |
+| `desktop_exe/admin_sync.go` | 桌面端专属受控 Edge/Chromium（`1440×900`）双阶段后台一键同步状态机：4 层防交接 CDP 启动、独立 Profile 持久化免登、`Runtime.addBinding` `<1ms` 捕获账密、**严格遵守验证码合规边界**；**Stage 1** 自动执行顶部「用户会员」→ 左侧「用户管理」→「重置」→「导出」静默拦截 `.xlsx/.csv`；**Stage 2** 复用同一已登录窗口自动执行顶部「资金管理」→ 左侧「充值管理」→「今日」（等待 300ms 稳态）→「刷新」（严禁误点「重置」）→ 异步两步调大每页条数 → 严格按 DOM 行签名/行数真变翻完当日全部页（`65s` 超时、`50` 页上限、重复页重试与分页总数 `PaginationTotal` 完整度核验）→ 精准识别含 `#F56C6C` 浅红/珊瑚红在内的红底白字「首存」徽章、单遍合并 `.el-table__fixed`/`.el-table__fixed-right` 中与主表 `.is-hidden` 互补列防漏抓与防双算、排除上级/代理列防手机号串号、成功订单白名单优先防「超时补单成功」误杀、日期兜底统一对齐北京时间 `beijingNowYmd()`，并完整输出 `SkippedEntries` 与 `ParseDropCount`（无资金管理菜单的后台 `<500ms` 无感跳过不阻断导入） |
 | `desktop_exe/dialogs_windows.go` / `dialogs_stub.go` | Windows 原生文件打开/保存对话框（含 `showSaveExportFileDialog` 支持伞下明细 `.xlsx`/`.csv` 原生另存为与非 Windows 自动化测试桩） |
 | `desktop_exe/xlsx_io.go` | 5 页签 `master.xlsx` 读写与后台表导入列映射（确定性别名精度优先级匹配，自动排除「实名状态/是否实名」伪姓名列，兼容「最近登录时间」与「最后登录时间」等双表头） |
-| `desktop_exe/storage.go` | 配置持久化、本地历史备份扫描、`pending_cloud_edits.json` 断网待上云队列读写、`radar_analytics.json` 读写与自动裁剪（含首存诊断字段与 `SkippedEntries` 规范化/去重/上限 30 条深拷贝），以及 `resetStaleWebView2HostZoom()` 启动清理遗留 WebView2 Host 缩放 |
+| `desktop_exe/storage.go` | 配置持久化、本地历史备份扫描、`pending_cloud_edits.json` 断网待上云队列读写、`radar_analytics.json` 读写与自动裁剪（含首存诊断字段、北京时间 `beijingNowYmd()` 日期对齐与 `SkippedEntries` 规范化/去重/上限 30 条深拷贝），以及 `resetStaleWebView2HostZoom()` 启动清理遗留 WebView2 Host 缩放 |
 | `desktop_exe/collab_hub.go` | 30 人并发 50ms SSE 实时协同中枢：锁内零写盘零网络 I/O（`< 0.5ms`）、毫秒级崩溃安全 WAL（`collab_wal.jsonl`）与启动重放、60ms 后台合并落盘 + 优雅停机 `FlushPersist()`、协商式 `compactResp` 增量响应、Presence 去重 + 120ms 防抖合批 + 128 槽分级优先 SSE 队列与 `sinceVersion`、字段级局部合并、并发防覆盖锁 `protectManualEditsOnBatchMerge()`、多人安全撤销原子引擎 `applySafeUndoOpsLocked()`、`/collab/op` `syncfirstdeposits` 与 SSE `"radar_analytics"` 实时同步、以及免密分享链接 `/s/<token>` |
 | `desktop_exe/web_server.go` | 协同 Web Hub HTTP 路由（严格不暴露桌面端 `/api/admin-sync/*` 与 `/api/save-export-file`）、单成员 RFC 1952 Gzip 64 槽缓存 HTML（`precompressedHTML`）、`/health`（`version`/`serverVersion`/`webUiVersion`）、桌面端归档发布 `/api/app/publish-release` 与 **分享链接 Web UI 零重启热更新 `/api/app/publish-web-ui`** |
 | `desktop_exe/updater.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护（AV 重试 + RAM 直写回退 + 原生 Go 分阶段替换）与版本归档 `/api/app/download` |
@@ -45,12 +45,12 @@
 | `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、同构字段级 CAS 安全撤销与 `changedFields` 字段级局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 22 项全量单元测试（T01–T22，含 T21 字段级 CAS 安全撤销与 T22 `changedFields` 局部合并） |
 | `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release，并通过仓库加密 Secrets 自动完成内部默认配置注入、EXE 推送、Linux 服务端原子升级及分享链接 Web UI 热同步 |
-| `verify_v7_5_13_radar_3col_first_deposit.py` | 100% 合成零隐私全链路 E2E（D1–D3）：在默认隐 `>7天` 状态下同时验证 6 类首存漏算陷阱（标准红标、`#F56C6C` 浅红与「超时补单成功」、Element UI `fixed="right"` `.is-hidden`、650ms 异步第 2 页 + 脱敏号 + 上级号防串号 + 沉睡唤醒、主表首充双向补齐）、跳过单记录、一键「核对明细」审计弹窗实时切口径与同事端 SSE 实时同步 |
+| `verify_v7_5_13_radar_3col_first_deposit.py` | 100% 合成零隐私全链路 E2E（**D1–D4**）：在默认隐 `>7天` 状态下同时验证 6 类首存漏算陷阱、一键「核对明细」审计弹窗、同事端 SSE 实时同步、**清爽树枝前置红 `首存` 徽标（亮/暗双主题、红标自动反白、昨日/团长零误标、直编零重叠、0 滤镜 0 原备注污染）、顶栏搜 `首存` 秒显全名单与自动展开明黄高亮、以及跨越北京时间零点免刷新 100% 自动过期取消** |
 | `verify_v7_5_15_subtree_account_export.py` | 100% 合成零隐私全链路 E2E（E1–E7）：指定账号伞下导出全量/活跃双口径、`BigInt` 精确合计、OOXML `.xlsx`/BOM `.csv`/复制与桌面 `/api/save-export-file`、搜索下拉直接右键/行内导出/隐藏号免显露直导、画布右键置顶显人数与多选多支自动裁剪去重合并导出、懒加载 datalist 与平移零小地图重绘性能门禁、0 HTTP 404/0 卡通 Emoji/0 报错与亮/暗 2× Retina 视觉门禁 |
 | `verify_v7_5_14_branch_quick_tags.py` | 100% 合成零隐私全链路 E2E（T1–T4）：清爽树枝右键快捷/自定义 8 色标签点击 0ms 即显高对比彩色圆角胶囊、点空白关菜单 100% 持久落盘与 `0.00px` 视口锚定、`重点盯盘` 与 `红标` 零冲突及红块白底高反差适配、`Alt+R`/双击直编零误删、6 标签 -> 5 胶囊 + `+1` 溢出零重叠、多选批标与同事端 50ms SSE 实时同步、`Ctrl+Z`/`Ctrl+Y` 安全撤回重做、0 滤镜/0 卡通 Emoji/0 报错与亮/暗 2× Retina 视觉门禁 |
 | `verify_v7_5_12_import_audit_diff.py` | 导入全链路 7 项数据准确性严查 + 「导入前 vs 导入后」对比看板与合并后常驻复盘报告端到端验证（A1–A3，0 Emoji，0 报错） |
 | `verify_v7_5_9_admin_auto_sync_e2e.py` | 1:1 高仿真 RuoYi-Vue `TopNav` + 孤儿进程交接自愈全链路 E2E（S0–S4） |
-| `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态、XMind 明黄搜索高亮（V5A）、框内直编、Tab/Enter 框内新建（V6）、拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/缩放与整支折叠（V8A–C）、红标外圈电光蓝亮环（V8D）、微信多行备注智能补录（V8E）、高倍缩放 `− ↔ +N` 左端锚定零跳屏（V8F）、**默认隐 `>7天` 与 `7天↔30天` 侧栏切换及 `+N` 团队有充值药丸（V8G）**、双击直编紧凑留白与 `0.00px` 零漂移（V8H）、全窗口页面缩放锁定（V8I）、XMind 自由主题全流程（V8J）与 Solar 图标审计门禁 |
+| `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态、XMind 明黄搜索高亮（V5A）、框内直编、Tab/Enter 框内新建（V6）、拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/缩放与整支折叠（V8A–C）、红标外圈电光蓝亮环（V8D）、微信多行备注智能补录（V8E）、高倍缩放 `− ↔ +N` 左端锚定零跳屏（V8F）、默认隐 `>7天` 与 `7天↔30天` 侧栏切换及 `+N` 团队有充值药丸（V8G）、双击直编紧凑留白与 `0.00px` 零漂移（V8H）、全窗口页面缩放锁定（V8I）、XMind 自由主题全流程（V8J）与 Solar 图标审计门禁 |
 | `verify_v7_4_9_cloud_autosave_e2e.py` | 真双进程桌面端 + 服务端 E2E（C1–C5）：在线直编/新建/拖放自动落盘、后台表更新零覆盖、断网编辑/断网新建/断网 F2 抽屉跨重启零点击自动补推 |
 | `verify_v7_4_7_fluidity_perf.py` | 60fps 流畅度回归门禁（0 实时 SVG Filter、IME 防抖、纯滚轮上下平移 + `Ctrl+滚轮` 缩放平均 JS < 3ms） |
 | `verify_v7_studio_ui.py` | Spatial Studio 暗黑/亮色双主题、单成员 gzip 分享链接实时加载与同行气泡、默认收起控制台、默认自动隐藏 `>7天`、分层卡片、多选批处理、搜索定位、代理/地区雷达、多分辨率顶栏零重叠回归门禁 |
@@ -60,7 +60,7 @@
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.17 / v1.3.31）
+## 三、版本演进里程碑（v1.0 → v7.5.18 / v1.3.32）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并；分层卡片显示注册日期与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -85,9 +85,11 @@
 - **v1.3.28（v7.5.14 清爽树枝彩色快捷标签即时显树与零冲突升级）**：在默认「清爽树枝」中将所有快捷标签与自定义 8 色标签升级为高对比饱和实心圆角 SVG 胶囊（`18px` 高、`rx=9`、`10.6px` 纯白粗体字，0 滤镜 60fps & HD PNG 同源支持），排在主信息右侧、备注之前，支持最多 5 枚 + `+N` 溢出与纯红警示块白底高反差适配；右键菜单点标签 0ms 即显树枝、菜单不关、FIFO 串行防冲突自动上云，通过 `isRedAlertBlockTag` 彻底解耦 `重点盯盘` 与整条纯红警示块 `红标`。
 - **v1.3.29（v7.5.15 指定账号一键导出伞下团队明细：账号 + 可选充值 / 提款 / 存取差）**：支持四入口一键打开导出窗与模糊快搜切换；必选 `账号(手机号)` + 自由勾选充提存取差及 11 项扩展列 + 三档一键预设与偏好记忆；实时呈现全量伞下 vs 活跃双口径人数与 `BigInt` 精确合计预览；纯 JS 零依赖标准 OOXML `.xlsx`（账号 `inlineStr` 文本防科学计数、金额 `#,##0.00` 数值、冻结表头与精确合计行）、UTF-8 BOM `.csv` 与一键复制，桌面端走原生保存弹窗。
 - **v1.3.30（v7.5.16 搜索指定账号右键「一键导出伞下」极速闭环 + 4 项热路径性能加固）**：搜索下拉列表 `#search-results` 原生支持鼠标右键弹出自定义业务菜单（`z-index: 95` 稳居下拉上方）+ 每行右侧「导出伞下」快捷胶囊 + 隐藏账号提示条右侧「直接导出伞下」（无需关闭全局活跃过滤）；画布右键菜单将 **`一键导出伞下（共 N 人）`**（含隐藏人数标注）置顶移至快捷标签面板上方，并新增多选多位团队长右键 **`一键导出所选 K 支伞下（去重共 N 人）`**（自动裁剪嵌套上下级、零重复汇总）；修复 Web 分享链接导出走 `!IS_WEB_SERVER` 直走 Blob 下载零 404；同步完成 4 项热路径性能加固与迈向 20 万–50 万树枝的三阶段渐进架构路线。
-- **v1.3.31（v7.5.17 默认隐藏 `>7 天` 未登录只显近 7 天活跃数据 + 当天首存漏算全 6 项根因修复与一键「首存核对明细」审计弹窗）**：
-  - 将默认启动/刷新非活跃隐藏窗口由 `>30天` 收紧为 **`>7天`**（`DEFAULT_HIDE_INACTIVE_DAYS = 7`，与 30 天代理雷达诊断窗口 `LOGIN_ACTIVE_WINDOW = 30` 完全解耦）：底部常驻胶囊更新为 **`隐>7天 (N)`**（一键切换全量历史、刷新自动恢复 7 天），左侧控制台新增紧凑 **`7天`（默认）/ `30天`** 阈值切换胶囊，虚线桥接提示、搜索隐藏提示、右键角标与伞下导出窗全部动态联动当前阈值；
-  - 彻底修复当天首存统计少算的 6 类根因：Go Stage 2 异步两步切换每页条数、彻底杜绝异步翻页误早退（要求 DOM 行签名/行数真变 + 重复页重试 + `PaginationTotal` 完整度核验 + `65s`/`50页` 扩容）、放宽 `#F56C6C` 浅红/珊瑚红识别并单遍合并 Element UI 固定列 `.is-hidden` 互补单元格、排除上级/代理列防串号、成功订单白名单优先防「超时补单成功」误杀并留存 `SkippedEntries`；前端升级为原始全量树查人 + 原始祖先链沉睡唤醒归因（`唤醒` 标）+ 脱敏手机号唯一匹配 + 主表当日首充双向补齐（`主表补齐` 标，可一键实时切换 `红标 + 主表补齐 / 仅看后台红标`）、解除展开名单 8 人截断，并上线一键 **`核对明细`** 审计弹窗支持点击任意首存成员自动显露并直达树枝。
+- **v1.3.31（v7.5.17 默认隐藏 `>7 天` 未登录只显近 7 天活跃数据 + 当天首存漏算全 6 项根因修复与一键「首存核对明细」审计弹窗）**：将默认启动/刷新非活跃隐藏窗口收紧为 **`>7天`**（侧栏保留 `7天 / 30天` 切换，与 30 天雷达诊断窗口解耦）；全面修复 Go Stage 2 异步切换条数、翻页误早退、`#F56C6C` 浅红/固定列合并、上级列串号与成功单白名单误杀 6 类漏算根因，前端走全量原始树唤醒归因 + 主表当日首充双向补齐（`主表补齐`）并上线一键 **`核对明细`** 审计弹窗。
+- **v1.3.32（v7.5.18 当天首存树枝红色「首存」图标 + 搜索框输入「首存」秒查今日首存 + 跨零点自动过期取消）**：
+  - **树枝前置鲜红「首存」图标**：在「清爽树枝」行首（团队长奖章之后、正文之前）为当天首存会员自动渲染 1:1 鲜红圆角矢量标 `首存`（`32×17px`、`rx=4`，亮 `#ef2323` / 暗 `#ef4444` 纯白粗体字，0 滤镜 60fps；遇到纯红底 `红标` 块自动反白为白底红字；双击直编保持可见零重叠 `0.00px` 漂移；分层/全大卡/全紧凑视图左上肩标与 HD PNG、同事端 50ms SSE 全量同源同步），**纯前端派生零写入 `master.xlsx` 备注**；
+  - **搜索框输入 `首存` 秒查今日首存账号**：输入 `首存`（含 `今日首存`/`今天首存`/`当天首存`/`当日首存`/`首充`）即刻精准列出今日全部首存账号（下拉首行展示今日人数/实额与一键 **`核对明细`**，逐行内置红 `首存` 标、实额、首存时间与行内/右键 **`导出伞下`**，若有因 `>7天` 隐藏的沉睡唤醒首存自动提示一键显露定位），同时自动展开折叠祖先并用 XMind 明黄高亮全部命中树枝；左侧标签筛选同步新增 `🏷️ 仅今日首存`；
+  - **严格按北京时间（UTC+8）自然日自动过期取消**：前后端统一以北京时间自然日为唯一口径（永不回退昨日），前端注册 `scheduleBeijingMidnightRollover()`（北京 `00:00:01.5` 精准定时 + 60s 心跳 + 切回窗口唤醒核验），隔夜不关软件跨零点后自动清零昨日全部树枝红 `首存` 标并重置当前 `首存` 搜索为 0（显示过期提示）；同步修复 `#studio-header (z-index: 46)` 与 `#studio-banner-stack (z-index: 42)` 层叠顺序，确保导入提示条常驻时搜索下拉始终浮于上方不遮挡。
 
 ---
 
@@ -98,11 +100,11 @@
    - 公开仓库 `member-hierarchy-tree-app` 及其 `MEMORY.md` 严禁出现任何客户真实数据、私服/后台 IP 或端口、Sheet ID、房间密钥或 Token；后台同步默认网址仅通过私有 CI 加密 Secrets 注入或用户本机 `config.json` 配置，账号密码仅用 Windows DPAPI 加密存本机，绝不落盘明文、绝不回传前端、绝不上传云端。
    - 验证码合规红线：后台登录页若存在验证码/动态口令，严禁自动填码、识别或绕过验证码；仅自动填充已保存账密并将焦点移至验证码框由用户人工完成。
    - 孤儿进程清理红线：`terminateOrphanAdminSyncBrowsers` 必须严格校验目标进程命令行包含完整隔离路径 `AdminSyncBrowserProfile`，绝不可终止用户的个人 Edge/Chrome 浏览器或主程序 `WebView2Cache`。
-   - 导入数据防错、导出账号防变形与红标首存完整抓取红线：表头映射必须排除「实名状态/是否实名/实名认证/实名时间」等非姓名列并按别名精度优先级选列；老会员累计金额绝不可因空白单元格清零、老会员 `lastLoginTime` 绝不可因旧表倒退、已有上级绝不可被空白上级列清空；触发高危异常时全自动合并必须自动刹车转人工确认；**Stage 2 充值管理抓取必须只点击「今日」+「刷新」（严禁误点「重置」）、必须以 DOM 行签名/行数真变为准（严禁凭页码数字变化早退）、必须以主表 `.is-hidden` 单遍合并 `.el-table__fixed`/`.el-table__fixed-right` 防止漏抓与 2× 重复计算、必须排除上级/代理列防手机号串号、成功订单白名单优先于失败关键字，且前端统计必须走全局原始树归因避免 `>7天`/`>30天` 隐藏老号唤醒漏算**；无资金管理菜单的后台必须在 `<500ms` 内优雅跳过绝不阻断 Stage 1 导入；**伞下明细导出 `.xlsx` 必须对手机号列强制使用 `t="inlineStr"` 文本单元格（杜绝 `1.39E+10` 科学计数法）、金额列使用 `t="n"` 数值单元格且汇总全程采用 `BigInt` 整分防浮点误差**；桌面回环接口 `/api/save-export-file` 前端必须以 `state.mode === 'desktop_exe' && !IS_WEB_SERVER` 严守，确保 Web 分享链接直走 Blob 下载零 404。
+   - 导入数据防错、导出账号防变形与红标首存完整抓取红线：表头映射必须排除「实名状态/是否实名/实名认证/实名时间」等非姓名列并按别名精度优先级选列；老会员累计金额绝不可因空白单元格清零、老会员 `lastLoginTime` 绝不可因旧表倒退、已有上级绝不可被空白上级列清空；触发高危异常时全自动合并必须自动刹车转人工确认；**Stage 2 充值管理抓取必须只点击「今日」+「刷新」（严禁误点「重置」）、必须以 DOM 行签名/行数真变为准（严禁凭页码数字变化早退）、必须以主表 `.is-hidden` 单遍合并 `.el-table__fixed`/`.el-table__fixed-right` 防止漏抓与 2× 重复计算、必须排除上级/代理列防手机号串号、成功订单白名单优先于失败关键字，且前端统计与树枝 `首存` 标必须严格按北京时间 UTC+8 当日口径计算（永不回退昨日、永不向 `master.xlsx` 备注写入 `[#red:首存]`）并走全局原始树归因避免 `>7天`/`>30天` 隐藏老号唤醒漏算**；无资金管理菜单的后台必须在 `<500ms` 内优雅跳过绝不阻断 Stage 1 导入；**伞下明细导出 `.xlsx` 必须对手机号列强制使用 `t="inlineStr"` 文本单元格（杜绝 `1.39E+10` 科学计数法）、金额列使用 `t="n"` 数值单元格且汇总全程采用 `BigInt` 整分防浮点误差**；桌面回环接口 `/api/save-export-file` 前端必须以 `state.mode === 'desktop_exe' && !IS_WEB_SERVER` 严守，确保 Web 分享链接直走 Blob 下载零 404。
 2. **视觉与性能硬规范**：
    - 顶部工具栏、侧栏、底栏、小地图、代理雷达、首存核对弹窗、引导、撤销提示与协同 Toast 等 UI Chrome 保持 **Solar Bold Duotone SVG 矢量图标，0 卡通 Emoji**（仅保留语义地区锁图标 `📌`）。
-   - 所有弹窗 `.modal-card` 与 `#canvas-context-menu`（`z-index: 95` 高于 `#search-results` 的 `90`）遵循统一暖陶瓷浅色纸面令牌域（`#faf9f5 → #efeee8` + `#141416` 深墨字），在亮/暗双画布主题下均须保证高对比度无暗底黑字或白底浅字冲突。
-   - 实时画布 SVG 保持 **0 个 `[filter]` 高斯模糊元素**（60fps 流畅缩放/平移保障），清爽树枝彩色胶囊必须纯矢量 `<rect rx="9">` + `<text>`（0 滤镜）并完整计入 `line1EndX`/`contentRightX`/`w` 保证与 `−`/`+N` 零重叠；字体保持 `text-rendering: auto` 以适配 Windows ClearType HiDPI 锐度；`recomputeAndRenderAll()` 热路径严禁全量重建 `#parent-options-datalist`（必须走脏标记聚焦懒刷新），`renderTreeSvg(false)` 视口裁剪严禁置脏 `minimapBaseDirty`；超过 3,000 节点全景 `overview` LOD 必须启用裁剪与采样防 SVG DOM 爆炸；雷达进度条与滑块动画严格使用纯 GPU `transform`/`opacity`（`scaleX` 进度条，严禁动画 `width`/`height`），并完整遵循 `prefers-reduced-motion`；合并后树状图顶部 `#new-branch-nav-bar` 必须严格限定在 `activeView === 'tree'` 显示，切到代理雷达/地区雷达/大纲时自动隐藏绝不遮挡顶栏控制台。
+   - 所有弹窗 `.modal-card` 与 `#canvas-context-menu`（`z-index: 95`）遵循统一暖陶瓷浅色纸面令牌域（`#faf9f5 → #efeee8` + `#141416` 深墨字），在亮/暗双画布主题下均须保证高对比度无暗底黑字或白底浅字冲突；**`#studio-header` 保持 `z-index: 46`（严格高于画布与 `#studio-banner-stack: 42` 及 `#multi-select-bar: 44`，严格低于 `#edit-drawer: 48`、`.modal-backdrop: 65`、`#app-toast: 88` 与 `#canvas-context-menu: 95`），确保顶栏 `#search-results` 下拉永远浮于导入提示条上方且绝不被遮挡**。
+   - 实时画布 SVG 保持 **0 个 `[filter]` 高斯模糊元素**（60fps 流畅缩放/平移保障），清爽树枝红 `首存` 标与彩色胶囊均须纯矢量 `<rect>` + `<text>`（0 滤镜）并完整计入 `textStartX`/`line1EndX`/`contentRightX`/`w` 保证与正文、`−`/`+N` 零重叠；字体保持 `text-rendering: auto` 以适配 Windows ClearType HiDPI 锐度；`recomputeAndRenderAll()` 热路径严禁全量重建 `#parent-options-datalist`（必须走脏标记聚焦懒刷新），`renderTreeSvg(false)` 视口裁剪严禁置脏 `minimapBaseDirty`；超过 3,000 节点全景 `overview` LOD 必须启用裁剪与采样防 SVG DOM 爆炸；雷达进度条与滑块动画严格使用纯 GPU `transform`/`opacity`（`scaleX` 进度条，严禁动画 `width`/`height`），并完整遵循 `prefers-reduced-motion`；合并后树状图顶部 `#new-branch-nav-bar` 必须严格限定在 `activeView === 'tree'` 显示，切到代理雷达/地区雷达/大纲时自动隐藏绝不遮挡顶栏控制台。
    - 整条纯红警示块判定必须严格使用 `isRedAlertBlockTag(t)`（仅命中 `[#red:红标]`），绝不可将 `[#red:重点盯盘]` 或自定义红色业务标签误判为整条红块或在取消红标/双击直编时误删。
    - HTTP Gzip 响应必须输出 **单成员 RFC 1952 Gzip 流**（严禁拼接多成员 gzip 块，避免 Chromium/Edge 截断 `<body>`）。
    - 视口锚点 `getLayoutNodeAnchorPoint()` 水平坐标必须锁定在节点稳定**左起点 `node.x`**，确保进出直编、实时增删彩色标签撑宽/缩窄与折叠展开全程 `0.00px` 横向零漂移；**自由主题拖拽停放**（`moveFloatingTopicPosition`）必须传 `{ skipAnchor: true }`。
@@ -123,13 +125,13 @@
 # 1. 重建前端三件套（保持 desktop_app.html 为 zero_data=True）
 python3 build_frontend.py
 
-# 2. Go 桌面端与协同服务端单元测试（含 Win64 交叉编译、首存诊断规范化、伞下保存接口、首存分析、导入严查、CDP/DPAPI、30 人压测、WAL 恢复与全量 -race 竞态检测）
+# 2. Go 桌面端与协同服务端单元测试（含 Win64 交叉编译、北京时间工具、首存诊断规范化、伞下保存接口、首存分析、导入严查、CDP/DPAPI、30 人压测、WAL 恢复与全量 -race 竞态检测）
 (cd desktop_exe && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o /dev/null . && go test -count=1 ./... && go test -race -count=1 ./...)
 
 # 3. Google Apps Script V8 22 项引擎测试（含 T21 CAS 安全撤销与 T22 字段级局部合并）
 node tests/test_code_gs.mjs
 
-# 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能/30人并发/默认隐>7天/首存6类防漏+核对弹窗/搜索右键伞下导出(E1-E7)/清爽树枝快捷标签/导入严查对比/后台同步回归门禁
+# 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能/30人并发/默认隐>7天/首存树枝红标+搜首存+跨零点自消(D1-D4)/搜索右键伞下导出(E1-E7)/清爽树枝快捷标签/导入严查对比/后台同步回归门禁
 python3 verify_v7_5_13_radar_3col_first_deposit.py
 python3 verify_v7_5_15_subtree_account_export.py
 python3 verify_v7_5_14_branch_quick_tags.py
@@ -144,10 +146,10 @@ python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.31" -o /tmp/member-hierarchy-server-v1331 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.32" -o /tmp/member-hierarchy-server-v1332 .)
 
 # 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.31 -m "Release v1.3.31 (v7.5.17)"
+git tag -a v1.3.32 -m "Release v1.3.32 (v7.5.18)"
 git push origin main --follow-tags
 ```
 
@@ -155,6 +157,7 @@ git push origin main --follow-tags
 
 ## 六、已验证用户核心交互偏好与中长期扩展规划
 
+- **当天首存树枝挂鲜红「首存」图标 + 搜「首存」秒出全员 + 过今天零点自动取消**：树状图上一眼就能看到今天哪些树枝是首存客户（行首醒目红底白字 `首存` 图标，红标警示块自动反白不撞色，不污染原始备注），在搜索框里直接输入 `首存` 立即弹出今天所有首存账号并自动展开明黄高亮树枝（附一键 `核对明细` 与 `导出伞下`）；严格按北京时间自然日生效，过了今天零点即使软件通宵开着也自动取消全部红标与搜索结果，绝不残留昨日数据。
 - **默认只展示近 7 天有登录平台的活跃数据（隐藏 `>7 天` 未登录）+ 零数据破坏**：每次启动/刷新默认自动隐藏最后登录超过 7 天的非活跃会员并彻底排除出树状图节点与所有汇总统计；底部常驻 **`隐>7天 (N)`** 一键可随时临时切换全量历史（不持久化关闭状态），左侧控制台保留 **`7天`（默认）/ `30天`** 快速切换；跨失联上级的活跃下级虚线无损桥接不断链；搜索命中隐藏人员可一键显露直达或直接导出伞下。
 - **当天首存统计必须 100% 精准零漏算且可一键对账**：后台二阶段抓取必须完整翻完当日全部页、识别含浅红 `#F56C6C` 与 Element UI 固定列在内的所有红标「首存」单、防上级号串号与「超时补单成功」误杀；前端必须走全量原始树归因防沉睡唤醒漏算，并通过 `主表补齐` 双向兜底；随时可点 **`核对明细`** 查看完整逐人首存清单、翻页完整度、跳过非成功单原因、切换对比「红标 + 主表补齐 / 仅看后台红标」口径，并点击任意人员自动显露直达树枝。
 - **搜索指定账号 → 右键「一键导出伞下」（支持可选充提存取差与多选合并去重）**：在顶栏搜索任意账号或姓名，支持在 **搜索下拉结果行直接右键**、点击行内 **「导出伞下」** 胶囊、命中 `>7天` 隐藏账号时免切全局过滤直接点 **「直接导出伞下」**，以及在画布右键任意账号/只读节点/L0 代理线顶部置顶点击 **`一键导出伞下（共 N 人）`**；框选多位团队长右键支持 **`一键导出所选 K 支伞下（去重共 N 人）`**。必选账号并自由勾选充值/提款/存取差与 11 项扩展列，自动记住勾选偏好，`.xlsx` 强制文本手机号防科学计数法 + 原生数值金额 + 精确合计行。
