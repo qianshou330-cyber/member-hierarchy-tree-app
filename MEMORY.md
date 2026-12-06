@@ -6,7 +6,7 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-06（**v7.5.20 / 桌面端 v1.3.34**）
+- **最后更新**：2026-12-06（**v7.5.21 / 桌面端 v1.3.35**）
 
 ---
 
@@ -28,40 +28,41 @@
 
 | 路径 | 职责说明 |
 |---|---|
-| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；**「当月团队现金王」精准重构**：默认仅计人工标记「顶层」代理团队（`isTopAgencyMarkedRecord()` 识别备注/地区/标签中含 `顶层` 且排除否定词，右键新增紫色 `+顶层` 快捷标签）、全量原始树 `getRawSubtreeIndex()` 防 `>7天/0充` 隐藏漏算与隐藏团长漏计、嵌套顶层总盘按成员去重防双算、3 级月度现金优先级（`admin_monthly_orders` 后台实单 > `snapshot_delta` 上月末基线差值含一键「导入月基线」与双源交叉核对 > 诚实兜底 + 一键切「整体累计存取差」）、中列全量展示全部顶层团不截断前 10、内置 `全部 / 盈利 / 亏钱` 筛选与 `贡献最多 ↓ ↔ 亏钱最多 ↑` 排序、猩红 `当月亏钱` 徽标与逐人 `#radar-monthly-audit-modal` 充提核对弹窗（点击隐藏成员自动显露直达树枝）；同时延续默认隐藏 `>7天/0充` + 「垫资」全豁免、「退出聚焦」精确快照还原、当天首存树枝红标与搜 `首存` 跨零点自消、搜索右键一键导出伞下、清爽树枝彩色圆角胶囊与导入体检对比看板 |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.34"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、可选编译期默认配置变量（公开构建全空）、成员结构、`AdminSyncStatus`（含 Stage 3 `MonthlyCash*` 进度）、`FirstDepositSnapshot`、`MonthlyMemberCash` / `MonthlyCashSnapshot`、`MemberCashPoint` / `RadarAnalyticsStore`、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
+| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；**无感静默在线更新零误报体系**：新增 `isManagedCloudSyncedNow()` 根治云端自动保存态 `isDocDirty` 虚脏与 `flushPendingCloudEdits()` 状态重置、更新前自动等待 `ctxTagCommitChain` 落盘与 `tryFlushPendingCloudEditsBeforeUpdate(3500)` 自动补推离线队列、重启启动编排与 Pass 1/Pass 2 精准识别云端同步印记及「采用服务器版本（不再提醒旧备份）」永久截断静音；同时完整延续「当月团队现金王」（仅计人工标记「顶层」代理团队 + 右键 `+顶层` + 盈亏全览与核对明细）、默认隐藏 `>7天/0充` + 「垫资」全豁免、「退出聚焦」精确快照还原、当天首存树枝红标与搜 `首存` 跨零点自消、搜索右键一键导出伞下、清爽树枝彩色圆角胶囊与导入体检对比看板 |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.35"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`（含 `CloudSynced`/`CloudUrl`/`CloudVersion` 同步印记）、`AdminSyncStatus`（含 Stage 3 `MonthlyCash*` 进度）、`FirstDepositSnapshot`、`MonthlyMemberCash` / `MonthlyCashSnapshot`、`MemberCashPoint` / `RadarAnalyticsStore`、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
 | `desktop_exe/cdp_client.go` | 纯 Go 标准库本地回环（仅 `127.0.0.1`）RFC 6455 WebSocket + Chrome DevTools Protocol（CDP）客户端（零第三方依赖，`CGO_ENABLED=0` 跨平台可编译） |
 | `desktop_exe/admin_cred_windows.go` / `admin_cred_other.go` | 后台同步本机加密凭据库：Windows 使用原生 DPAPI（`CryptProtectData` / `CryptUnprotectData`）加密存储账号密码至 `admin_sync_cred.dat`（绝不保存/硬编码验证码、绝不明文落盘、绝不上传云端）；非 Windows 使用本机 AES-256-GCM 便于开发与 E2E 测试 |
 | `desktop_exe/admin_proc_windows.go` / `admin_proc_other.go` | 定向孤儿进程清理模块：仅在检测到单实例交接占用 `AdminSyncBrowserProfile` 且无 CDP 端口时，精准清理命令行含该独立 Profile 的残留 `msedge.exe/chrome.exe`（隐藏窗口无黑框闪烁，绝不触碰用户个人日常浏览器或主程序 `WebView2Cache`） |
 | `desktop_exe/admin_sync.go` | 桌面端专属受控 Edge/Chromium（`1440×900`）三阶段后台一键同步状态机：4 层防交接 CDP 启动、独立 Profile 持久化免登、`Runtime.addBinding` `<1ms` 捕获账密、**严格遵守验证码合规边界**；**Stage 1** 自动执行顶部「用户会员」→ 左侧「用户管理」→「重置」→「导出」静默拦截 `.xlsx/.csv`；**Stage 2** 复用同一窗口执行「资金管理 → 充值管理 → 今日 → 刷新（禁点重置）」全翻页抓取红标「首存」；**Stage 3** 严格非阻断无感衔接——先在同页「充值管理」切 `本月` + `刷新`（导出 `.xlsx/.csv` 优先、无导出按钮自动回退 DOM 全翻页），再进左侧「提现管理」切 `本月` + `刷新` 同法采集（严取 `实际到账金额/实际出款金额`），按订单号去重 + 成功白名单优先 + 北京时间自然月过滤聚合 `MonthlyCashSnapshot`；分页器/页大小下拉选择器按可见优先过滤，天然适配 RuoYi `<keep-alive>` 多页签 |
 | `desktop_exe/dialogs_windows.go` / `dialogs_stub.go` | Windows 原生文件打开/保存对话框（含 `showSaveExportFileDialog` 支持伞下明细 `.xlsx`/`.csv` 原生另存为与非 Windows 自动化测试桩） |
 | `desktop_exe/xlsx_io.go` | 5 页签 `master.xlsx` 读写、后台用户表列映射（精度优先级 + 排除「实名状态」伪姓名列）以及通用资金订单表解析器 `parseFinanceOrdersFile(raw, kind, targetMonth)`（支持 OOXML `.xlsx` 与 `.csv`/`.tsv`，提现严取实际到账/实提金额、排除上级/代理列、订单去重、成功白名单优先与北京时间自然月校验） |
-| `desktop_exe/storage.go` | 配置持久化、本地历史备份扫描、`pending_cloud_edits.json` 断网待上云队列读写、`radar_analytics.json` 读写与自动裁剪（`FirstDeposits` + `MonthlyCash` 保留最近 12 个自然月 + `CashBaselines` 规范化深拷贝），以及 `resetStaleWebView2HostZoom()` 启动清理遗留 WebView2 Host 缩放 |
+| `desktop_exe/storage.go` | 配置持久化（含 `DismissedBackupCutoffAt`、`DismissedBackupIDs`、`LastCloudMirrorUrl`/`At`）、`saveAutoBackupWithMeta()`（含同毫秒文件名去重防覆盖与云端同步印记）、`PendingRecovery` / `BackupSnapshot` 云端印记、本地历史备份扫描（非同步候选优先排序 + 云端镜像标记）、`pending_cloud_edits.json` 断网待上云队列读写、`radar_analytics.json` 读写与自动裁剪，以及 `resetStaleWebView2HostZoom()` 启动清理遗留 WebView2 Host 缩放 |
 | `desktop_exe/collab_hub.go` | 30 人并发 50ms SSE 实时协同中枢：锁内零写盘零网络 I/O（`< 0.5ms`）、毫秒级崩溃安全 WAL（`collab_wal.jsonl`）与启动重放、60ms 后台合并落盘 + 优雅停机 `FlushPersist()`、协商式 `compactResp` 增量响应、Presence 去重 + 120ms 防抖合批 + 128 槽分级优先 SSE 队列与 `sinceVersion`、字段级局部合并、并发防覆盖锁 `protectManualEditsOnBatchMerge()`、多人安全撤销原子引擎 `applySafeUndoOpsLocked()`、`/collab/op` `syncfirstdeposits` / `syncmonthlycash` / `synccashbaseline` 与 SSE `"radar_analytics"` 实时同步、以及免密分享链接 `/s/<token>` |
 | `desktop_exe/web_server.go` | 协同 Web Hub HTTP 路由（严格不暴露桌面端 `/api/admin-sync/*` 与 `/api/save-export-file`）、单成员 RFC 1952 Gzip 64 槽缓存 HTML（`precompressedHTML`）、`/health`（`version`/`serverVersion`/`webUiVersion`）、桌面端归档发布 `/api/app/publish-release` 与 **分享链接 Web UI 零重启热更新 `/api/app/publish-web-ui`** |
-| `desktop_exe/updater.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护（AV 重试 + RAM 直写回退 + 原生 Go 分阶段替换）与版本归档 `/api/app/download` |
-| `desktop_exe/main.go` | 桌面端入口、共享 32 长连接代理池 `collabProxyHTTPClient`、透明 JSON Gzip (`writeJSONForRequest`)、异步合并本地镜像 `/api/doc/mirror-cloud`、`/api/collab/pending-edits`、桌面端本地回环 `/api/save-export-file`、`/api/admin-sync/*`（含 `/api/admin-sync/consume-first-deposits` 与 `/api/admin-sync/consume-monthly-cash`）与 `/api/radar/analytics` 接口、SIGTERM 优雅停机与 Per-Monitor V2 DPI 声明 |
-| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含 `TestParseFinanceOrdersFileRechargeAndWithdraw`、`TestMonthlyCashSnapshotNormalizeAndCollabSync`、`TestFirstDepositSnapshotDiagnosticsAndNormalize`、`TestSaveExportFileAPI`、`TestRadarAnalyticsStoreAndCollabFirstDepositSync`、`TestReadXlsxRecordsHeaderPriorityAndNoFakeName`、`TestProtectManualEditsBatchMergeTimestampsAndParent`、`TestAdminCredEncryptDecryptAndClear`、`TestCDPClientWebSocketFraming`、`TestAdminSyncConfigAPIAndSecurity`、`TestResetStaleWebView2HostZoom`、30 人压测、WAL 恢复、CAS 安全撤销等，全部通过 `-race` 零竞态检测） |
+| `desktop_exe/updater_github.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护（AV 重试 + RAM 直写回退 + 原生 Go 分阶段替换）、云端同步快路径 Stage 1 安心备份（写入 `CloudSynced/CloudUrl/CloudVersion`、刷新镜像并清理陈旧 `recovered_workspace.xlsx`）与版本归档 `/api/app/download` |
+| `desktop_exe/main.go` | 桌面端入口、共享 32 长连接代理池 `collabProxyHTTPClient`、透明 JSON Gzip (`writeJSONForRequest`)、`loadInitialDocument()` 云端同步更新一次性静默恢复清理、异步合并本地镜像 `/api/doc/mirror-cloud`（同步校准 `base_snapshot.json` 与清理陈旧 `recovered_workspace.xlsx`）、`/api/recovery/dismiss`（持久化 `DismissedBackupCutoffAt` + `DismissedBackupIDs`）、`/api/collab/pending-edits`、桌面端本地回环 `/api/save-export-file`、`/api/admin-sync/*` 与 `/api/radar/analytics` 接口、SIGTERM 优雅停机与 Per-Monitor V2 DPI 声明 |
+| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含新增 `TestCloudSyncedSelfUpdateZeroFalseUnsavedAndDismissCutoff` 及订单表解析、月度实单同步、北京时间工具、首存诊断规范化、伞下保存接口、导入严查、CDP/DPAPI、30 人压测、WAL 恢复、CAS 安全撤销等，全部通过 `-race` 零竞态检测） |
 | `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、同构字段级 CAS 安全撤销与 `changedFields` 字段级局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 22 项全量单元测试（T01–T22，含 T21 字段级 CAS 安全撤销与 T22 `changedFields` 局部合并） |
 | `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release，并通过仓库加密 Secrets 自动完成内部默认配置注入、EXE 推送、Linux 服务端原子升级及分享链接 Web UI 热同步 |
+| `verify_v7_5_21_clean_update_sync.py` | 100% 合成零隐私全链路 E2E（U1–U5）：验证云端编辑后连续 2 次更新 + 更新期间同事删改标签备注 0 误报/0 未保存横幅/0 `pre_cloud_sync`、更新前离线队列自动静默补推、真断网更新后重启 Pass 0 自动无损补传、3 份老版本旧备份 1 次点选永久静音且设置中完好可查、以及纯本地非云端 EXE 零回归 |
 | `verify_v7_5_20_monthly_top_team_cash.py` | 100% 合成零隐私全链路 E2E（M1B + M1–M5）：验证真实三阶段 Go CDP 后台同步（导出 `.xlsx` 优先 + 无导出按钮时充值/提现 2 页 DOM 全翻页回退）、提现严取实际到账金额/排除驳回与上月陷阱、50ms SSE 推同事、12 支人工标记「顶层」团队全量展示不截断前 10（含隐藏 `>7天` 团长与成员、嵌套顶层总计去重、0 非顶层泄漏与右键 `+顶层` 即时晋升）、`全部/盈利/亏钱` 筛选与 `亏钱最多 ↑` 排序、`#radar-monthly-audit-modal` 逐人明细与点击隐藏成员直达树枝、一键导入上月末基线（0 改树 + SSE + 双源交叉核对）及 2× Retina 亮/暗与弹窗视觉门禁 |
 | `verify_v7_5_13_radar_3col_first_deposit.py` | 100% 合成零隐私全链路 E2E（D1–D4）：验证 6 类首存漏算陷阱、一键「核对明细」审计弹窗、同事端 SSE 实时同步、清爽树枝前置红 `首存` 徽标、顶栏搜 `首存` 秒显全名单与跨越北京时间零点免刷新 100% 自动过期取消 |
 | `verify_v7_5_15_subtree_account_export.py` | 100% 合成零隐私全链路 E2E（E1–E7）：指定账号伞下导出全量/活跃双口径、`BigInt` 精确合计、OOXML `.xlsx`/BOM `.csv`/复制与桌面 `/api/save-export-file`、搜索下拉直接右键/行内导出/隐藏号免显露直导、画布右键置顶显人数与多选多支自动裁剪去重合并导出、热路径性能门禁 |
 | `verify_v7_5_14_branch_quick_tags.py` | 100% 合成零隐私全链路 E2E（T1–T4）：清爽树枝右键快捷/自定义 8 色标签点击 0ms 即显高对比彩色圆角胶囊、点空白关菜单持久落盘与 `0.00px` 视口锚定、`重点盯盘` 与 `红标` 零冲突、多选批标与 SSE 同步、`Ctrl+Z`/`Ctrl+Y` 安全撤回重做 |
-| `verify_v7_5_12_import_audit_diff.py` | 导入全链路 7 项数据准确性严查 + 「导入前 vs 导入后」对比看板与合并后常驻复盘报告端到端验证（A1–A3，0 Emoji，0 报错） |
+| `verify_v7_5_12_import_audit_diff.py` | 导入全链路 7 项数据准确性严查 + 「导入前 vs 导入后」可视化对比看板与合并后常驻复盘报告端到端验证（A1–A3，0 Emoji，0 报错） |
 | `verify_v7_5_9_admin_auto_sync_e2e.py` | 1:1 高仿真 RuoYi-Vue `TopNav` + 孤儿进程交接自愈全链路 E2E（S0–S4） |
 | `verify_v7_4_8_clean_branch.py` | 清爽树枝默认态、XMind 明黄搜索高亮（V5A）、框内直编、Tab/Enter 框内新建（V6）、拖拽蓝线预览与滚轮人体工学（V7）、占位号补号转正/`Ctrl+C`/`Alt+R`/缩放与整支折叠（V8A–C）、红标外圈电光蓝亮环（V8D）、微信多行备注智能补录（V8E）、高倍缩放 `− ↔ +N` 左端锚定零跳屏（V8F）、默认 `隐>7天/0充` 与「垫资」全豁免（V8G）、双击直编紧凑留白与 `0.00px` 零漂移（V8H）、全窗口页面缩放锁定（V8I）、XMind 自由主题（V8J）、「退出聚焦」精确快照还原（V8K）与 Solar 图标审计门禁 |
 | `verify_v7_4_9_cloud_autosave_e2e.py` | 真双进程桌面端 + 服务端 E2E（C1–C5）：在线直编/新建/拖放自动落盘、后台表更新零覆盖、断网编辑/断网新建/断网 F2 抽屉跨重启零点击自动补推 |
 | `verify_v7_4_7_fluidity_perf.py` | 60fps 流畅度回归门禁（0 实时 SVG Filter、IME 防抖、纯滚轮上下平移 + `Ctrl+滚轮` 缩放平均 JS < 3ms） |
 | `verify_v7_studio_ui.py` | Spatial Studio 暗黑/亮色双主题、单成员 gzip 分享链接实时加载与同行气泡、默认收起控制台、默认自动隐藏 `>7天/0充`、退出聚焦即时恢复全树、分层卡片、多选批处理、搜索定位、代理/地区雷达、多分辨率顶栏零重叠回归门禁 |
-| `verify_v6_3_internal_ux_icons_tour.py` | 内部极简顶栏、0 卡通 Emoji、在线同行气泡、专属服务器更新与错误恢复、历史备份零点击扫描、6 步交互引导门禁 |
+| `verify_v6_3_internal_ux_icons_tour.py` | 内部极简顶栏、0 卡通 Emoji、在线同行气泡、专属服务器更新与错误恢复、历史备份零点击扫描（V3C/V3D 零回归）、6 步交互引导门禁 |
 | `verify_v6_2_share_link_and_hidpi.py` | ClearType 2× HiDPI、免密协作/只读链接 50ms 双向同步、管理员一键重置踢人、在线同事点击定位（S5A）与 `POST /api/app/publish-web-ui` 分享链接 Web UI 零重启热同步（S5B）门禁 |
 | `verify_v3_collab_and_ux.py` | 零数据欢迎页、默认自动隐藏 `>7天/0充` 校验、纯滚轮平移 + `Ctrl+滚轮` 1.5%–800% 全景 LOD、Backspace 级联删+Undo、双窗口字段级 CAS 安全撤销（T4E）、F2 抽屉并发异字段合并与拖放中 SSE 延后渲染（T4F）、30 人真实并发零干扰门禁（T6）、跨重启零丢失门禁 |
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.20 / v1.3.34）
+## 三、版本演进里程碑（v1.0 → v7.5.21 / v1.3.35）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并；分层卡片显示注册日期与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -89,10 +90,11 @@
 - **v1.3.31（v7.5.17 默认隐藏 `>7 天` 未登录只显近 7 天活跃数据 + 当天首存漏算全 6 项根因修复与一键「首存核对明细」审计弹窗）**：将默认启动/刷新非活跃隐藏窗口收紧为 **`>7天`**（侧栏保留 `7天 / 30天` 切换，与 30 天雷达诊断窗口解耦）；全面修复 Go Stage 2 异步切换条数、翻页误早退、`#F56C6C` 浅红/固定列合并、上级列串号与成功单白名单误杀 6 类漏算根因，前端走全量原始树唤醒归因 + 主表当日首充双向补齐（`主表补齐`）并上线一键 **`核对明细`** 审计弹窗。
 - **v1.3.32（v7.5.18 当天首存树枝红色「首存」图标 + 搜索框输入「首存」秒查今日首存 + 跨零点自动过期取消）**：在「清爽树枝」行首为当天首存会员自动渲染纯矢量红底白字 `首存` 标（纯红 `红标` 块自动反白，0 滤镜 60fps、零写入原备注、HD PNG & 50ms SSE 实时同步）；搜索框输入 `首存` 秒列今日全名单（含核对明细、行内/右键导出伞下与沉睡唤醒显露提示）并自动展开明黄高亮；前后端统一北京时间 UTC+8 自然日口径并跨零点免刷新自动过期清零；修复 `#studio-header (z-index: 46)` 与 `#studio-banner-stack (z-index: 42)` 层叠遮挡。
 - **v1.3.33（v7.5.19 默认隐藏 `>7 天` 未登录且过滤 `0` 资金会员 + 「垫资」全豁免显示 + 彻底修复「退出聚焦」不会恢复原展开树枝）**：每次启动/刷新默认仅显示近 7 天有登录且有任意资金记录的活跃会员，备注/标签含 `垫资` 全豁免强制显示；修复 `computeTreeLayout()` 作用域缓存与 `expandToDepth()` 聚焦隔离，首次进聚焦保存 `preFocusSnapshot` 退出时 1:1 精确还原展折态与小地图，支持 `Esc` 退出与 0 Emoji Solar 聚焦条。
-- **v1.3.34（v7.5.20「当月团队现金王」精准重构 — 仅计人工标记「顶层」代理团队 + 后台本月充提实单 + 盈亏全览与核对明细）**：
-  - **仅计人工标记「顶层」全量伞下（零漏算 + 嵌套防双算 + 右键 `+顶层`）**：自动识别备注/地区/标签中含 `顶层` 的代理团长（排除否定词与自由占位/自由主题），右键新增紫色 `+顶层` 快捷标签；全量汇总走 `getRawSubtreeIndex()` 绕开 `>7天/0充` 视图隐藏确保已隐团长及已隐老会员复充/大额提现 100% 计入，顶部总盘按成员去重防嵌套顶层双算；
-  - **三阶段后台同步自动抓本月充值 + 本月实提 + 一键导入上月末基线**：Go CDP Stage 3 紧随今日红标首存无感衔接，分别在「充值管理」与「提现管理」切 `本月` + `刷新`，优先走导出 `.xlsx/.csv` 毫秒级聚合、无导出按钮自动回退 DOM 全翻页（修复 RuoYi `<keep-alive>` 多页签可见分页器选择并修复雷达首点同步配置竞态），提现严取实际到账/实提金额并过滤失败/驳回与非本月单，50ms SSE 实时同步全员；同时支持一键「导入月基线」（零改动当前树、支持双源交叉核对）；
-  - **全部顶层团盈亏全览与逐人充提核对弹窗**：完整展示**全部**标记「顶层」团队不再截断前 10，内置 `全部 / 盈利 / 亏钱` 筛选与 `贡献最多 ↓ ↔ 亏钱最多 ↑` 排序、猩红 `当月亏钱` 徽标及 `#radar-monthly-audit-modal` 逐人明细表（点击隐藏成员自动显露定位直达树枝）。
+- **v1.3.34（v7.5.20「当月团队现金王」精准重构 — 仅计人工标记「顶层」代理团队 + 后台本月充提实单 + 盈亏全览与核对明细）**：仅计人工标记「顶层」代理团队全量伞下（兼容 `📌 顶层 xxx` / 备注 / 右键紫色 `+顶层`、绕开 `>7天/0充` 隐藏防漏算、嵌套顶层总计去重）+ 三阶段后台同步自动抓本月充值与实提（导出优先/DOM 全翻页回退、提现严取实际到账金额、50ms SSE 同步）+ 一键导入上月末基线（0 改树 + 双源交叉核对）+ 全部顶层团盈亏全览与逐人充提核对弹窗。
+- **v1.3.35（v7.5.21 彻底根治每次程序更新误报「未自动上云 / 含未保存内容」+ 静默无缝升级体验）**：
+  - **消除云端自动保存态虚脏**：新增 `isManagedCloudSyncedNow()` 修复 `saveArtifactLocalStorage()`、`markDocDirty()` 与 `flushPendingCloudEdits()` 在云端已同步态仍误置 `isDocDirty = true` 与窗口 `●` 红点；
+  - **更新前预检补推 + 云端同步印记 + 镜像校准**：更新前等待全部直编框与 `ctxTagCommitChain` 落盘并静默尝试 `tryFlushPendingCloudEditsBeforeUpdate(3500)` 自动补推离线队列；给 `pre_update` 备份与 `PendingRecovery` 写入 `CloudSynced / CloudUrl / CloudVersion` 印记（并修复同毫秒备份文件命名覆盖），同步态刷新 `local_workspace.xlsx` + `base_snapshot.json` 并清理陈旧 `recovered_workspace.xlsx`；
+  - **重启零抖动静默直连 + 存量旧备份一次永久静音**：`loadInitialDocument()` 与 `boot()` 对云端同步更新自动清理一次性 `pending_recovery.json` 且不弹未保存横幅，连云后仅示单条 **`软件已自动更新至 v1.3.35，云端数据已实时同步！`**，即使更新期间同事在云端删改标签/备注也不误报；`/api/recovery/dismiss` 升级持久化 `DismissedBackupCutoffAt` 与 `DismissedBackupIDs`，点一次 **「采用服务器版本（不再提醒旧备份）」** 即可永久静音所有早期历史旧备份（文件仍 100% 保留于历史备份列表可随时手动找回），真断网编辑与纯本地模式仍 100% 零丢失自动保护。
 
 ---
 
@@ -112,8 +114,9 @@
    - HTTP Gzip 响应必须输出 **单成员 RFC 1952 Gzip 流**（严禁拼接多成员 gzip 块，避免 Chromium/Edge 截断 `<body>`）。
    - 视口锚点 `getLayoutNodeAnchorPoint()` 水平坐标必须锁定在节点稳定**左起点 `node.x`**，确保进出直编、实时增删彩色标签撑宽/缩窄与折叠展开全程 `0.00px` 横向零漂移；**自由主题拖拽停放**（`moveFloatingTopicPosition`）必须传 `{ skipAnchor: true }`。
    - 必须保持 `window` 捕获阶段全局 `wheel`/`gesture`/`keydown(Ctrl+ +/-/0)` 浏览器页面缩放拦截，以及 Windows 启动前 `resetStaleWebView2HostZoom()` 自愈清理，永久杜绝任何状态下顶栏/侧栏/底栏跟随放大。
-3. **四重数据安全、零覆盖护盾与 30 人级零互扰协作**：
+3. **四重数据安全、零覆盖护盾、无感更新与 30 人级零互扰协作**：
    - 所有人工编辑在线必须原子落盘服务端（WAL + 合并刷盘，更新走 `changedFields` 字段级局部合并），断网必须写入 `pending_cloud_edits.json`（含 `isNew` / `regTime`），联网或软件升级重启后在 Pass 0 自动字段级合并补推；右键快捷标签快速连点必须通过 FIFO 串行链 `ctxTagCommitChain` 逐一安全落盘绝不吞点击；红标首存、本月充提实单与月基线快照同步均必须通过 `collabDispatchMutation('syncfirstdeposits' | 'syncmonthlycash' | 'synccashbaseline', ...)` 同时兼容桌面代理模式与 Web 服务端模式。
+   - **在线更新防误报护盾**：云端已实时同步态下 `saveArtifactLocalStorage()`/`markDocDirty()`/`flushPendingCloudEdits()` 严禁将 `isDocDirty` 置为 `true`；`pre_update` 备份与 `PendingRecovery` 必须携带 `CloudSynced/CloudUrl/CloudVersion`；`confirmLocalCloudMergePush()` 仅按候选 ID 忽略已合并项（严禁设置全局 `dismissAllBeforeNow` 以免遮蔽其他未合并孤本），仅用户点击「采用服务器版本（不再提醒旧备份）」时设置 `DismissedBackupCutoffAt` 截断时间戳静音存量旧备份。
    - 后台表导入与服务端并发合并绝不可覆盖人工 `📌` 锁地区、姓名、红标/彩色标签、人工备注、自由文字分支及自由主题定位标签 `[#teal:自由主题@X,Y]`，并在云端合并后用服务端权威保护结果校准本地状态与镜像。
    - 多人协同下的撤销/重做必须严格遵循 **字段级 CAS + 活子节点守护 + 服务端原子终裁**；Presence 变更必须原位微更新绝不重建整树 SVG；远端更新必须携带视口锚点补偿确保 `0px` 跳屏。
    - **默认自动隐藏 `>7 天` 未登录且过滤 `0` 资金会员（含「垫资」全豁免与侧栏 `7天 / 30天` + `仅显有资金` 独立切换）必须严格保持纯视图投影（非破坏性）**，且 `DEFAULT_HIDE_INACTIVE_DAYS = 7`、`DEFAULT_HIDE_REQUIRE_FUND = true` 与 30 天雷达诊断窗口 `LOGIN_ACTIVE_WINDOW = 30` 必须保持彻底解耦；`computeThreeLens()` 必须同步暴露 `_hiddenInactiveSet` 与 `hiddenInactive30dSet` 且其内读取今日首存手机号必须直接读 `state.radarAnalytics` 严禁递归调用 `getTodayFirstDepositMap()`；**未并入的自由主题与自动占位分支严禁推进统计基准日 `refDate`**。
@@ -128,13 +131,14 @@
 # 1. 重建前端三件套（保持 desktop_app.html 为 zero_data=True）
 python3 build_frontend.py
 
-# 2. Go 桌面端与协同服务端单元测试（含 Win64 交叉编译、订单表解析、月度实单同步、北京时间工具、首存诊断规范化、伞下保存接口、导入严查、CDP/DPAPI、30 人压测、WAL 恢复与全量 -race 竞态检测）
+# 2. Go 桌面端与协同服务端单元测试（含 Win64 交叉编译、云端无感更新与截断静音、订单表解析、月度实单同步、北京时间工具、首存诊断规范化、伞下保存接口、导入严查、CDP/DPAPI、30 人压测、WAL 恢复与全量 -race 竞态检测）
 (cd desktop_exe && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o /dev/null . && go test -count=1 ./... && go test -race -count=1 ./...)
 
 # 3. Google Apps Script V8 22 项引擎测试（含 T21 CAS 安全撤销与 T22 字段级局部合并）
 node tests/test_code_gs.mjs
 
-# 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能/30人并发回归门禁（13 套）
+# 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能/30人并发回归门禁（14 套）
+python3 verify_v7_5_21_clean_update_sync.py
 python3 verify_v7_5_20_monthly_top_team_cash.py
 python3 verify_v7_4_8_clean_branch.py
 python3 verify_v7_studio_ui.py
@@ -150,10 +154,10 @@ python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.34" -o /tmp/member-hierarchy-server-v1334 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.35" -o /tmp/member-hierarchy-server-v1335 .)
 
 # 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.34 -m "Release v1.3.34 (v7.5.20)"
+git tag -a v1.3.35 -m "Release v1.3.35 (v7.5.21)"
 git push origin main --follow-tags
 ```
 
@@ -161,6 +165,7 @@ git push origin main --follow-tags
 
 ## 六、已验证用户核心交互偏好与中长期扩展规划
 
+- **在线更新无感静默、零误报「未自动上云 / 含未保存内容」（同时 100% 零丢数）**：日常在公司服务器实时同步态下改备注、打标签、删标签后点击一键在线更新，重启后必须静默直连公司服务器并仅给单条「软件已自动更新至最新版，云端数据已实时同步！」轻提示，绝不再误弹「含未保存修改」横幅或「发现本机未上云人工标注」弹窗；存量老版本旧备份点一次「采用服务器版本（不再提醒旧备份）」即可永久静音不再打扰（文件仍安全保存在历史备份列表随时可手动恢复），真正断网离线编辑与纯本地模式仍 100% 自动保护与无损补传。
 - **「当月团队现金王」只计人工标记「顶层」代理团队整体现金、全量展示盈亏并支持一键核对明细**：备注、地区或标签含 `顶层`（或右键一键点紫色 `+顶层`）的代理团长即为统计对象，绝不混入非顶层下级子团长；统计走全量原始伞下（包含已隐藏的 `>7天/0充` 成员与隐藏团长）绝不漏算老会员当月复充与大额提现；后台一键同步自动抓取本月充值与本月实际提现单（优先导出 `.xlsx`、兜底 DOM 全翻页、50ms SSE 推全员），也可一键导入上月末旧表作为月基线交叉核对；中列完整展示全部顶层团队不截断前 10，支持 `全部 / 盈利 / 亏钱` 与 `贡献最多 ↓ ↔ 亏钱最多 ↑` 秒看谁贡献最多、谁当月还在亏钱，点 `充提明细` 逐人核对并点击直达树枝。
 - **默认只展示近 7 天有登录且有充值/资金数据的活跃会员 + 「垫资」全豁免显示 + 零数据破坏**：每次启动/刷新默认自动隐藏超过 7 天未登录的会员与 0 资金空号，仅显示近 7 天有登录且有任意资金记录（充值/余额/底仓/提现/总资产任一 `>0` 或首充/今日首存）的会员；**凡备注或标签含「垫资」的会员无论是否超 7 天未登录或 0 资金均强制豁免显示**；底部常驻 **`隐>7天/0充 (N)`** 一键可随时临时切换全量历史（刷新恢复精简默认态），左侧控制台支持 **`7天`（默认）/ `30天`** 与独立 **`仅显有资金（垫资豁免）`** 自由组合；跨隐藏上级的活跃下级虚线无损桥接不断链；搜索命中隐藏人员精准提示原因并支持一键显露直达或直接导出伞下。
 - **「退出聚焦」必须精确恢复进入聚焦前的展开/折叠状态（绝不卡死残枝、也不强行炸开手动折叠分支）**：默认全展开状态进入任意团队长聚焦后，点击「退出聚焦」/ 面包屑「全表」/ 按 `Esc` 必须瞬间 100% 恢复全树所有分支与完整小地图；若进入前手动折叠了某些分支，退出后精准保持原折叠态，且在聚焦内切 L2 层级绝不破坏外部树枝状态。
