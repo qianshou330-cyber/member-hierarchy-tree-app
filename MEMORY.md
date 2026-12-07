@@ -6,13 +6,13 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-07（**v7.5.22 / 桌面端 v1.3.36**）
+- **最后更新**：2026-12-07（**v7.5.23 / 桌面端 v1.3.37**）
 
 ---
 
 ## 一、项目定位与双仓库架构
 
-本系统是一套面向多级代理/会员团队运营的 **XMind 级树状层级可视化、真实中国地图战略沙盘、战力诊断与 30 人级 50ms 实时协同系统**，支持三大运行形态：
+本系统是一套面向多级代理/会员团队运营的 **XMind 级树状层级可视化、真实中国地图战略沙盘与军事作战要图、战力诊断与 30 人级 50ms 实时协同系统**，支持三大运行形态：
 1. **Windows 桌面端单文件 EXE**（Go 1.24 + WebView2 / Edge App 模式，Per-Monitor V2 HiDPI 锐利渲染，启动自动清理历史 `127.0.0.1` Host 缩放残留，内置纯 Go 本地 CDP 三阶段后台自动导出、红标「首存 / 首提」与「本月充值 + 本月实提」双轨实单抓取引擎、Windows 原生 DPAPI 本机凭据加密存储与原生 `.xlsx`/`.csv` 伞下/战区明细保存弹窗，内嵌离线 Apache ECharts 4.9.0 中国 Albers 34 省 + 367 真实地级市矢量地图与前端静态资产 `desktop_exe/assets/desktop_app.html`）；
 2. **云端多人协同 Web Hub 服务端**（同一 Go 二进制 `--serve-web-hub` 模式，提供锁内零写盘 + 崩溃安全 WAL + 60ms 合并刷盘、50ms SSE 分级优先实时广播含 `radar_analytics` 今日首存/今日首提/本月充提实单/历史月基线/地图战略战旗快照、单成员 RFC 1952 Gzip 缓存与 JSON 透明 Gzip、免密编辑/只读分享链接 `/s/<token>`、后台表智能合并、版本归档、桌面端专属在线更新接口 `/api/app/publish-release` 以及 **分享链接 Web UI 零重启热更新接口 `/api/app/publish-web-ui`**）；
 3. **Google Sheets + Apps Script（V8）后端**（`apps_script/Code.gs` + `TreeApp.html` 5 页签联动工作簿与公式保护引擎）。
@@ -29,27 +29,27 @@
 | 路径 | 职责说明 |
 |---|---|
 | `scripts/build_china_sandbox_map.py` & `assets/china_sandbox_map.json` | 开源中国地图离线编译管线与矢量资产：基于 Apache ECharts 4.9.0 官方开源 `china.json`（34 省）+ `china-cities.json`（367 真实地级市行政边界与坐标）+ `nanhai.js`（官方标准南海诸岛九段线），以中国标准 Albers 等积圆锥投影编译为 114 KB 离线静态 JSON（0 业务数据、0 外网请求） |
-| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；**v7.5.22 新增两大核心体验**：① 地区雷达重塑为 **真实中国地图战略沙盘游戏**（34 省 + 367 真实地级市下钻、6 项 `/grill-me` 军阀/未充值兵力=0/国库=树现金流 0.00 误差/双雄 45° 斜纹/红危城禁封王都/军阀大本营/总国库↔本月粮草双轨口径、2× 60fps Canvas 血缘流光飞线与开疆时间轴回放、左下迷雾海域一键归队翡翠金光束、4 枚战略战旗 50ms SSE 多人同步、全屏战情大屏与原老甲板全兼容）；② 树状图清爽树枝 **「当天首提」全链路**（1:1 鲜红圆角 `首提` 矢量标、与 `首存` 并排零重叠、红标警示块自动反白、搜 `首提`/`今日首提` 秒显自动展开、`#radar-fw-audit-modal` 回访核对弹窗、侧栏筛选与北京时间零点自消）；同时完整延续无感静默在线更新零误报、「当月团队现金王」顶层代理全览、近 7 天有资金 + 「垫资」全豁免、退出聚焦精准还原、搜索右键一键导出伞下与清爽树枝彩色胶囊 |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.36"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`（含云端同步印记）、`AdminSyncStatus`（含 `FirstDeposit*` / `FirstWithdraw*` / `MonthlyCash*` 进度）、`FirstDepositSnapshot`、`FirstWithdrawEntry` / `FirstWithdrawSnapshot`、`RegionStrategicFlag`、`MonthlyCashSnapshot`、`RadarAnalyticsStore`（含 `FirstWithdraws` 与 `MapFlags`）、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
+| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；**v7.5.23 核心升级**：① 彻底根治老版本旧备份回魂弹窗与反向覆盖云端最新 `📌顶层` 标注（Pass 2 自动融合云端已同步水位线 `latestCloudSyncedAt` 零点击永久退休存量老备份、`analyzeLocalAnnotationOverlay` 历史模式严守不覆盖云端已锁 `📌` 与 `顶层` 且命中云端更新记录 `cloudProvablyNewerOnRecord` 时绝不回滚旧名/旧标/旧备注、历史弹窗按钮主次互换默认高亮安全「采用服务器版本（不再提醒旧备份）」）；② 地区地图沙盘「呼吸感视觉大减负」+ 贪心 2D 标签防重叠避让引擎（全国与地级市下钻 0 文字重叠）+ 第 5 战术视野 **「作战路线」（军事作战要图）**：羊皮纸/深海图双色底盘、军阀大本营椭圆集结圈、2× Canvas 渐变阔体倒钩矛头进攻箭头、品红虚线挺进前锋弧、拟定主攻虚线箭头、视野扩容 +62%、指挥卡/老甲板/回放条默认优雅收起与 `显示选项 ▾` / 微缩缩放卡；同时完整延续 v7.5.22 当天首提红标与真实 34 省 + 367 市沙盘全套核心能力 |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.37"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`（含云端同步印记）、`AdminSyncStatus`、`FirstDepositSnapshot`、`FirstWithdrawSnapshot`、`RegionStrategicFlag`、`MonthlyCashSnapshot`、`RadarAnalyticsStore`、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
 | `desktop_exe/cdp_client.go` | 纯 Go 标准库本地回环（仅 `127.0.0.1`）RFC 6455 WebSocket + Chrome DevTools Protocol（CDP）客户端（零第三方依赖，`CGO_ENABLED=0` 跨平台可编译） |
 | `desktop_exe/admin_cred_windows.go` / `admin_cred_other.go` | 后台同步本机加密凭据库：Windows 使用原生 DPAPI（`CryptProtectData` / `CryptUnprotectData`）加密存储账号密码至 `admin_sync_cred.dat`（绝不保存/硬编码验证码、绝不明文落盘、绝不上传云端）；非 Windows 使用本机 AES-256-GCM 便于开发与 E2E 测试 |
 | `desktop_exe/admin_proc_windows.go` / `admin_proc_other.go` | 定向孤儿进程清理模块：仅在检测到单实例交接占用 `AdminSyncBrowserProfile` 且无 CDP 端口时，精准清理命令行含该独立 Profile 的残留 `msedge.exe/chrome.exe`（隐藏窗口无黑框闪烁，绝不触碰用户个人日常浏览器或主程序 `WebView2Cache`） |
 | `desktop_exe/admin_sync.go` | 桌面端专属受控 Edge/Chromium（`1440×900`）三阶段后台一键同步状态机：4 层防交接 CDP 启动、独立 Profile 持久化免登、`Runtime.addBinding` `<1ms` 捕获账密、**严格遵守验证码合规边界**；**Stage 1** 导出用户表；**Stage 2** 同窗进入「资金管理 → 充值管理 → 今日 → 刷新（禁点重置）」全翻页抓红标「首存」；**Stage 3 + Stage 2B** 严格非阻断衔接——在「充值管理」切 `本月` 采集后进入「提现管理」，**先于切换 `本月` 之前自动完成 Stage 2B `今日 + 刷新` 全翻页固定列去重抓取红标「首提」（严取实际到账金额、成功白名单、零额外菜单跳转）**，再切 `本月` 采集月度实提单 |
 | `desktop_exe/dialogs_windows.go` / `dialogs_stub.go` | Windows 原生文件打开/保存对话框（含 `showSaveExportFileDialog` 支持伞下/战区明细 `.xlsx`/`.csv` 原生另存为与非 Windows 自动化测试桩） |
 | `desktop_exe/xlsx_io.go` | 5 页签 `master.xlsx` 读写、后台用户表列映射（精度优先级 + 排除「实名状态」伪姓名列）以及通用资金订单表解析器 `parseFinanceOrdersFile(raw, kind, targetMonth)` |
-| `desktop_exe/storage.go` | 配置持久化（含 `DismissedBackupCutoffAt`、`DismissedBackupIDs`）、`saveAutoBackupWithMeta()`、`PendingRecovery` 云端印记、本地历史备份扫描、`pending_cloud_edits.json` 断网队列、`radar_analytics.json` 读写与规范化（新增 `normalizeFirstWithdrawSnapshot` / `upsertFirstWithdrawSnapshot` / `normalizeRegionStrategicFlag` / `upsertMapFlag`），以及 `resetStaleWebView2HostZoom()` |
-| `desktop_exe/collab_hub.go` | 30 人并发 50ms SSE 实时协同中枢：锁内零写盘零网络 I/O（`< 0.5ms`）、WAL + 60ms 合并刷盘、`compactResp` 增量响应、Presence 去重 + 128 槽分级优先 SSE 队列、字段级局部合并、防覆盖锁、字段级 CAS 安全撤销、`/collab/op` 新增 **`syncfirstwithdraws` 与 `setmapflag`**（连同 `syncfirstdeposits` / `syncmonthlycash` / `synccashbaseline` 通过 SSE `"radar_analytics"` 50ms 全员实时同步）以及免密分享链接 `/s/<token>` |
+| `desktop_exe/storage.go` | 配置持久化（含 `DismissedBackupCutoffAt`、`DismissedBackupIDs`、**新增 `LastCloudSyncedUpdateAt` / `LastCloudSyncedUpdateUrl`** 与全量截断前水位线计算 `computeLatestCloudSyncedCutoff()`）、`saveAutoBackupWithMeta()`、`PendingRecovery` 云端印记、本地历史备份扫描、`pending_cloud_edits.json` 断网队列、`radar_analytics.json` 读写与规范化，以及 `resetStaleWebView2HostZoom()` |
+| `desktop_exe/collab_hub.go` | 30 人并发 50ms SSE 实时协同中枢：锁内零写盘零网络 I/O（`< 0.5ms`）、WAL + 60ms 合并刷盘、`compactResp` 增量响应、Presence 去重 + 128 槽分级优先 SSE 队列、字段级局部合并、防覆盖锁、字段级 CAS 安全撤销、`/collab/op` 支持 `syncfirstdeposits` / `syncfirstwithdraws` / `syncmonthlycash` / `synccashbaseline` / `setmapflag` 通过 SSE `"radar_analytics"` 50ms 全员实时同步，以及免密分享链接 `/s/<token>` |
 | `desktop_exe/web_server.go` | 协同 Web Hub HTTP 路由（严格不暴露桌面端 `/api/admin-sync/*` 与 `/api/save-export-file`）、单成员 RFC 1952 Gzip 64 槽缓存 HTML、`/health`、归档发布 `/api/app/publish-release` 与 Web UI 零重启热更新 `/api/app/publish-web-ui` |
-| `desktop_exe/updater_github.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护、云端同步快路径安心备份与版本归档 `/api/app/download` |
-| `desktop_exe/main.go` | 桌面端入口、32 长连接代理池、透明 JSON Gzip、云端同步更新静默恢复清理、`/api/doc/mirror-cloud`、`/api/recovery/dismiss`、`/api/admin-sync/consume-first-withdraws`、`/api/radar/analytics`（支持 `firstWithdraw` 与 `mapFlag`）、SIGTERM 优雅停机与 Per-Monitor V2 DPI 声明 |
-| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含新增 `TestFirstWithdrawSnapshotNormalizeAndCollabSync` 与 `TestMapFlagsSyncAndPersistence` 及全量 `-race` 零竞态检测） |
+| `desktop_exe/updater_github.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护、云端同步快路径安心备份并持久化 `LastCloudSyncedUpdateAt` 水位线，以及版本归档 `/api/app/download` |
+| `desktop_exe/main.go` | 桌面端入口、32 长连接代理池、透明 JSON Gzip、云端同步更新静默恢复清理、`/api/doc/mirror-cloud`、`/api/backups/recovery-candidates`（返回全量截断前云端已同步水位线）、`/api/recovery/dismiss`（支持单调推进 `dismissBeforeSavedAt`）、`/api/admin-sync/consume-first-withdraws`、`/api/radar/analytics`、SIGTERM 优雅停机与 Per-Monitor V2 DPI 声明 |
+| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含新增 `TestCloudSyncedWatermarkSurvivesTruncationAndDismissBeforeSavedAt` 及全量 `-race` 零竞态检测） |
 | `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、同构字段级 CAS 安全撤销与 `changedFields` 局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 22 项全量单元测试（T01–T22） |
 | `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release 并通过仓库加密 Secrets 自动完成三通道同步 |
-| `verify_v7_5_22_region_map_sandbox.py` | 100% 合成零隐私全链路 E2E（M1–M8）：真实 34 省 + 367 地级市 + 南海诸岛离线 0 外网/0 滤镜/0 Emoji、6 项 `/grill-me` 铁律精确校验（未充值兵力=0、总国库===树现金流 0.00 差、隐藏顶层归队、散兵石板灰、45° 双雄斜纹、红危城禁封王都、大本营、清爽树枝 1:1 切换同步）、江苏 13 真实市界下钻与 `Esc`、血缘飞线与开疆时间轴回放、4 战术视野与双周期/全屏大屏、双浏览器 50ms SSE 战略插旗与迷雾海域一键归队光束、指挥卡 3 键导出与老甲板兼容 |
-| `verify_v7_5_22_today_first_withdraw.py` | 100% 合成零隐私全链路 E2E（W1–W4）：真实 Go CDP Stage 2B 提现管理 2 页全翻页 + Element UI 固定列去重 + 严取实际到账金额 + 驳回/复提跳过 + Stage 3B 零受影响、清爽树枝单 `首提`/`[首存][首提]` 并排零重叠/红标反白/0 滤镜、搜 `首提` 秒显自动展开 L3 + `#radar-fw-audit-modal` 回访核对 + 北京零点自消、双浏览器 50ms SSE 实时同步 |
-| `verify_v7_5_21_clean_update_sync.py` | 100% 合成零隐私全链路 E2E（U1–U5）：云端同步更新零误报未上云、离线补推、存量旧备份一键永久静音与纯本地零回归 |
-| `verify_v7_5_20_monthly_top_team_cash.py` | 100% 合成零隐私全链路 E2E（M1B + M1–M5）：真实三阶段 Go CDP 后台同步（含 Stage 2B 无缝兼容）、12 支顶层团盈亏全览、右键 `+顶层` 与月基线交叉核对 |
+| `verify_v7_5_22_region_map_sandbox.py` | 100% 合成零隐私全链路 E2E（M1–M9）：离线 34 省 + 367 地级市 + 南海诸岛（0 外网/0 滤镜/0 Emoji）、v7.5.23 呼吸感默认态、6 项 `/grill-me` 铁律、江苏 13 市下钻与 `Esc`、可收折开疆时间轴回放、5 战术视野（含 `作战路线` 军事要图 + HQ 椭圆集结圈 + Canvas 渐变阔体倒钩进攻箭头）、`显示选项 ▾` 折叠面板与微缩缩放卡、双浏览器 50ms SSE 战略插旗与迷雾归队光束、老甲板兼容，以及 **M9 高密度压测（22+ 占领省 + 江苏全 13 市同时占领真实包围盒 0 文字重叠 + 单槽高优徽章门禁）** |
+| `verify_v7_5_22_today_first_withdraw.py` | 100% 合成零隐私全链路 E2E（W1–W4）：真实 Go CDP Stage 2B 提现管理 2 页全翻页 + 固定列去重 + 严取实际到账金额、清爽树枝单 `首提`/`[首存][首提]` 并排零重叠/红标反白/0 滤镜、搜 `首提` 秒显自动展开 L3 + `#radar-fw-audit-modal` 回访核对 + 北京零点自消、双浏览器 50ms SSE 同步 |
+| `verify_v7_5_21_clean_update_sync.py` | 100% 合成零隐私全链路 E2E（U1–U6B）：云端同步无感更新零误报、离线补推、存量旧备份一键永久静音与安全主按钮层级、**U6A（15 份老旧备份超 12 条上限被最新云端同步水位线零点击自动退休且云端 `📌顶层` 100% 完好）+ U6B（无水位线直升机器也绝不拿旧备份反向覆盖云端 `📌顶层`/清空姓名/已删标签，仅找回未锁 `📍`）** 与纯本地零回归 |
+| `verify_v7_5_20_monthly_top_team_cash.py` | 100% 合成零隐私全链路 E2E（M1B + M1–M5）：真实三阶段 Go CDP 后台同步（含 Stage 2B 兼容）、顶层团盈亏全览、右键 `+顶层` 与月基线交叉核对 |
 | `verify_v7_5_13_radar_3col_first_deposit.py` | 100% 合成零隐私全链路 E2E（D1–D4）：6 类首存漏算修复、核对明细弹窗、树枝红 `首存` 标、搜 `首存` 与北京零点自消 |
 | `verify_v7_5_15_subtree_account_export.py` | 100% 合成零隐私全链路 E2E（E1–E7）：搜索下拉右键/行内/隐藏号直导与画布置顶多选去重 `.xlsx`/`.csv` 导出及热路径性能门禁 |
 | `verify_v7_5_14_branch_quick_tags.py` | 100% 合成零隐私全链路 E2E（T1–T4）：清爽树枝彩色圆角胶囊标签即时显树、红标零冲突、`0.00px` 零漂移与 SSE 同步 |
@@ -65,7 +65,7 @@
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.22 / v1.3.36）
+## 三、版本演进里程碑（v1.0 → v7.5.23 / v1.3.37）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并；分层卡片显示注册日期与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -95,9 +95,11 @@
 - **v1.3.33（v7.5.19 默认隐藏 `>7 天` 未登录且过滤 `0` 资金会员 + 「垫资」全豁免显示 + 彻底修复「退出聚焦」不会恢复原展开树枝）**：每次启动/刷新默认仅显示近 7 天有登录且有任意资金记录的活跃会员，备注/标签含 `垫资` 全豁免强制显示；修复 `computeTreeLayout()` 作用域缓存与 `expandToDepth()` 聚焦隔离，首次进聚焦保存 `preFocusSnapshot` 退出时 1:1 精确还原展折态与小地图，支持 `Esc` 退出与 0 Emoji Solar 聚焦条。
 - **v1.3.34（v7.5.20「当月团队现金王」精准重构 — 仅计人工标记「顶层」代理团队 + 后台本月充提实单 + 盈亏全览与核对明细）**：仅计人工标记「顶层」代理团队全量伞下（兼容 `📌 顶层 xxx` / 备注 / 右键紫色 `+顶层`、绕开 `>7天/0充` 隐藏防漏算、嵌套顶层总计去重）+ 三阶段后台同步自动抓本月充值与实提（导出优先/DOM 全翻页回退、提现严取实际到账金额、50ms SSE 同步）+ 一键导入上月末基线（0 改树 + 双源交叉核对）+ 全部顶层团盈亏全览与逐人充提核对弹窗。
 - **v1.3.35（v7.5.21 彻底根治每次程序更新误报「未自动上云 / 含未保存内容」+ 静默无缝升级体验）**：消除云端自动保存态 `isDocDirty` 虚脏、更新前等待落盘并自动补推离线队列、为 `pre_update` 备份与 `PendingRecovery` 写入云端同步印记并校准本地镜像、重启静默直连零抖动轻提示，`/api/recovery/dismiss` 升级时间截断与候选 ID 持久静音（「采用服务器版本（不再提醒旧备份）」一次点选永不复弹）。
-- **v1.3.36（v7.5.22 地区雷达「真实中国地图战略沙盘游戏」+ 树状图清爽树枝「当天首提」全链路）**：
-  - **真实中国地图战略沙盘游戏**：内嵌 Apache ECharts 4.9.0 官方开源标准中国 Albers 投影 34 省 + **367 座真实地级市行政边界** + 南海诸岛九段线（100% 离线 0 外网、0 SVG `<filter>`、0 卡通 Emoji、Obsidian 暗夜 / Warm Ceramic 亮色双主题 + 一键 **全屏战情大屏**）；严格落实 6 项 `/grill-me` 铁律（备注 `顶层` = 独立军阀 / 无顶层 = 中性石板灰「独立散兵」、1:1 同步清爽树枝可见集合、**未充值人员战斗兵力严格计 0**、**天下总国库 === 清爽树枝总净现金流（0.00 误差）**、Top-1 `<55%` & Top-2 `≥22%` 渲染 45° 双雄争夺斜纹 + `争夺`、5 阶城池 + 亏空省挂红 **`危城`** 且禁封王都 + 军阀核心城自动插 **`大本营`**、总国库 ↔ 本月粮草双周期切换）；完整实现天下军阀榜透视、2× HiDPI 60fps Canvas 跨省/跨市血缘流光飞线与「开疆拓土」时间轴战役回放、点击省份平滑飞镜下钻渲染真实地级市边界（`Esc` 逐级退回）、左下「迷雾海域 / 海外哨站」一键同上级归队发射翡翠金归队光束、4 套战术视野 + 4 枚指挥官战略战旗（支持地图右键、50ms SSE 多人同步持久化）、战区指挥卡 3 键（`树上高亮 / 聚焦主帅 / 导出该区明细 .xlsx`）与下方可折叠老甲板 100% 双向兼容；
-  - **树状图清爽树枝「当天首提」全链路**：Go CDP Stage 2B 切入 `提现管理` 后自动先抓当日红标 **`首提`**（全翻页 + Element UI 固定列去重 + `#F56C6C` 浅红识别 + 严取实际到账金额 + 成功白名单，零额外跳转无缝衔接本月提现）；清爽树枝行首渲染 1:1 鲜红圆角 **`首提`** 矢量标（`32×17px`、0 滤镜、与 `首存` 并排零重叠、红标警示块自动反白、卡片肩标与 HD PNG 同源）；顶栏搜索 `首提` / `今日首提` / `当天首提` 秒出全名单并明黄高亮自动展开，内置 **`#radar-fw-audit-modal`** 今日首提回访核对弹窗、侧栏 `今日首提` 筛选、50ms SSE 全员同步与北京时间零点免刷新自动清零。
+- **v1.3.36（v7.5.22 地区雷达「真实中国地图战略沙盘游戏」+ 树状图清爽树枝「当天首提」全链路）**：内嵌 Apache ECharts 4.9.0 开源标准中国 Albers 投影 34 省 + 367 真实地级市行政边界 + 南海诸岛九段线（100% 离线 0 外网/0 滤镜/0 Emoji/双主题/全屏大屏）、6 项 `/grill-me` 军阀/未充值兵力=0/国库=树现金流/双雄 45° 斜纹/红危城禁封王都/军阀大本营/双周期粮草口径、跨省血缘飞线 + 开疆时间轴回放 + 省→市飞镜下钻 + 迷雾海域一键归队光束 + 4 枚战略战旗 50ms SSE 多人同步 + 指挥卡 3 键出征与老甲板全兼容；以及 Go CDP Stage 2B 提现管理今日红标 `首提` 实抓 + 清爽树枝 1:1 鲜红圆角 `首提` 标 + 搜 `首提` 秒出回访名单 + `#radar-fw-audit-modal` 回访核对弹窗与北京零点自消。
+- **v1.3.37（v7.5.23 彻底根治旧备份回魂弹窗与反向覆盖云端 `📌顶层` + 地区地图沙盘「呼吸感大减负」与「作战路线」军事作战要图渐变阔体倒钩进攻箭头）**：
+  - **零旧备份回魂弹窗 & 零反向覆盖**：Go 后端在 12 条截断之前扫描全量备份并持久化 `LastCloudSyncedUpdateAt` 云端同步水位线，前端 Pass 2 以 `max(dismissedBackupCutoffAt, latestCloudSyncedAt)` 零点击自动退休早于最近一次云端同步升级的老旧备份；`analyzeLocalAnnotationOverlay` 历史自动扫描严守绝不覆盖云端已锁 `📌` 地区或抹除 `顶层` 标记，命中云端更新记录（`cloudProvablyNewerOnRecord`）直接跳过绝不回滚已清姓名/已删标签/旧备注；历史弹窗按钮主次互换默认高亮最安全的 **「采用服务器版本（不再提醒旧备份）」**，移除误导性 `（推荐）`；
+  - **地区地图沙盘「呼吸感视觉大减负」+ 2D 防重叠文字引擎**：地图主舞台视野扩容 **+62%**（`calc(100vh - 156px)`）；右侧战区指挥卡、下方 6 维雷达明细甲板与底部开疆时间轴均默认优雅收起（点击省/市滑出指挥卡、左下 **`▶ 开疆回放`** 一键展开）；左侧军阀榜瘦身为 `204px` 2 行紧凑卡；左上控制条精简为 5 视野 + **`显示选项 ▾`** 折叠面板，右下新增微缩 `+ / − / ◎` 缩放卡；内置 **贪心 2D 标签防重叠避让引擎**（实测全国 22 省 & 江苏 13 市高密度全占领 `0` 重叠）、空白省默认隐名、城池全景语义降噪、单槽高优徽章（战旗 > 危城 > 争夺）与 3 行毛玻璃极简悬停快报；
+  - **第 5 战术视野「作战路线」（军事作战要图）**：配备暖米羊皮纸亮色 / 深蓝海图暗色底盘、各军阀大本营椭圆集结圈（`.sb-hq-assembly`）、2× Canvas 60fps **`drawOperationalCampaignArrow` 宽尾半透渐变 → 双侧实线描边 → 锋锐倒钩矛头** 阔体进攻箭头、品红虚线挺进前锋弧、3 档兵力粗细、`+N兵` 标牌与 `🔴 重点主攻` 虚线拟定箭头，开疆回放时箭头沿时间轴动态前伸突进；默认 `arcsMode = 'selected'` 保证非作战视野全景零蛛网，悬停/点选任意省或军阀瞬间亮起。
 
 ---
 
@@ -108,18 +110,18 @@
    - 公开仓库 `member-hierarchy-tree-app` 及其 `MEMORY.md` 严禁出现任何客户真实数据、私服/后台 IP 或端口、Sheet ID、房间密钥或 Token；后台同步默认网址仅通过私有 CI 加密 Secrets 注入或用户本机 `config.json` 配置，账号密码仅用 Windows DPAPI 加密存本机，绝不落盘明文、绝不回传前端、绝不上传云端。
    - 验证码合规红线：后台登录页若存在验证码/动态口令，严禁自动填码、识别或绕过验证码；仅自动填充已保存账密并将焦点移至验证码框由用户人工完成。
    - 孤儿进程清理红线：`terminateOrphanAdminSyncBrowsers` 必须严格校验目标进程命令行包含完整隔离路径 `AdminSyncBrowserProfile`，绝不可终止用户的个人 Edge/Chrome 浏览器或主程序 `WebView2Cache`。
-   - 导入数据防错、导出账号防变形、红标首存/首提与本月充提精准抓取红线：表头映射必须排除「实名状态/是否实名/实名认证/实名时间」等非姓名列并按别名精度优先级选列；老会员累计金额绝不可因空白单元格清零、老会员 `lastLoginTime` 绝不可因旧表倒退、已有上级绝不可被空白上级列清空；触发高危异常时全自动合并必须自动刹车转人工确认；**Stage 2 充值管理与 Stage 2B 提现管理当日红标抓取必须只点击「今日」+「刷新」（严禁误点「重置」）、单遍合并 Element UI 固定列去重、排除上级/代理列、提现严取 `实际到账金额/实际出款金额` 而非申请金额、成功白名单优先、按北京时间自然日口径计算并严格非阻断**；**Stage 3 本月充提采集必须严格非阻断、仅在页面存在「本月」按钮或日期范围选择器时才执行、订单号去重且过滤非本月单，分页器与页大小下拉必须按 `isVisible` 选取可见节点以兼容 RuoYi `<keep-alive>`；前端「当月团队现金王」在存在人工标记「顶层」团队时默认锁为 `marked_top`、走全量原始树 `getRawSubtreeIndex()` 防 `>7天/0充` 隐藏漏算、全量展示绝不截断前 10、总盘按成员去重防嵌套顶层双算，且一键导入上月末基线绝不改动当前树任何成员记录**；**地图沙盘严格 1:1 同步清爽树枝可见集合，未充值成员战斗兵力严格计 `0`，天下总国库 === 清爽树枝总净现金流（`BigInt` 0.00 误差），亏空省/市自动挂 `危城` 且禁止封 `帝国王都`，地图矢量资产 100% 离线内嵌 0 外网请求**；**伞下/战区明细导出 `.xlsx` 必须对手机号列强制使用 `t="inlineStr"` 文本单元格（杜绝科学计数法）、金额列使用 `t="n"` 数值单元格且汇总全程采用 `BigInt` 整分防浮点误差**；桌面回环接口 `/api/save-export-file` 与 `/api/admin-sync/*` 绝不暴露在 `web_server.go`，前端必须以 `state.mode === 'desktop_exe' && !IS_WEB_SERVER` 严守。
+   - 导入数据防错、导出账号防变形、红标首存/首提与本月充提精准抓取红线：表头映射必须排除「实名状态/是否实名/实名认证/实名时间」等非姓名列并按别名精度优先级选列；老会员累计金额绝不可因空白单元格清零、老会员 `lastLoginTime` 绝不可因旧表倒退、已有上级绝不可被空白上级列清空；触发高危异常时全自动合并必须自动刹车转人工确认；**Stage 2 充值管理与 Stage 2B 提现管理当日红标抓取必须只点击「今日」+「刷新」（严禁误点「重置」）、单遍合并 Element UI 固定列去重、排除上级/代理列、提现严取 `实际到账金额/实际出款金额` 而非申请金额、成功白名单优先、按北京时间自然日口径计算并严格非阻断**；**Stage 3 本月充提采集必须严格非阻断、仅在页面存在「本月」按钮或日期范围选择器时才执行、订单号去重且过滤非本月单，分页器与页大小下拉必须按 `isVisible` 选取可见节点以兼容 RuoYi `<keep-alive>`；前端「当月团队现金王」在存在人工标记「顶层」团队时默认锁为 `marked_top`、走全量原始树 `getRawSubtreeIndex()` 防 `>7天/0充` 隐藏漏算、全量展示绝不截断前 10、总盘按成员去重防嵌套顶层双算，且一键导入上月末基线绝不改动当前树任何成员记录**；**地图沙盘严格 1:1 同步清爽树枝可见集合，未充值成员战斗兵力严格计 `0`，天下总国库 === 清爽树枝总净现金流（`BigInt` 0.00 误差），亏空省/市自动挂 `危城` 且禁止封 `帝国王都`，地图矢量资产 100% 离线内嵌 0 外网请求，全国与地级市标签经贪心 2D 碰撞引擎确保 `0` 组重叠，每省单槽高优徽章 `<= 1`**；**伞下/战区明细导出 `.xlsx` 必须对手机号列强制使用 `t="inlineStr"` 文本单元格（杜绝科学计数法）、金额列使用 `t="n"` 数值单元格且汇总全程采用 `BigInt` 整分防浮点误差**；桌面回环接口 `/api/save-export-file` 与 `/api/admin-sync/*` 绝不暴露在 `web_server.go`，前端必须以 `state.mode === 'desktop_exe' && !IS_WEB_SERVER` 严守。
 2. **视觉与性能硬规范**：
    - 顶部工具栏、侧栏、底栏、小地图、聚焦条、代理雷达、地区地图沙盘、首存/首提核对弹窗、当月充提核对弹窗、引导、撤销提示与协同 Toast 等 UI Chrome 保持 **Solar Bold Duotone SVG 矢量图标，0 卡通 Emoji**（仅保留语义地区锁图标 `📌`）。
    - 所有弹窗 `.modal-card` 与 `#canvas-context-menu`（`z-index: 95`）遵循统一暖陶瓷浅色纸面令牌域（`#faf9f5 → #efeee8` + `#141416` 深墨字），在亮/暗双画布主题下均须保证高对比度无暗底黑字或白底浅字冲突；**`#studio-header` 保持 `z-index: 46`（严格高于画布与 `#studio-banner-stack: 42` 及 `#multi-select-bar: 44`，严格低于 `#edit-drawer: 48`、`.modal-backdrop: 65`、`#app-toast: 88` 与 `#canvas-context-menu: 95`）**。
-   - 实时画布与地图沙盘 SVG 保持 **0 个 `[filter]` 高斯模糊元素**（60fps 流畅缩放/平移保障；沙盘动效飞线/烽火/归队光束走独立 2× HiDPI `<canvas>` 并在切离地区雷达或命中 `prefers-reduced-motion` 时自动休眠 `rAF`）；清爽树枝红 `首存` / `首提` 标与彩色胶囊均须纯矢量 `<rect>` + `<text>`（0 滤镜）并完整计入 `textStartX`/`line1EndX`/`contentRightX`/`w` 保证并排零重叠；字体保持 `text-rendering: auto` 以适配 Windows ClearType HiDPI 锐度；`recomputeAndRenderAll()` 热路径严禁全量重建 `#parent-options-datalist`（必须走脏标记聚焦懒刷新），`renderTreeSvg(false)` 视口裁剪严禁置脏 `minimapBaseDirty`，但一旦 `isLastLayoutScopeStale()` 检测到聚焦/代理线作用域切换必须强制重算布局并置脏 `minimapBaseDirty = true`；超过 3,000 节点全景 `overview` LOD 必须启用裁剪与采样防 SVG DOM 爆炸；雷达进度条与滑块动画严格使用纯 GPU `transform`/`opacity`（`scaleX` 进度条，严禁动画 `width`/`height`），并完整遵循 `prefers-reduced-motion`；合并后树状图顶部 `#new-branch-nav-bar` 必须严格限定在 `activeView === 'tree'` 显示，切到代理雷达/地区雷达/大纲时自动隐藏绝不遮挡顶栏控制台。
+   - 实时画布与地图沙盘 SVG 保持 **0 个 `[filter]` 高斯模糊元素**（60fps 流畅缩放/平移保障；沙盘渐变阔体倒钩进攻箭头/烽火/归队光束走独立 2× HiDPI `<canvas>` 并在切离地区雷达或命中 `prefers-reduced-motion` 时自动休眠 `rAF`）；清爽树枝红 `首存` / `首提` 标与彩色胶囊均须纯矢量 `<rect>` + `<text>`（0 滤镜）并完整计入 `textStartX`/`line1EndX`/`contentRightX`/`w` 保证并排零重叠；字体保持 `text-rendering: auto` 以适配 Windows ClearType HiDPI 锐度；`recomputeAndRenderAll()` 热路径严禁全量重建 `#parent-options-datalist`（必须走脏标记聚焦懒刷新），`renderTreeSvg(false)` 视口裁剪严禁置脏 `minimapBaseDirty`，但一旦 `isLastLayoutScopeStale()` 检测到聚焦/代理线作用域切换必须强制重算布局并置脏 `minimapBaseDirty = true`；超过 3,000 节点全景 `overview` LOD 必须启用裁剪与采样防 SVG DOM 爆炸；雷达进度条与滑块动画严格使用纯 GPU `transform`/`opacity`（`scaleX` 进度条，严禁动画 `width`/`height`），并完整遵循 `prefers-reduced-motion`；合并后树状图顶部 `#new-branch-nav-bar` 必须严格限定在 `activeView === 'tree'` 显示，切到代理雷达/地区雷达/大纲时自动隐藏绝不遮挡顶栏控制台。
    - 整条纯红警示块判定必须严格使用 `isRedAlertBlockTag(t)`（仅命中 `[#red:红标]`），绝不可将 `[#red:重点盯盘]` 或自定义红色业务标签误判为整条红块或在取消红标/双击直编时误删。
    - HTTP Gzip 响应必须输出 **单成员 RFC 1952 Gzip 流**（严禁拼接多成员 gzip 块，避免 Chromium/Edge 截断 `<body>`）。
    - 视口锚点 `getLayoutNodeAnchorPoint()` 水平坐标必须锁定在节点稳定**左起点 `node.x`**，确保进出直编、实时增删彩色标签撑宽/缩窄与折叠展开全程 `0.00px` 横向零漂移；**自由主题拖拽停放**（`moveFloatingTopicPosition`）必须传 `{ skipAnchor: true }`。
    - 必须保持 `window` 捕获阶段全局 `wheel`/`gesture`/`keydown(Ctrl+ +/-/0)` 浏览器页面缩放拦截，以及 Windows 启动前 `resetStaleWebView2HostZoom()` 自愈清理，永久杜绝任何状态下顶栏/侧栏/底栏跟随放大。
 3. **四重数据安全、零覆盖护盾、无感更新与 30 人级零互扰协作**：
    - 所有人工编辑在线必须原子落盘服务端（WAL + 合并刷盘，更新走 `changedFields` 字段级局部合并），断网必须写入 `pending_cloud_edits.json`（含 `isNew` / `regTime`），联网或软件升级重启后在 Pass 0 自动字段级合并补推；右键快捷标签快速连点必须通过 FIFO 串行链 `ctxTagCommitChain` 逐一安全落盘绝不吞点击；红标首存、红标首提、本月充提实单、月基线快照与地图战略战旗同步均必须通过 `collabDispatchMutation('syncfirstdeposits' | 'syncfirstwithdraws' | 'syncmonthlycash' | 'synccashbaseline' | 'setmapflag', ...)` 同时兼容桌面代理模式与 Web 服务端模式。
-   - **在线更新防误报护盾**：云端已实时同步态下 `saveArtifactLocalStorage()`/`markDocDirty()`/`flushPendingCloudEdits()` 严禁将 `isDocDirty` 置为 `true`；`pre_update` 备份与 `PendingRecovery` 必须携带 `CloudSynced/CloudUrl/CloudVersion`；`confirmLocalCloudMergePush()` 仅按候选 ID 忽略已合并项（严禁设置全局 `dismissAllBeforeNow` 以免遮蔽其他未合并孤本），仅用户点击「采用服务器版本（不再提醒旧备份）」时设置 `DismissedBackupCutoffAt` 截断时间戳静音存量旧备份。
+   - **在线更新防误报 & 零旧备份回魂与反向覆盖护盾**：云端已实时同步态下 `saveArtifactLocalStorage()`/`markDocDirty()`/`flushPendingCloudEdits()` 严禁将 `isDocDirty` 置为 `true`；`pre_update` 备份与 `PendingRecovery` 必须携带 `CloudSynced/CloudUrl/CloudVersion`，同时在 `config.json` 持久化 `LastCloudSyncedUpdateAt`；`computeLatestCloudSyncedCutoff()` 必须在 12 条列表截断前扫描全量备份取最高云端同步水位线，Pass 2 自动以 `max(dismissedBackupCutoffAt, latestCloudSyncedAt)` 零点击永久退休早于最近云端更新的旧备份；`analyzeLocalAnnotationOverlay()` 历史扫描绝不覆盖云端已锁定 `📌` 地区或抹除 `顶层` 标记，命中云端更新记录（`cloudProvablyNewerOnRecord`）直接跳过绝不回滚旧姓名/旧标签/旧备注；历史弹窗主按钮永远突出最安全的「采用服务器版本（不再提醒旧备份）」，并支持单调推进 `dismissBeforeSavedAt`。
    - 后台表导入与服务端并发合并绝不可覆盖人工 `📌` 锁地区、姓名、红标/彩色标签、人工备注、自由文字分支及自由主题定位标签 `[#teal:自由主题@X,Y]`，并在云端合并后用服务端权威保护结果校准本地状态与镜像。
    - 多人协同下的撤销/重做必须严格遵循 **字段级 CAS + 活子节点守护 + 服务端原子终裁**；Presence 变更必须原位微更新绝不重建整树 SVG；远端更新必须携带视口锚点补偿确保 `0px` 跳屏。
    - **默认自动隐藏 `>7 天` 未登录且过滤 `0` 资金会员（含「垫资」全豁免与侧栏 `7天 / 30天` + `仅显有资金` 独立切换）必须严格保持纯视图投影（非破坏性）**，且 `DEFAULT_HIDE_INACTIVE_DAYS = 7`、`DEFAULT_HIDE_REQUIRE_FUND = true` 与 30 天雷达诊断窗口 `LOGIN_ACTIVE_WINDOW = 30` 必须保持彻底解耦；`computeThreeLens()` 必须同步暴露 `_hiddenInactiveSet` 与 `hiddenInactive30dSet` 且其内读取今日首存/今日首提手机号必须直接读 `state.radarAnalytics` 严禁递归调用缓存函数；**未并入的自由主题与自动占位分支严禁推进统计基准日 `refDate`**。
@@ -134,13 +136,13 @@
 # 1. 重建前端三件套（保持 desktop_app.html 为 zero_data=True，自动内嵌离线中国地图资产）
 python3 build_frontend.py
 
-# 2. Go 桌面端与协同服务端单元测试（含 Win64 交叉编译、首提/战旗 SSE 同步与全量 -race 竞态检测）
+# 2. Go 桌面端与协同服务端单元测试（含 Win64 交叉编译、水位线/首提/战旗同步与全量 -race 竞态检测）
 (cd desktop_exe && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o /dev/null . && go test -count=1 ./... && go test -race -count=1 ./...)
 
 # 3. Google Apps Script V8 22 项引擎测试
 node tests/test_code_gs.mjs
 
-# 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能/30人并发回归门禁（16 套）
+# 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能/高密度零重叠/30人并发回归门禁（16 套）
 python3 verify_v7_5_22_region_map_sandbox.py
 python3 verify_v7_5_22_today_first_withdraw.py
 python3 verify_v7_5_21_clean_update_sync.py
@@ -159,10 +161,10 @@ python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.36" -o /tmp/member-hierarchy-server-v1336 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.37" -o /tmp/member-hierarchy-server-v1337 .)
 
 # 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.36 -m "Release v1.3.36 (v7.5.22)"
+git tag -a v1.3.37 -m "Release v1.3.37 (v7.5.23)"
 git push origin main --follow-tags
 ```
 
@@ -170,9 +172,10 @@ git push origin main --follow-tags
 
 ## 六、已验证用户核心交互偏好与中长期扩展规划
 
-- **地区雷达升级「真实中国地图战略沙盘游戏」（清爽树枝为准 + 顶层军阀 + 未充值不计兵力 + 现金流即国库粮草）**：真实开源中国地图（34 省 + 367 真实地级市下钻 + 南海诸岛九段线，100% 离线 0 滤镜双主题 + 右上一键全屏战情大屏）；树状图备注/标签含 `顶层` 即独立成一支军阀（无顶层归中性石板灰「独立散兵」）；全部统计以清爽树枝可见数据为唯一基准，未充值人员不计入战斗兵力，净现金流即国库金额/粮草且天下总国库与清爽树枝总净现金流零误差；双雄争夺省显 45° 双色斜纹 + `争夺`，亏空省自动挂红 `危城` 且禁封王都，军阀核心城自动插 `大本营`；支持总国库 ↔ 本月粮草双周期、4 套战术视野、跨省血缘飞线 + 「开疆拓土」时间轴回放、左下迷雾海域一键同上级归队发射翡翠金光束、4 枚战略战旗 50ms 多人同步与战区指挥卡 3 键出征（树上高亮/聚焦主帅/导出明细）。
+- **地区雷达地图沙盘必须呼吸感十足、零文字重叠、并具备「军事作战要图」渐变阔体进攻箭头**：主舞台默认收起右侧指挥卡、底部回放条与下方 6 维明细甲板释放 +62% 视野，左侧军阀榜精简至 204px 2 行卡，高级选项收入 `显示选项 ▾`；全国全景与地级市下钻全程保持 **0 文字重叠**、空白省不显名、每省至多 1 枚高优微章；默认仅悬停/点选亮起进攻箭头杜绝全景蛛网，第 5 视野 **`作战路线`** 一键呈现羊皮纸/深海图作战要图底盘、军阀大本营椭圆集结圈、**宽尾渐粗→双侧实线描边→锋锐倒钩矛头** 渐变阔体箭头、品红挺进虚线弧与主攻虚线拟定箭头，开疆回放动态突进。
+- **地区雷达升级「真实中国地图战略沙盘游戏」（清爽树枝为准 + 顶层军阀 + 未充值不计兵力 + 现金流即国库粮草）**：真实开源中国地图（34 省 + 367 真实地级市下钻 + 南海诸岛九段线，100% 离线 0 滤镜双主题 + 右上一键全屏战情大屏）；树状图备注/标签含 `顶层` 即独立成一支军阀（无顶层归中性石板灰「独立散兵」）；全部统计以清爽树枝可见数据为唯一基准，未充值人员不计入战斗兵力，净现金流即国库金额/粮草且天下总国库与清爽树枝总净现金流零误差；双雄争夺省显 45° 双色斜纹 + `争夺`，亏空省自动挂红 `危城` 且禁封王都，军阀核心城自动插 `大本营`；支持总国库 ↔ 本月粮草双周期、5 套战术视野、跨省血缘阔体箭头 + 「开疆拓土」时间轴回放、左下迷雾海域一键同上级归队发射翡翠金光束、4 枚战略战旗 50ms 多人同步与战区指挥卡 3 键出征（树上高亮/聚焦主帅/导出明细）。
 - **树状图清爽树枝同步显当天「首提」红标 + 搜「首提」秒出回访名单**：与「首存」同级对称——后台一键同步进入提现管理自动顺手抓完今日全部红标 `首提`（全翻页、固定列去重、严取实际到账金额），树枝行首挂 1:1 鲜红圆角 `首提` 标（与 `首存` 并排零重叠，红标块自动反白），顶栏搜 `首提`/`今日首提` 秒列名单并明黄高亮展开，支持回访核对弹窗、50ms SSE 全员同步与北京时间零点自动清零。
-- **在线更新无感静默、零误报「未自动上云 / 含未保存内容」（同时 100% 零丢数）**：日常在公司服务器实时同步态下改备注、打标签、删标签后点击一键在线更新，重启后必须静默直连公司服务器并仅给单条「软件已自动更新至最新版，云端数据已实时同步！」轻提示，绝不再误弹「含未保存修改」横幅或「发现本机未上云人工标注」弹窗；存量老版本旧备份点一次「采用服务器版本（不再提醒旧备份）」即可永久静音不再打扰（文件仍安全保存在历史备份列表随时可手动恢复），真正断网离线编辑与纯本地模式仍 100% 自动保护与无损补传。
+- **在线更新无感静默、彻底根治老旧备份回魂弹窗与反向覆盖云端 `📌顶层` 标注（同时 100% 零丢数）**：日常云端同步态更新后重启静默直连服务器并仅给单条轻提示；全量截断前云端已同步水位线自动零点击永久退休早于最近一次云端同步升级的存量老备份，绝不再出现升级后翻出旧备份打扰；即便旧版直升触发历史恢复，对比引擎也严守绝不拿旧普通 `📌` 反向覆盖云端已升级的 `📌顶层` 或回滚已清姓名/已删标签，且默认高亮最安全的「采用服务器版本（不再提醒旧备份）」；真正断网离线编辑与纯本地模式仍 100% 自动保护与无损补传。
 - **「当月团队现金王」只计人工标记「顶层」代理团队整体现金、全量展示盈亏并支持一键核对明细**：备注、地区或标签含 `顶层`（或右键一键点紫色 `+顶层`）的代理团长即为统计对象，绝不混入非顶层下级子团长；统计走全量原始伞下（包含已隐藏的 `>7天/0充` 成员与隐藏团长）绝不漏算老会员当月复充与大额提现；后台一键同步自动抓取本月充值与本月实际提现单（优先导出 `.xlsx`、兜底 DOM 全翻页、50ms SSE 推全员），也可一键导入上月末旧表作为月基线交叉核对；中列完整展示全部顶层团队不截断前 10，支持 `全部 / 盈利 / 亏钱` 与 `贡献最多 ↓ ↔ 亏钱最多 ↑` 秒看谁贡献最多、谁当月还在亏钱，点 `充提明细` 逐人核对并点击直达树枝。
 - **默认只展示近 7 天有登录且有充值/资金数据的活跃会员 + 「垫资」全豁免显示 + 零数据破坏**：每次启动/刷新默认自动隐藏超过 7 天未登录的会员与 0 资金空号，仅显示近 7 天有登录且有任意资金记录（充值/余额/底仓/提现/总资产任一 `>0` 或首充/今日首存/今日首提）的会员；**凡备注或标签含「垫资」的会员无论是否超 7 天未登录或 0 资金均强制豁免显示**；底部常驻 **`隐>7天/0充 (N)`** 一键可随时临时切换全量历史（刷新恢复精简默认态），左侧控制台支持 **`7天`（默认）/ `30天`** 与独立 **`仅显有资金（垫资豁免）`** 自由组合；跨隐藏上级的活跃下级虚线无损桥接不断链；搜索命中隐藏人员精准提示原因并支持一键显露直达或直接导出伞下。
 - **「退出聚焦」必须精确恢复进入聚焦前的展开/折叠状态（绝不卡死残枝、也不强行炸开手动折叠分支）**：默认全展开状态进入任意团队长聚焦后，点击「退出聚焦」/ 面包屑「全表」/ 按 `Esc` 必须瞬间 100% 恢复全树所有分支与完整小地图；若进入前手动折叠了某些分支，退出后精准保持原折叠态，且在聚焦内切 L2 层级绝不破坏外部树枝状态。
