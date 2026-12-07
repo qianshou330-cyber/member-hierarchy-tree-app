@@ -6,14 +6,14 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-07（**v7.5.26 / 桌面端 v1.3.40**）
+- **最后更新**：2026-12-07（**v7.5.27 / 桌面端 v1.3.41**）
 
 ---
 
 ## 一、项目定位与双仓库架构
 
-本系统是一套面向多级代理/会员团队运营的 **XMind 级树状层级可视化、2.5D 真实地形与四级区县中国地图战略沙盘/军事作战要图、战力诊断与 30 人级 50ms 实时协同系统**，支持三大运行形态：
-1. **Windows 桌面端单文件 EXE**（Go 1.24 + WebView2 / Edge App 模式，Per-Monitor V2 HiDPI 锐利渲染，启动自动清理历史 `127.0.0.1` Host 缩放残留，内置纯 Go 本地 CDP 三阶段后台自动导出、红标「首存 / 首提」与「本月充值 + 本月实提」双轨实单抓取引擎、Windows 原生 DPAPI 本机凭据加密存储、自动防残留与一键安全清理下载/缓存引擎与原生 `.xlsx`/`.csv`/`.png` 伞下/战区明细及 2× 战情海报保存弹窗，内嵌离线 Apache ECharts 4.9.0 + Natural Earth 1:10m/50m + GeoMapData_CN 中国 Albers 34 省 + 367 地级市 + 2,842 真实区县矢量与真山脉地形地图资产及前端 `desktop_exe/assets/desktop_app.html`）；
+本系统是一套面向多级代理/会员团队运营的 **XMind 级树状层级可视化、大清 1820 全盛秋海棠像素级县域战略沙盘/军事作战要图、战力诊断与 30 人级 50ms 实时协同系统**，支持三大运行形态：
+1. **Windows 桌面端单文件 EXE**（Go 1.24 + WebView2 / Edge App 模式，Per-Monitor V2 HiDPI 锐利渲染，启动自动清理历史 `127.0.0.1` Host 缩放残留，内置纯 Go 本地 CDP 三阶段后台自动导出、红标「首存 / 首提」与「本月充值 + 本月实提」双轨实单抓取引擎、Windows 原生 DPAPI 本机凭据加密存储、自动防残留与一键安全清理下载/缓存引擎与原生 `.xlsx`/`.csv`/`.png` 伞下/战区明细及 2× 战情海报保存弹窗，内嵌离线大清 1820 全盛秋海棠 37 大疆域（现中国 34 省 + 外蒙古 22 盟 + 唐努乌梁海 + 外东北含库页岛）× 395 盟市 × 3,367 真实县/苏木矢量与 960×788 真山脉地形/96 河湖地图资产及前端 `desktop_exe/assets/desktop_app.html`）；
 2. **云端多人协同 Web Hub 服务端**（同一 Go 二进制 `--serve-web-hub` 模式，提供锁内零写盘 + 崩溃安全 WAL + 60ms 合并刷盘、50ms SSE 分级优先实时广播含 `radar_analytics` 今日首存/今日首提/本月充提实单/历史月基线/地图战略战旗快照、池化 level-5 单成员 RFC 1952 Gzip 64 槽缓存 HTML 与 BestSpeed 透明 JSON Gzip、免密编辑/只读分享链接 `/s/<token>`、后台表智能合并、版本归档、桌面端专属在线更新接口 `/api/app/publish-release` 以及 **分享链接 Web UI 零重启热更新接口 `/api/app/publish-web-ui`**）；
 3. **Google Sheets + Apps Script（V8）后端**（`apps_script/Code.gs` + `TreeApp.html` 5 页签联动工作簿与公式保护引擎）。
 
@@ -28,9 +28,9 @@
 
 | 路径 | 职责说明 |
 |---|---|
-| `scripts/build_china_sandbox_map.py`、`assets/china_sandbox_map.json` & `assets/china_counties_map.json.gz` | 开源中国大战略地图离线编译管线与双资产包：基于 Apache ECharts 4.9.0 官方 `china.json`（34 省）+ `china-cities.json`（367 地级市）+ `nanhai.js`（南海诸岛九段线）+ Natural Earth 1:50m Gray Shaded Relief（Albers 真山脉浮雕 WebP）+ Natural Earth 1:10m（44 条中国干流水系与 41 大湖泊）+ `lyhmyd1211/GeoMapData_CN`（2,842 个全国真实区县/县级市行政多边形，202 KB gzip 懒解码 + `countyAliasIndex` 四级智能归属索引 + `provinceAdjacency` 省界邻接矩阵），100% 离线 0 外网请求、0 业务数据 |
-| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；**v7.5.26 核心升级**：清爽树枝默认「只显/只算充提（人工未充留显）」精准口径（严格 `deposit > 0 \|\| actualWithdraw > 0 \|\| 今日红标首存/首提` + 保留 7 天未登录过滤；所有人工编辑未充值树枝含姓名/`📌` 锁地区/业务标签/备注/年龄/`垫资`/`待补号_*`/自由主题及静默系统标记 `[#teal:人工留显]` 均免受 `0充提` 与 `>N天未登录` 双重自动隐藏、正常显示、在 `paidOnlyCalc` 模式下贡献 `0 人 / ¥0.00` 且绝不推进 `refDate`，下级已充业绩照常穿透向上汇总，全树满足 `totalMembers + manualUnpaidKeptCount + hiddenInactiveCount === totalRawMembers`；编辑抽屉新增柔和浅蓝说明条且打开自动复位顶部滚动）；完整延续 v7.5.25 后台同步自动防残留与一键清理下载/缓存及 v7.5.24 2.5D 大战略中国地图沙盘等全套能力 |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.40"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`、`AdminSyncStatus`、`AdminSyncStorageStats` / `AdminSyncCleanupResult`、`FirstDepositSnapshot`、`FirstWithdrawSnapshot`、`RegionStrategicFlag`、`MonthlyCashSnapshot`、`RadarAnalyticsStore`、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
+| `scripts/build_china_sandbox_map.py`、`assets/china_sandbox_map.json` & `assets/china_counties_map.json.gz` | 开源大清 1820 全盛秋海棠战略地图离线编译管线与双资产包：基于 Apache ECharts 4.9.0（现中国 34 省 / 367 地级市 / 南海诸岛九段线）+ Natural Earth 1:10m/50m + geoBoundaries + 1800 大清外兴安岭界（外蒙古 22 盟/341 苏木、唐努乌梁海 19 区、外东北 5 区/101 区含海参崴/海兰泡/毕罗比詹/伯力/庙街与库页岛主岛）+ `960×788` Albers 真山脉浮雕 WebP + 96 条江河湖泊 + `lyhmyd1211/GeoMapData_CN`，共编译 **37 大疆域 × 395 盟市 × 3,367 个 `0.1px` 精度县/苏木多边形**（`417 KB` + `298 KB gzip`），内建 100% 覆盖的 `cityCoreCounty` 核心主城区索引、`provinceCapitalCity`、`countyAliasIndex` 与 `provinceAdjacency`，100% 离线 0 外网请求、0 业务数据 |
+| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；**v7.5.27 核心升级**：① 地区雷达重构为物理像素级 HiDPI `<canvas id="region-sandbox-county-canvas">` 县域填色引擎（预编译 3,367 个 `Path2D` + 视口裁剪 + 零接缝描边 + 45° 争夺斜纹 `CanvasPattern` + 自适应县界微网 + 山脉浮雕融合，重绘 `<1ms`、支持 `22×` 县界特写）+ 静态离屏 `2000×1640` 24-bit RGB 像素拾取缓冲（3×3 `isPointInPath` 亚像素校验，O(1) 单县悬停/点击/右键），实现 A1「星火主城落点」（精确到县直染该县、仅到省/市落点核心主城区绝不涂满整省，附 `星火主城落点 ↔ 省市浅染全辖区` 切换）；② 完整呈现 A2 大清 1820 全盛秋海棠 37 大疆域与古金外疆界；③ 新增 A3「顶层军阀 → 直推军团」两级军事编制（带团队直推自动成军 `第1军团`/`第2军团`...，主帅与单人直推归入 `亲卫营（直属）`，兵力/国库/月粮草 100% 守恒；默认 `军阀视角` 用军阀皇家主色 + 军团深浅梯度，点选军阀展开旗下军团或切 `军团视角` 瞬间激活各军团高对比独立战色、县对县军团进攻箭头、军团+县级每日军情电报、指挥卡驻防军团胶囊与「按军团」动态竞速榜）；完整延续 v7.5.26 清爽树枝只显只算充提与人工未充留显及 v7.5.25 后台同步一键清理等全套能力 |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.41"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`、`AdminSyncStatus`、`AdminSyncStorageStats` / `AdminSyncCleanupResult`、`FirstDepositSnapshot`、`FirstWithdrawSnapshot`、`RegionStrategicFlag`、`MonthlyCashSnapshot`、`RadarAnalyticsStore`、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
 | `desktop_exe/cdp_client.go` | 纯 Go 标准库本地回环（仅 `127.0.0.1`）RFC 6455 WebSocket + Chrome DevTools Protocol（CDP）客户端（零第三方依赖，`CGO_ENABLED=0` 跨平台可编译） |
 | `desktop_exe/admin_cred_windows.go` / `admin_cred_other.go` | 后台同步本机加密凭据库：Windows 使用原生 DPAPI（`CryptProtectData` / `CryptUnprotectData`）加密存储账号密码至 `admin_sync_cred.dat`（绝不保存/硬编码验证码、绝不明文落盘、绝不上传云端）；非 Windows 使用本机 AES-256-GCM 便于开发与 E2E 测试 |
 | `desktop_exe/admin_proc_windows.go` / `admin_proc_other.go` | 定向孤儿进程清理模块：仅在检测到单实例交接占用 `AdminSyncBrowserProfile` 且无 CDP 端口时，精准清理命令行含该独立 Profile 的残留 `msedge.exe/chrome.exe`（隐藏窗口无黑框闪烁，绝不触碰用户个人日常浏览器或主程序 `WebView2Cache`） |
@@ -42,13 +42,13 @@
 | `desktop_exe/web_server.go` | 协同 Web Hub HTTP 路由（严格不暴露桌面端 `/api/admin-sync/*` 与 `/api/save-export-file`）、池化 level-5 单成员 RFC 1952 Gzip 64 槽缓存 HTML（`gzipChunksHTML`，~29% 压缩比直降 ~190 KB 传输体积）、`/health`、归档发布 `/api/app/publish-release` 与 Web UI 零重启热更新 `/api/app/publish-web-ui` |
 | `desktop_exe/updater_github.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护、云端同步快路径安心备份并持久化 `LastCloudSyncedUpdateAt` 水位线，以及版本归档 `/api/app/download` |
 | `desktop_exe/main.go` | 桌面端入口、32 长连接代理池、双池化 Gzip（`fastGzipWriterPool` BestSpeed 热路径 JSON + `htmlGzipWriterPool` level-5 缓存 SPA HTML）、云端同步更新静默恢复清理、`/api/doc/mirror-cloud`、`/api/backups/recovery-candidates`、`/api/recovery/dismiss`、`/api/admin-sync/*`（含 `GET /api/admin-sync/storage-stats` 与 `POST /api/admin-sync/cleanup-cache`）、`/api/radar/analytics`、`/api/save-png`、SIGTERM 优雅停机与 Per-Monitor V2 DPI 声明 |
-| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含新增 **`TestManualKeepTagSurvivesBackendBatchMerge`**、`TestAdminSyncStorageStatsAndSafeCleanupPreservesCredsAndCookies`、Web Hub 路由隔离、30 人并发 Gzip HTML `<35%` 压测门禁、水位线截断测试及全量 `-race` 零竞态检测） |
+| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含 `TestManualKeepTagSurvivesBackendBatchMerge`、`TestAdminSyncStorageStatsAndSafeCleanupPreservesCredsAndCookies`、Web Hub 路由隔离、30 人并发 Gzip HTML `<35%` 压测门禁、水位线截断测试及全量 `-race` 零竞态检测） |
 | `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、同构字段级 CAS 安全撤销与 `changedFields` 局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 22 项全量单元测试（T01–T22） |
 | `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release 并通过仓库加密 Secrets 自动完成三通道同步 |
-| `verify_v7_4_8_clean_branch.py` | 清爽树枝全链路 **V1–V8L**（含 V8G 近 7 天充提口径与垫资豁免、**V8L 人工编辑未充树枝裸 11 位号/标注分支留显不计入且 `refDate` 零漂移 + 已充下级穿透向上汇总 + 抽屉说明条亮/暗 2× 实拍**、V8H 零漂移直编、V8I 缩放锁、V8J 自由主题合并守恒、V8K 退出聚焦精准还原） |
+| `verify_v7_4_8_clean_branch.py` | 清爽树枝全链路 **V1–V8L**（含 V8G 近 7 天充提口径与垫资豁免、V8L 人工编辑未充树枝裸 11 位号/标注分支留显不计入且 `refDate` 零漂移 + 已充下级穿透向上汇总 + 抽屉说明条亮/暗 2× 实拍、V8H 零漂移直编、V8I 缩放锁、V8J 自由主题合并守恒、V8K 退出聚焦精准还原） |
 | `verify_v7_5_9_admin_auto_sync_e2e.py` | 1:1 高仿真 RuoYi-Vue `TopNav` + 孤儿进程交接自愈 + S5 自动防残留 & 一键「清理下载与缓存」全链路 E2E（S0–S5，含亮/暗双主题 2× 实机图与清理后 0 点击免登复用实证） |
-| `verify_v7_5_22_region_map_sandbox.py` | 100% 合成零隐私全链路 E2E（M1–M13）：离线 34 省 + 367 地级市 + 2,842 真实区县 + 南海诸岛（0 外网/0 滤镜/0 Emoji）、2.5D 真山脉浮雕 + 85 河湖 + 5 处连片军阀书法水印、呼吸感默认态、6 项 `/grill-me` 铁律、四级下钻（省→市→真实区县界，含四级精准归属 `0.00` 国库一致、渭南 11 区县 0 重叠与三步 `Esc` 退镜）、每日军情电报（6 类电报点击飞镜 + Canvas 雷达锁定）、史诗开疆回放（电影日期铭牌 + GPU `translateY+scaleX` 动态竞速榜 + 攻占星爆 + `2000×1752` 2× 战情海报 PNG）、5 战术视野、双浏览器 50ms SSE 战略插旗（省/市/县）、迷雾归队光束、老甲板兼容与 M9 高密度零重叠压测 |
+| `verify_v7_5_22_region_map_sandbox.py` | 100% 合成零隐私全链路 E2E（**M1–M17**）：离线大清 1820 全盛 37 大疆域 × 395 盟市 × 3,367 县 + 96 河湖 + 2.5D 地形（0 外网/0 滤镜/0 Emoji）、呼吸感默认态、6 项 `/grill-me` 铁律、四级下钻（省→市→真实区县界，0 重叠与三步 `Esc` 退镜）、每日军情电报（6 类战报飞镜锁定）、史诗开疆回放 + `2000×1752` 2× 战情海报 PNG、5 战术视野、双浏览器 50ms SSE 战略插旗、迷雾归队光束、老甲板兼容、M9 高密度零重叠、**M14 外蒙古/唐努乌梁海/外东北/库页岛 0 迷雾精确落县、M15 HiDPI 县级画布真实像素 RGB 采样（精确县 vs 空邻县、`city_wash`、真实鼠标 O(1) 拾取与 `22×` 重绘耗时门禁）、M16 军阀→直推军团+亲卫营 100% 守恒与 `军阀视角 ↔ 军团视角` 像素变色及军团竞速榜、M17 亮/暗 2× 全景与特写实拍** |
 | `verify_v7_5_22_today_first_withdraw.py` | 100% 合成零隐私全链路 E2E（W1–W4）：真实 Go CDP Stage 2B 提现管理 2 页全翻页 + 固定列去重 + 严取实际到账金额、清爽树枝单 `首提`/`[首存][首提]` 并排零重叠/红标反白/0 滤镜、搜 `首提` 秒显自动展开 L3 + `#radar-fw-audit-modal` 回访核对 + 北京零点自消、双浏览器 50ms SSE 同步 |
 | `verify_v7_5_21_clean_update_sync.py` | 100% 合成零隐私全链路 E2E（U1–U6B）：云端同步无感更新零误报、离线补推、存量旧备份一键永久静音与安全主按钮层级、U6A + U6B 零反向覆盖与纯本地零回归 |
 | `verify_v7_5_20_monthly_top_team_cash.py` | 100% 合成零隐私全链路 E2E（M1B + M1–M5）：真实三阶段 Go CDP 后台同步（含 Stage 2B 兼容）、顶层团盈亏全览、右键 `+顶层` 与月基线交叉核对 |
@@ -65,7 +65,7 @@
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.26 / v1.3.40）
+## 三、版本演进里程碑（v1.0 → v7.5.27 / v1.3.41）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并；分层卡片显示注册日期与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -97,11 +97,13 @@
 - **v1.3.35（v7.5.21 彻底根治每次程序更新误报「未自动上云 / 含未保存内容」+ 静默无缝升级体验）**：消除云端自动保存态 `isDocDirty` 虚脏、更新前等待落盘并自动补推离线队列、为 `pre_update` 备份与 `PendingRecovery` 写入云端同步印记并校准本地镜像、重启静默直连零抖动轻提示，`/api/recovery/dismiss` 升级时间截断与候选 ID 持久静音（「采用服务器版本（不再提醒旧备份）」一次点选永不复弹）。
 - **v1.3.36（v7.5.22 地区雷达「真实中国地图战略沙盘游戏」+ 树状图清爽树枝「当天首提」全链路）**：内嵌 Apache ECharts 4.9.0 开源标准中国 Albers 投影 34 省 + 367 真实地级市行政边界 + 南海诸岛九段线（100% 离线 0 外网/0 滤镜/0 Emoji/双主题/全屏大屏）、6 项 `/grill-me` 军阀/未充值兵力=0/国库=树现金流/双雄 45° 斜纹/红危城禁封王都/军阀大本营/双周期粮草口径、跨省血缘飞线 + 开疆回放 + 省→市飞镜下钻 + 迷雾海域一键归队光束 + 4 枚战略战旗 50ms SSE 多人同步 + 指挥卡 3 键出征与老甲板全兼容；以及 Go CDP Stage 2B 提现管理今日红标 `首提` 实抓 + 清爽树枝 1:1 鲜红圆角 `首提` 标 + 搜 `首提` 秒出回访名单 + `#radar-fw-audit-modal` 回访核对弹窗与北京零点自消。
 - **v1.3.37（v7.5.23 彻底根治旧备份回魂弹窗与反向覆盖云端 `📌顶层` + 地区地图沙盘「呼吸感大减负」与「作战路线」军事作战要图渐变阔体倒钩进攻箭头）**：Go 后端全量截断前云端已同步水位线零点击自动退休老备份、`analyzeLocalAnnotationOverlay` 保护已锁 `📌` 与 `顶层` 防回滚、安全主按钮互换；地图主舞台视野 +62%、指挥卡/老甲板/回放条默认优雅收起、204px 2 行瘦身军阀榜、`显示选项 ▾`、微缩缩放卡、贪心 2D 防重叠文字引擎实现全国与地级市 0 重叠、第 5 视野 `作战路线` 军事作战要图阔体渐变倒钩进攻箭头。
-- **v1.3.38（v7.5.24 地区雷达「2.5D 大战略中国地图沙盘」全面进化）**：Natural Earth 1:50m 真山脉 Albers WebP 浮雕（`<clipPath>` 矢量国界裁切双主题零灰框）+ Natural Earth 1:10m 44 干流水系与 41 大湖 + 2.5D 大陆厚边台座与悬停省块立体浮起 + 全国第 4 级 2,842 真实区县边界（202 KB gzip 懒解码与四级精准归属 `0.00` 国库一致）+ 《三国志》连片疆域 PCA 书法水印 + 2× Canvas 60° 旋转战术雷达扫描 + 右上角「每日军情电报」6 类战报飞镜锁定 + 史诗开疆回放电影日期铭牌/纯 GPU `translateY+scaleX` 动态竞速榜/攻占星爆/一键 `2000×1752` 2× 战情海报 PNG + Go 静态 SPA Level-5 池化 Gzip。
+- **v1.3.38（v7.5.24 地区雷达「2.5D 大战略中国地图沙盘」全面进化）**：Natural Earth 1:50m 真山脉 Albers WebP 浮雕（矢量国界裁切双主题零灰框）+ Natural Earth 1:10m 干流水系与湖泊 + 2.5D 大陆厚边台座与悬停浮起 + 全国第 4 级 2,842 真实区县边界 + 《三国志》连片疆域 PCA 书法水印 + 2× Canvas 60° 旋转战术雷达扫描 + 右上角「每日军情电报」6 类战报飞镜锁定 + 史诗开疆回放电影日期铭牌/纯 GPU `translateY+scaleX` 动态竞速榜/攻占星爆/一键 `2000×1752` 2× 战情海报 PNG + Go 静态 SPA Level-5 池化 Gzip。
 - **v1.3.39（v7.5.25 后台一键同步「自动防残留 + 一键清理下载与缓存」硬盘瘦身升级）**：同步退出与取消升级为 4 次 × 200ms 退避重试删除 `removeDirWithRetry()` + 启动/同步前自动清扫陈旧孤儿 `mht_admin_dl_*` 临时目录；新增仅桌面端回环暴露的 `GET /api/admin-sync/storage-stats` & `POST /api/admin-sync/cleanup-cache` 严格白名单清理引擎（100% 保留 `admin_sync_cred.dat`、免登 `Cookies`/`Local Storage`、`backups/` 与 `WebView2Cache`）；前端 `#admin-sync-card` 实时显示体积徽标与一键清理并加固暗色画布下暖白弹窗文字对比度。
-- **v1.3.40（v7.5.26 清爽树枝「只显只算有充提 + 人工编辑未充值分支永不自动隐藏且零干扰统计」精准升级）**：
-  - **严格充提显示与统计口径（保留近 7 天活跃窗口）**：将 `isRecordEffectivePaid(r, todayCashPhones)` 收紧为 `deposit > 0 || actualWithdraw > 0 || 今日红标首存/首提`，未充提的纯余额/底仓/总资产空号自动隐藏排除，同时保留近 7 天未登录过滤、侧栏 `7天 / 30天` 与底栏一键切换全量历史；
-  - **人工编辑未充值树枝永不自动隐藏、正常显示且贡献 `0 人 / ¥0.00`**：全面识别人工姓名、`📌` 锁地区、业务/红标/顶层标签、备注/年龄/`垫资`、`待补号_*`、自由主题及静默系统标记 `[#teal:人工留显]`（裸 11 位未充手机号新建/拖放自动挂载、绝不渲染为可见标签胶囊、Go 后台合并端到端保留），免除 `0充提` 与 `>N天未登录` 双重自动隐藏；`computeThreeLens()` 在 `paidOnlyCalc` 模式下逐节点按 `countsInStats` 独立汇总且将人工未充排除出 `refMs` 基准日计算（杜绝误隐真实成员），下级已充业绩照常穿透向上汇总，严格满足 `totalMembers + manualUnpaidKeptCount + hiddenInactiveCount === totalRawMembers` 与地图沙盘国库 1:1 零误差对齐，并在编辑抽屉顶部展示浅蓝说明条且打开自动复位顶部滚动。
+- **v1.3.40（v7.5.26 清爽树枝「只显只算有充提 + 人工编辑未充值分支永不自动隐藏且零干扰统计」精准升级）**：严格充提显示与统计口径（保留 7 天活跃窗口，排除纯余额/底仓 0 充提空号），所有人工编辑未充值树枝（含静默防误隐标记 `[#teal:人工留显]`）免除双重自动隐藏正常显示、贡献 `0 人 / ¥0.00` 且绝不推进 `refDate`，下级已充业绩照常穿透向上汇总，全树守恒且与地图沙盘国库 1:1 对齐。
+- **v1.3.41（v7.5.27 大清 1820 全盛秋海棠 × 像素级县域 HiDPI 填色引擎 × 顶层军阀直推军团两级编制）**：
+  - **大清 1820 全盛秋海棠离线版图（A2）**：扩展至 37 大疆域（现中国 34 省 + 外蒙古 22 盟/341 苏木 + 唐努乌梁海 19 区 + 外东北 5 区/101 区含海参崴城/海兰泡城/毕罗比詹城/伯力城/庙街与库页丰原城），`960×788` 无缝山脉浮雕 + 96 条江河湖泊 + 古金虚线外疆界 + 395 盟市 100% 核心主城区索引；
+  - **物理像素级县域 HiDPI Canvas 渲染与 O(1) 像素拾取（A1 星火主城落点）**：预编译 3,367 个 `0.1px` 精度县/苏木 `Path2D`（全图重绘 `0.3ms`、`22×` 特写 `0.2ms`）与静态 `2000×1640` 24-bit RGB 离屏拾取缓冲（`isPointInPath` 3×3 亚像素终审），精确到县直染该县、仅到省/市精确落点核心主城区绝不涂满整省，支持 `星火主城落点 ↔ 省市浅染全辖区` 切换与 `2000×1752` 2× 海报同源像素导出；
+  - **顶层军阀 → 直推军团两级军事编制与双模式色盘（A3）**：顶层代理的带团队直推自动成军（`第1军团`、`第2军团`...），主帅与单人直推归入 `亲卫营（直属）`，兵力/总国库/月粮草 100% 严格守恒；默认 `军阀视角` 按军阀皇家主色 + 军团 HSL 深浅梯度填色，点选军阀展开旗下军团或一键切换 `军团视角` 即激活各军团高对比宝石独立战色，全链路驱动县对县军团阔体进攻箭头、军团+县级电报、指挥卡驻防军团胶囊与「按军团」GPU 动态竞速榜。
 
 ---
 
@@ -135,7 +137,7 @@
 ## 五、常用构建、测试与发版命令
 
 ```bash
-# 1. 编译离线中国 2.5D 地形 + 四级 2,842 区县地图双资产并重建前端三件套（desktop_app.html 保持 zero_data=True）
+# 1. 编译离线大清 1820 全盛秋海棠 37 大疆域 × 3,367 县地图双资产并重建前端三件套（desktop_app.html 保持 zero_data=True）
 python3 scripts/build_china_sandbox_map.py && python3 build_frontend.py
 
 # 2. Go 桌面端与协同服务端单元测试（含 Win64 交叉编译、静默标记持久化、清理安全测试、Gzip 压测门禁与全量 -race 竞态检测）
@@ -144,7 +146,7 @@ python3 scripts/build_china_sandbox_map.py && python3 build_frontend.py
 # 3. Google Apps Script V8 22 项引擎测试
 node tests/test_code_gs.mjs
 
-# 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能/四级区县零重叠/安全清理/30人并发回归门禁（16 套）
+# 4. 全套 Playwright 端到端 & 2x Retina 视觉/性能/像素县级/安全清理/30人并发回归门禁（16 套）
 python3 verify_v7_4_8_clean_branch.py
 python3 verify_v7_4_7_fluidity_perf.py   # 性能门禁建议独占单跑
 python3 verify_v7_5_9_admin_auto_sync_e2e.py
@@ -163,16 +165,18 @@ python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.40" -o /tmp/member-hierarchy-server-v1340 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.41" -o /tmp/member-hierarchy-server-v1341 .)
 
 # 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.40 -m "Release v1.3.40 (v7.5.26)"
+git tag -a v1.3.41 -m "Release v1.3.41 (v7.5.27)"
 git push origin main --follow-tags
 ```
 
 ---
 
 ## 六、已验证用户核心交互偏好与中长期扩展规划
+
+- **地区雷达「大清 1820 全盛秋海棠 × 像素级县域填色 × 顶层代理直推军团」**：版图包含现中国 34 省 + 外蒙古（22 盟/341 苏木）+ 唐努乌梁海 + 外东北（海参崴/海兰泡/毕罗比詹/伯力/庙街与库页岛主岛）无缝山河水系；默认以 **县级像素级 HiDPI 光栅填色（A1 星火主城落点）** 取代粗放整省铺色——精确到县直染该县、仅到省/市精确落点核心主城区绝不涂满整省（`显示选项 ▾` 可选切 `省市浅染全辖区`），支持最高 `22×` 县界特写与 O(1) 单像素县域拾取；顶层代理旗下**带团队直推**自动建制为独立**直推军团**（`第1军团`、`第2军团`...，单人直推与主帅归入 `亲卫营（直属）`），默认全国全景按「军阀主色系 + 军团深浅梯度」填色，点击军阀展开旗下军团或切 **`军团视角`** 瞬间切换各军团高对比宝石独立战色与县对县军团进攻箭头、军团电报及军团动态竞速榜。
 
 - **清爽树枝「只显示、只计算有充值/实提的数据 + 人工编辑的未充值树枝永不自动隐藏仍正常显示」**：默认保留近 7 天活跃登录过滤（侧栏可切 `7天 / 30天`、底栏 `隐>7天/0充 (N)` 一键临时看全量），但显示与全部统计（L0 总人数、`teamSize`、净现金流/存取差、余额、底仓、总资产、地图沙盘国库）严格只计入**有真实充值或实际提现（`deposit > 0` 或 `actualWithdraw > 0` 或今日红标首存/首提）**的成员，自动滤除未动账的纯余额/底仓空号；**凡人工编辑过的未充值树枝（真实姓名、`📌` 人工锁地区、业务/红标/顶层标签、备注/年龄/`垫资`、`待补号_*`、自由主题及人工 `Tab`/抽屉新建或拖放的纯 11 位未充手机号）均免受 `0充提` 与 `>N天未登录` 双重自动隐藏，始终正常显示在树上，但贡献 `0 人 / ¥0.00` 且绝不拉偏数据集基准日 `refDate`，其伞下已充下级业绩照常穿透向上汇总**。
 - **后台一键同步杜绝硬盘越用越满、提供可视化的「清理下载与缓存」且保留免登状态**：导出临时表格同步后自动带重试回收并定期自动清扫孤儿目录；「一键登录后台并自动导出核对补齐」卡片常驻 **`清理下载与缓存`** 按钮与实时占用体积徽标（`2.4 MB` → `已清空`），点击一键清空残留导出表与专属同步浏览器网页/JS/GPU 缓存，**100% 保留已保存加密账密与免登 Cookie**，绝不误删安全备份与个人日常浏览器数据。
