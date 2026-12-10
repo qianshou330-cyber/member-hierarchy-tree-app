@@ -6,15 +6,15 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-10（**v7.5.38 / 桌面端 v1.3.52**）
+- **最后更新**：2026-12-10（**v7.5.39 / 桌面端 v1.3.53**）
 
 ---
 
 ## 一、项目定位与双仓库架构
 
 本系统是一套面向多级代理/会员团队运营的 **XMind 级 120Hz 树状层级可视化、大清 1820 全盛秋海棠像素级县域战略沙盘/军事作战要图、战力诊断与 30 人级 50ms 实时协同系统**，支持三大运行形态：
-1. **Windows 桌面端单文件 EXE**（Go 1.24 + WebView2 / Edge App 模式，Per-Monitor V2 HiDPI 锐利渲染，启动自动清理历史 `127.0.0.1` Host 缩放残留，内置纯 Go 本地 CDP 五阶段后台自动导出、红标「首存 / 首提」、「本月充值 + 本月实提」、「资金明细 · 当天报销餐费（会计恒等式锁列 + 严格 2 词「聚餐报销」「餐费」+ 零 2× 双算 + 所属上级归属）」与「周末/中国法定节假日 20:05 & 21:05 增值订单偷跟排查」双轨实单抓取引擎、Windows 原生 DPAPI 本机凭据加密存储、自动防残留与一键安全清理下载/缓存引擎与原生 `.xlsx`/`.csv`/`.xmind`/`.png` 伞下/原生思维导图/餐费核对/偷跟/战区明细及 2× 战情海报保存弹窗，内嵌离线大清 1820 全盛秋海棠 37 大疆域（现中国 34 省 + 外蒙古 22 盟 + 唐努乌梁海 + 外东北含库页岛）× 395 盟市 × 3,367 真实县/苏木矢量与 960×788 真山脉地形/96 河湖地图资产及前端 `desktop_exe/assets/desktop_app.html`）；
-2. **云端多人协同 Web Hub 服务端**（同一 Go 二进制 `--serve-web-hub` 模式，提供锁内零写盘 + `O(1)` `recordIdx` 与 `O(depth)` 环检 + 崩溃安全 WAL + 60ms 合并刷盘、50ms SSE 分级优先实时广播含 `radar_analytics` 今日首存/今日首提/今日报销餐费/周末节假日增值订单与白名单/本月充提实单/历史月基线/地图战略战旗快照、池化 level-5 单成员 RFC 1952 Gzip 64 槽缓存 HTML 与 BestSpeed 透明 JSON Gzip、免密编辑/只读分享链接 `/s/<token>`、后台表智能合并、版本归档、桌面端专属在线更新接口 `/api/app/publish-release` 以及 **分享链接 Web UI 零重启热更新接口 `/api/app/publish-web-ui`**）；
+1. **Windows 桌面端单文件 EXE**（Go 1.24 + WebView2 / Edge App 模式，Per-Monitor V2 HiDPI 锐利渲染，启动自动清理历史 `127.0.0.1` Host 缩放残留，内置纯 Go 本地 CDP 五阶段后台自动导出、红标「首存 / 首提」、「本月充值 + 本月实提」、「资金明细 · 当天报销餐费（会计恒等式锁列 + 严格 2 词「聚餐报销」「餐费」+ 零 2× 双算 + 所属上级归属）」与「周末/中国法定节假日 20:05 & 21:05 增值订单偷跟排查」双轨实单抓取引擎、Windows 原生 DPAPI 本机凭据加密存储、自动防残留与一键安全清理下载/缓存引擎与原生 `.xlsx`/`.csv`/`.xmind`/`.png` 伞下/多页签原生思维导图/餐费核对/偷跟/战区明细及 2× 战情海报保存弹窗，内嵌离线大清 1820 全盛秋海棠 37 大疆域（现中国 34 省 + 外蒙古 22 盟 + 唐努乌梁海 + 外东北含库页岛）× 395 盟市 × 3,367 真实县/苏木矢量与 960×788 真山脉地形/96 河湖地图资产及前端 `desktop_exe/assets/desktop_app.html`）；
+2. **云端多人协同 Web Hub 服务端**（同一 Go 二进制 `--serve-web-hub` 模式，提供锁内零写盘 + `O(1)` `recordIdx` 与 `O(depth)` 环检 + 崩溃安全 WAL + 60ms 合并刷盘、50ms SSE 分级优先实时广播含 `radar_analytics` 今日首存/今日首提/今日报销餐费/周末节假日增值订单与白名单/本月充提实单/历史月基线/地图战略战旗快照、池化 level-5 单成员 RFC 1952 Gzip 64 槽缓存 HTML 与 BestSpeed 透明 JSON Gzip、免密编辑/只读分享链接 `/s/<token>`、后台表智能合并（含静默关联标签保护去重）、版本归档、桌面端专属在线更新接口 `/api/app/publish-release` 以及 **分享链接 Web UI 零重启热更新接口 `/api/app/publish-web-ui`**）；
 3. **Google Sheets + Apps Script（V8）后端**（`apps_script/Code.gs` + `TreeApp.html` 5 页签联动工作簿与公式保护引擎）。
 
 | 仓库 | 可见性 | 职责 |
@@ -30,8 +30,8 @@
 |---|---|
 | `assets/nevermind-num-{500,700}.woff2` & `assets/NEVERMIND_OFL_LICENSE.txt` | 源自 XMind 官方开源 `xmindltd/nevermind`（SIL OFL-1.1）的纯 ASCII 数字/符号 WOFF2 精简子集（共 `12 KB`，`U+0020–007E, ¥ · − …`，`tnum/lnum/kern`），100% 离线内嵌强化手机号、日期与精确金额锐利感，中文沿用系统 ClearType 雅黑 |
 | `scripts/build_china_sandbox_map.py`、`assets/china_sandbox_map.json` & `assets/china_counties_map.json.gz` | 开源大清 1820 全盛秋海棠战略地图离线编译管线与双资产包：基于 Apache ECharts 4.9.0（现中国 34 省 / 367 地级市 / 南海诸岛九段线）+ Natural Earth 1:10m/50m + geoBoundaries + 1800 大清外兴安岭界（外蒙古 22 盟/341 苏木、唐努乌梁海 19 区、外东北 5 区/101 区含海参崴/海兰泡/毕罗比詹/伯力/庙街与库页岛主岛）+ `960×788` Albers 真山脉浮雕 WebP + 96 条江河湖泊 + `lyhmyd1211/GeoMapData_CN`，共编译 **37 大疆域 × 395 盟市 × 3,367 个 `0.1px` 精度县/苏木多边形**（`417 KB` + `298 KB gzip`），内建 100% 覆盖的 `cityCoreCounty` 核心主城区索引、`provinceCapitalCity`、`countyAliasIndex` 与 `provinceAdjacency`，100% 离线 0 外网请求、0 业务数据 |
-| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；**v7.5.38 核心升级**：吸收 `xmindltd` Snowbrush 视觉哲学落地「清爽树枝 2.0」——方案 A（默认 · 无框精确金额 `充/提` 并隐去 `提现0` + 无框 `1.7px` 左引线 `≤2` 行编辑式备注 + 去贴纸语义圆点标签 + Snowbrush 三级渐细柔弧贝塞尔曲线 + 悬停现身 `(−)` + 零压字顶标尺 + 暖白 `#fafaf9` 纸感底纹 + 离线 `NeverMindNum` 数字字体）与方案 B（极简单行 `单行` 开关 + 行尾 `备注` 微标单击直编/悬停 `0.2s` 看全文）双态共存，并新增零依赖原生 `.xmind`（XMind Zen ZIP）导出器与右键一键复制 `XMindMark` 缩进大纲；同时微调滑行后玻璃恢复至 `48ms` 坚守 `CDP LayoutCount Delta === 0` |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.52"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、`int64` 整分财务引擎、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`、`AdminSyncStatus`、`AdminSyncStorageStats` / `AdminSyncCleanupResult`、`FirstDepositSnapshot`、`FirstWithdrawSnapshot`、`MealReimburseEntry`（含 `ParentPhone` 推荐人） / `MealReimburseDroppedSample` / `MealReimburseSnapshot`（`SchemaVersion=3`）、`ValueOrderEntry` / `ValueOrderSnapshot` / `ValueOrderWhitelistUpdate`、`RegionStrategicFlag`、`MonthlyCashSnapshot`、`RadarAnalyticsStore`、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
+| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；**v7.5.39 核心升级**：① **Part A（默认生效 · 方案 1A 纯黑高对比排版）**——清爽树枝第一行地区、日期、姓名（`700`）、年龄（`12.0px`）、手机号全字段统一纯黑 `#000000`（暗色纯白 `#f8fafc`）；② **Part B（XMind 原生能力 F1–F5 · 默认全关闭 0 干扰）**——左侧控制台 `<details id="xmind-layers-details">` 下 5 项视觉层全部默认 `false`（F1 彩线分团 `getBranchRainbowColor`、F2 顶层虚线围栏 & 右侧 XMind 大括号 `BigInt` 精确汇总、F3 跨分支虚弧关联线 + 静默 `[#teal:关联@TARGET|LABEL]` + 50ms SSE 全员同步 + `Ctrl+Z` 撤销、F4 底部顶层画布页签 `#xmind-sheet-tabs` + 多页签 `.xmind` 工作簿含原生 `markers`/`summaries`/`boundaries`/`relationships`/`multi-line-colors`、F5 零依赖双向 `.xmind`/`XMindMark` 导入器 + 单步 `Ctrl+Z` + `Alt+1~5/0/C` 快捷键）；③ 修复 `tryFastPathRemotePatch` 浅拷贝丢失非枚举 `BigInt` 金额字段并微调毛玻璃恢复至 `62ms`（`tau=22ms`）坚守 `CDP LayoutCount Delta === 0` |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.53"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、`int64` 整分财务引擎、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`、`AdminSyncStatus`、`AdminSyncStorageStats` / `AdminSyncCleanupResult`、`FirstDepositSnapshot`、`FirstWithdrawSnapshot`、`MealReimburseEntry`（含 `ParentPhone` 推荐人） / `MealReimburseDroppedSample` / `MealReimburseSnapshot`（`SchemaVersion=3`）、`ValueOrderEntry` / `ValueOrderSnapshot` / `ValueOrderWhitelistUpdate`、`RegionStrategicFlag`、`MonthlyCashSnapshot`、`RadarAnalyticsStore`、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
 | `desktop_exe/cdp_client.go` | 纯 Go 标准库本地回环（仅 `127.0.0.1`）RFC 6455 WebSocket + Chrome DevTools Protocol（CDP）客户端（零第三方依赖，`CGO_ENABLED=0` 跨平台可编译） |
 | `desktop_exe/admin_cred_windows.go` / `admin_cred_other.go` | 后台同步本机加密凭据库：Windows 使用原生 DPAPI（`CryptProtectData` / `CryptUnprotectData`）加密存储账号密码至 `admin_sync_cred.dat`（绝不保存/硬编码验证码、绝不明文落盘、绝不上传云端）；非 Windows 使用本机 AES-256-GCM 便于开发与 E2E 测试 |
 | `desktop_exe/admin_proc_windows.go` / `admin_proc_other.go` | 定向孤儿进程清理模块：仅在检测到单实例交接占用 `AdminSyncBrowserProfile` 且无 CDP 端口时，精准清理命令行含该独立 Profile 的残留 `msedge.exe/chrome.exe`（隐藏窗口无黑框闪烁，绝不触碰用户个人日常浏览器或主程序 `WebView2Cache`） |
@@ -39,15 +39,16 @@
 | `desktop_exe/dialogs_windows.go` / `dialogs_stub.go` | Windows 原生文件打开/保存对话框（含 `showSaveExportFileDialog` 与 `/api/save-png` 支持伞下/原生 `.xmind` 导图/餐费核对/偷跟/战区明细 `.xlsx`/`.csv`/`.xmind` 及 2× 战情海报 `.png` 原生另存为与非 Windows 自动化测试桩） |
 | `desktop_exe/xlsx_io.go` | 5 页签 `master.xlsx` 读写、后台用户表列映射、通用资金订单表解析器 `parseFinanceOrdersFile(raw, kind, targetMonth)`、严格 2 词 + Tier 0 `^金额$` + `+600` 方程锁定 + `所属上级` 资金明细餐费解析器 `parseFundDetailMealFile(raw, targetDate)`（`SchemaVersion=3`），以及增值订单解析器 `parseValueOrderFile(raw, targetDate, dayType)` |
 | `desktop_exe/storage.go` | 配置持久化、备份与水位线、`radar_analytics.json` 读写与整分规范化：内置 2025–2028 中国国务院法定节假日日历与 `isChinaValueOrderEligibleDay`、严格 2 词 `matchStrictMealReimburse` + 跨轨单号/分钟双键交叉防 2× 去重 + 严禁负翻正 + `cleanMealParentKey` 持久化 `ParentPhone`、`normalizeMealReimburseSnapshot`、`normalizeValueOrderSnapshot` / `upsertValueOrderSnapshot` / `upsertValueOrderWhitelist`（60 天保留 + 订单↔白名单双向零覆盖保护）与 `resetStaleWebView2HostZoom()` |
-| `desktop_exe/collab_hub.go` | 30 人并发 50ms SSE 实时协同中枢：锁内零写盘零网络 I/O（`< 0.5ms`）、全 8 处变更统一接入 `O(1)` `recordIdx` 与 `O(depth)` `wouldCreateCycleLocked`、WAL + 60ms 合并刷盘、`compactResp` 增量响应、Presence 去重 + 128 槽分级优先 SSE 队列、字段级局部合并、防覆盖锁、字段级 CAS 安全撤销、`/collab/op` 支持 `syncfirstdeposits` / `syncfirstwithdraws` / `syncmealreimburses` / `syncvalueorders` / `savevalueorderwhitelist` / `syncmonthlycash` / `synccashbaseline` / `setmapflag` 通过 SSE `"radar_analytics"` 50ms 全员实时同步，以及免密分享链接 `/s/<token>` |
+| `desktop_exe/collab_hub.go` | 30 人并发 50ms SSE 实时协同中枢：锁内零写盘零网络 I/O（`< 0.5ms`）、全 8 处变更统一接入 `O(1)` `recordIdx` 与 `O(depth)` `wouldCreateCycleLocked`、WAL + 60ms 合并刷盘、`compactResp` 增量响应、Presence 去重 + 128 槽分级优先 SSE 队列、字段级局部合并、防覆盖锁（`protectManualEditsOnBatchMerge` 保护并去重静默 `[#teal:关联@TARGET|LABEL]` 跨分支关联标签）、字段级 CAS 安全撤销、`/collab/op` 支持 `syncfirstdeposits` / `syncfirstwithdraws` / `syncmealreimburses` / `syncvalueorders` / `savevalueorderwhitelist` / `syncmonthlycash` / `synccashbaseline` / `setmapflag` 通过 SSE `"radar_analytics"` 50ms 全员实时同步，以及免密分享链接 `/s/<token>` |
 | `desktop_exe/web_server.go` | 协同 Web Hub HTTP 路由（严格不暴露桌面端 `/api/admin-sync/*` 含 `/api/admin-sync/consume-meal-reimburses`、`/api/admin-sync/consume-value-orders` 与 `/api/save-export-file`）、池化 level-5 单成员 RFC 1952 Gzip 64 槽缓存 HTML、`/health`、归档发布 `/api/app/publish-release` 与 Web UI 零重启热更新 `/api/app/publish-web-ui` |
 | `desktop_exe/updater_github.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护、云端同步快路径安心备份并持久化 `LastCloudSyncedUpdateAt` 水位线，以及版本归档 `/api/app/download` |
 | `desktop_exe/main.go` | 桌面端入口、32 长连接常规代理池 + 独立 64 槽无超时无压缩 `collabSSEHTTPClient` 专线服务 `/api/collab/proxy-events`、双池化 Gzip、云端同步更新静默恢复清理、`/api/save-export-file`（支持 `xlsx`/`csv`/`xmind`）、`/api/doc/mirror-cloud`、`/api/backups/recovery-candidates`、`/api/recovery/dismiss`、`/api/admin-sync/*`、`/api/radar/analytics`、`/api/save-png`、SIGTERM 优雅停机与 Per-Monitor V2 DPI 声明 |
-| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含 `.xmind` 原生导出往返测试、v7.5.36 餐费严格 2 词与 30 人并发 `O(1)` 压测、v7.5.34 会计恒等式 6 大场景、v7.5.33 增值订单、Gzip 压测门禁及全量 `-race` 零竞态检测） |
-| `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注保护、四端统一实提列别名、北京时间当天首存自动对齐 `regTime` 及次日防回退、同构字段级 CAS 安全撤销与 `changedFields` 局部合并） |
+| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含 `TestRelationTagSurvivesBackendBatchMerge`、`.xmind` 原生导出往返测试、v7.5.36 餐费严格 2 词与 30 人并发 `O(1)` 压测、v7.5.34 会计恒等式 6 大场景、v7.5.33 增值订单、Gzip 压测门禁及全量 `-race` 零竞态检测） |
+| `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注与静默系统标签过滤 `自由主题@`/`人工留显`/`关联@`、四端统一实提列别名、北京时间当天首存自动对齐 `regTime` 及次日防回退、同构字段级 CAS 安全撤销与 `changedFields` 局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 23 项全量单元测试（T01–T23） |
 | `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release 并通过仓库加密 Secrets 自动完成三通道同步 |
-| **`verify_v7_5_38_ultra_clean_branch.py`** | **100% 合成零隐私全链路 E2E + 2× Retina 视觉验收（U1–U6）：U1 无框精确金额（`充5000`/`充3200`/`提800`/`提6160`/`充2400.5`、`0` 药丸框、`0` `提现0`、`0` `万`）+ `NeverMindNum` 500/700 双字重加载；U2 方案 A 无框 `1.7px` 左引线 `≤2` 行备注、语义圆点标签+红块反白微胶囊、Snowbrush 三级渐细柔弧曲线（`1.65 > 1.2 > 1.05`）、展开态 `(−)` 静默 `opacity:0→1` 与 `+N` 胶囊、`0` 滤镜；U3 `#level-ruler` 4 场景 `0px` 压字；U4 方案 B 单行等高 `23.9px` + 尾部 `备注` 单击 `0.00px` 直编 + `0.2s` 悬停全文卡 + `localStorage` 持久化；U5 原生 `.xmind` ZIP 用 Python `zipfile`+`json` 校验 `content.json`/`metadata.json`/`manifest.json` 与 `11/11` 节点守恒/`detached` 自由主题 + UI 下载 + 右键 `XMindMark` 缩进大纲；U6 亮/暗/单行 3 张 2× Retina 实图逐张目视审查** |
+| **`verify_v7_5_39_black_font_and_xmind_native.py`** | **100% 合成零隐私全链路 E2E + 4 张 2× Retina 视觉验收（T0–T6）：T0 默认全关闭门禁（5 项 XMind 层全 `False`/`0/5`/`0` 围栏/汇总/关联/页签隐藏/`0` 滤镜）；T1 亮色地区/日期/姓名/年龄（`12.0px`）/手机号全 `#000000` + 暗色全 `#f8fafc`；T2+T3 F1 彩线分团 + F2 顶层围栏 & 右侧大括号 `BigInt` 精确汇总；T4 F3 跨分支关联线 + 双浏览器 50ms SSE 同步 + 静默标签零泄漏 + 局部补丁金额保持；T5 F4 底部顶层页签（距底栏 `8px` 零重叠、一键聚焦/还原）+ 多页签原生 `.xmind` ZIP（`markers`/`summaries`/`boundaries`/`relationships`/`multi-line-colors`）；T6 `.xmind` 往返解析 + `XMindMark` 导入 + 单步 `Ctrl+Z` 撤回 + `Alt+1/Alt+0/Alt+C`** |
+| `verify_v7_5_38_ultra_clean_branch.py` | 100% 合成零隐私全链路 E2E + 2× Retina 视觉验收（U1–U6）：清爽树枝 2.0 无框精确金额、`NeverMindNum`、方案 A+B 共存、Snowbrush 渐细柔弧曲线、零压字顶标尺、原生 `.xmind` 导出与 `XMindMark` 大纲复制 |
 | `verify_v7_5_37_zero_layout_gpu_zoom.py` | 100% 合成 420 成员零隐私 CDP E2E（Z1–Z4）：Z1 45%→81.1% 连续缩放强制校验 `CDP Performance.getMetrics LayoutCount Delta === 0`、`gpuProxyFrames >= 8`、`commits=+1`、`rebuildDelta=0`、光标锚点 `0.000px` 与 GPU→ClearType 落盘跳变 `<0.5px`；Z2 缩小与滚轮平移 `CDP LayoutDelta === 0` + 像素级验证 `overflow: visible` 过扫零白边；Z3 滑行中途左键/双击直编/右键菜单无缝同步落盘；Z4 亮/暗 2× Retina 截图逐张验收 |
 | `verify_v7_5_36_silky_30user_and_meal_strict.py` | 100% 合成零隐私全链路 E2E（T1–T3）：120Hz 滚轮增量差量挂载与大清地图微触控对数缩放、真实 Go Web Hub 30 人零互扰压测、1:1 资金明细严格 2 词 + 跨轨零 2× 双算 + `所属上级` 1× 归属 + `.xlsx` 核对导出 |
 | `verify_v7_5_35_clean_branch_polish.py` | 100% 合成零隐私全链路 E2E（B1–B4）：清爽树枝排版、微信重复昵称去重、0.2s 悬停速览卡全文展示与 4 状态适配 |
@@ -74,7 +75,7 @@
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.38 / v1.3.52）
+## 三、版本演进里程碑（v1.0 → v7.5.39 / v1.3.53）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并；分层卡片显示注册日期与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -120,10 +121,11 @@
 - **v1.3.49（v7.5.35 清爽树枝节点排版与长备注体验全面精修 · 方案 A 温润深酒红 × 0.2s 悬停速览卡 · 0 滤镜 120Hz）**：第一行四级 `<tspan>` 排版 + 精确金额展示（不缩写成 `万`）；渲染层无损解析器 `parseBranchRemarkDisplaySpec`（零篡改原 `m.note`）抽离 `男/女`+`微信:xxx` 元数据、自动折叠重复昵称、提炼 `垫资`/`已退`/`已核对` 信号；单 DOM 零模糊 GPU `0.2s` 悬停速览卡 `#branch-hover-peek`。
 - **v1.3.50（v7.5.36 120Hz 极致丝滑滚轮平移缩放引擎 × 30 人零互扰并发升级 × 报销餐费严格 2 词精准校准与防 2× 双算）**：树状图 `#tree-viewport-g` CSS GPU `translate3d/scale` + 纯 GPU `#tree-minimap-vp-rect` + 对数光标锁死 `0.000px` 漂移 + `patchTreeViewportDom` 零破坏增量差量挂载 + 大清地图 `deltaY` 成比例微滑对数缩放；Go `O(1)` `recordIdx`/`O(depth)` 环检 + 独立 `collabSSEHTTPClient` + 前端 `tryFastPathRemotePatch` 屏外静默 0 重建 & 屏内单 `<g>` 手术刀替换 + 抽屉零重置；餐费严格 2 词（「聚餐报销」「餐费」`SchemaVersion=3`）+ 跨轨零 2× 双算 + `所属上级` 1× 归属 + `.xlsx` 核对导出。
 - **v1.3.51（v7.5.37 根 `<svg>` 零 Layout 纯 GPU 合成代理引擎 · 彻底根治 50% 缩放过程中卡顿）**：交互滑行期冻结 `#tree-viewport-g` 仅动画独立提升的根 `<svg id="tree-svg">` 相对矩阵，实测 `CDP LayoutCount Delta === 0`、主线程提速 `8.5×–9.5×`、`overflow: visible` 零白边过扫、静态 `#tree-viewport-box` 测量与 `pointerdown` 零篡改落盘、小地图/列标尺/缩放比 3 处 HUD 零 Layout 改造与 `<70%` 精简过扫。
-- **v1.3.52（v7.5.38 吸收 XMind 官方开源精华 ×「清爽树枝 2.0」极致视觉减负 · 方案 A+B 共存）**：
-  - **清爽树枝 2.0（方案 A 默认 · XMind Snowbrush 无框呼吸排版 + 方案 B 共存 · 极简单行模式）**：去金额药丸框改纯字色紧凑精确数字（`充5000`/`充3200 / 提800`/`提6160`，隐去 `提现0`，绝不缩写成 `万`、完整保留小数）；长备注彻底去大红底框与内嵌子胶囊，改为左侧 `1.7px` 柔细引线 + 浅色行内元数据 + 深酒红正文（`#881337`/`#fda4af`，上限 2 行，节点高度立省 ~33%）；底栏 **`单行`** 按钮 + 侧栏复选框一键切换方案 B 禅意单行模式（全树严格 `23.9px` 等高对齐，长备注收为尾部 `备注` 微标，单击 `0.00px` 直编、悬停 `0.2s` 浮卡阅全文，`localStorage` 持久化）；非红标行标签升级为精致 `6px` 语义圆点 + 彩字（纯红 `红标` 块自动反白高对比微胶囊）；Snowbrush `ClassType` 三级渐细柔弧贝塞尔曲线（`1.65px → 1.2px → 1.05px`）+ 跨子树 `SPACING_MAJOR` 呼吸距；展开态 `(−)` 默认 `opacity: 0` 静默隐藏（悬停/选中显形，HD PNG 省略，折叠 `+N` 通透翠绿微胶囊且 `0.00px` 左端锚定）；顶部 `#level-ruler` 退让为 `24px` 极细通道栏 + `#btn-inspector-expand` 下移退让 + 暖白 `#fafaf9` 纸感微点阵画布（暗色 `#121418`），彻底消除压字与遮挡。
-  - **吸收 `xmindltd` 三项高价值生态能力（0 第三方依赖 / 100% 离线）**：① 零依赖复用 `buildZipStoreBytes` 新增标准 XMind Zen **原生 `.xmind` 导出器**（`content.json` + `metadata.json` + `manifest.json`，完整保留层级树、精确金额、标签、财务+备注 Notes、红标/顶层样式与 `detached` 自由主题，支持 Go 桌面端原生 SaveDialog 与网页直下）；② 右键成员/代理线/空白画布一键复制 **`XMindMark` 缩进大纲**；③ 离线内嵌 SIL OFL-1.1 **`NeverMindNum`** 纯数字/符号 WOFF2 子集（`12 KB` total）强化手机号、日期与金额锐利感。
-  - **零 Layout GPU 缩放稳态加固**：将滑行后玻璃毛玻璃恢复窗口微调为 `48ms` 并消除冗余 `classList.add`，确保跨滚轮齿隙 **LITERAL `CDP LayoutDelta === 0`** 与 `<220ms` 空闲门禁双双 100% 通过。
+- **v1.3.52（v7.5.38 吸收 XMind 官方开源精华 ×「清爽树枝 2.0」极致视觉减负 · 方案 A+B 共存）**：去金额药丸框改纯字色精确数字 + 离线 `NeverMindNum` 12KB 数字字体 + 方案 A 左引线备注 + 方案 B `单行` 开关 + 语义圆点标签 + Snowbrush 三级渐细柔弧 + 静默 `(−)` + 零压字 `24px` 顶标尺 + 零依赖原生 `.xmind` 导出与 `XMindMark` 大纲复制。
+- **v1.3.53（v7.5.39 清爽树枝全字段纯黑清晰排版 × XMind 官方原生功能 F1–F5 全套接入 · 默认全关闭按需开启）**：
+  - **Part A（默认生效 · 方案 1A 全字段纯黑排版）**：地区、日期、姓名（`700 / 12.8px`）、年龄（放大至 `600 / 12.0px`）、手机号与搜索激活态文字全字段统一纯黑 `#000000`（暗色纯白 `#f8fafc`），清晰锐利。
+  - **Part B（严格默认全关闭 `0/5`，按需勾选持久化）**：F1 彩线分团（所有标准与自定义代理线独立分色 + L0 左侧细彩条 + 文字保持纯黑 + `.xmind` `multi-line-colors`）；F2 顶层虚线围栏（相邻顶层自动增加呼吸距防碰撞）& 右侧 XMind 大括号 `BigInt` 精确汇总卡（自适应宽度、0 滤镜、支持 HD PNG & `.xmind` `boundaries`/`summaries`）；F3 跨分支虚弧关联线（静默 `[#teal:关联@TARGET|LABEL]` 零表结构破坏、50ms SSE 全员同步、`Ctrl+Z` 撤销、Go 合并防丢去重 & GAS 排除、`.xmind` `relationships`）；F4 底部顶层画布页签（距底栏 `8px` 洁净悬浮、Toast 自动抬升至 `112px` 不遮挡、一键聚焦/恢复）& 升级多页签 `.xmind` 工作簿（Sheet 1 全盘 + 每位顶层独立页签 + 原生 `markers`）；F5 零依赖双向 `.xmind`（`DecompressionStream('deflate-raw')` + Store）与 `XMindMark` 导入器（单步 `Ctrl+Z` 整批撤回）及 `Alt+1~5/0/C` 快捷键。
+  - **并发与性能加固**：修复 `tryFastPathRemotePatch` 浅拷贝丢失非枚举 `BigInt` 金额字段并在 `buildBranchMemberSpec` 增设 `toCentsBig` 兜底；滑行后毛玻璃恢复微调至 `62ms`（`tau=22ms`）坚守全链路 `CDP LayoutDelta === 0` 与 `<220ms` 空闲门禁。
 
 ---
 
@@ -170,7 +172,8 @@ python3 scripts/build_china_sandbox_map.py && python3 build_frontend.py
 # 3. Google Apps Script V8 23 项引擎测试
 node tests/test_code_gs.mjs
 
-# 4. 全套 Playwright 端到端 & 2x Retina 视觉/清爽树枝2.0+原生XMind/零Layout GPU缩放/120Hz滚轮丝滑/30人并发零互扰/报销餐费严格2词/增值订单偷跟/真实存取差/当天首存对齐/严格当月现金王/像素县级/安全清理回归门禁（24 套）
+# 4. 全套 Playwright 端到端 & 2x Retina 视觉/纯黑排版+XMind原生F1-F5/清爽树枝2.0/零Layout GPU缩放/120Hz滚轮丝滑/30人并发零互扰/报销餐费严格2词/增值订单偷跟/真实存取差/当天首存对齐/严格当月现金王/像素县级/安全清理回归门禁（25 套）
+python3 verify_v7_5_39_black_font_and_xmind_native.py
 python3 verify_v7_5_38_ultra_clean_branch.py
 python3 verify_v7_5_37_zero_layout_gpu_zoom.py
 python3 verify_v7_5_36_silky_30user_and_meal_strict.py
@@ -197,10 +200,10 @@ python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.52" -o /tmp/member-hierarchy-server-v1352 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.53" -o /tmp/member-hierarchy-server-v1353 .)
 
 # 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.52 -m "Release v1.3.52 (v7.5.38)"
+git tag -a v1.3.53 -m "Release v1.3.53 (v7.5.39)"
 git push origin main --follow-tags
 ```
 
@@ -208,8 +211,9 @@ git push origin main --follow-tags
 
 ## 六、已验证用户核心交互偏好与中长期扩展规划
 
+- **清爽树枝全字段纯黑清晰排版（默认生效）× XMind 官方原生功能 F1–F5（严格默认全关闭 · 按需开启）**：清爽树枝第一行地区、日期、姓名（`700 / 12.8px`）、年龄（`600 / 12.0px`）、手机号必须全部采用纯黑 `#000000`（暗色画布纯白 `#f8fafc`），杜绝浅灰模糊感；所有 XMind 高级视觉增强层（F1 彩线分团、F2 顶层虚线围栏与右侧大括号 `BigInt` 精确汇总、F3 跨分支关联线 50ms SSE 全员同步、F4 底部顶层画布页签）在全新启动时必须严格默认关闭（`0/5` 零画面杂物），由用户在左侧控制台按需勾选启用并本地记住偏好；同时默认享有多页签原生 `.xmind` 工作簿导出（含 `markers`/`summaries`/`boundaries`/`relationships`/`multi-line-colors`）、右键双向 `.xmind`/`XMindMark` 导入（支持单步 `Ctrl+Z` 撤回）及 `Alt+1~5/0/C` 高频快捷键。
 - **「清爽树枝 2.0」极净无框呼吸排版（方案 A 默认 + 方案 B 单行共存）× 原生 `.xmind` / `XMindMark` / `NeverMindNum` 生态互通**：彻底去除金额描边药丸盒与无信息量的 `提现0`，仅用紧凑高辨识纯字色精确数字（`充5000` 翠绿 / `提6160` 深酒红 / `提800` 石板灰，绝不缩写成 `万`、保留完整小数）配离线内嵌 `NeverMindNum`（SIL OFL-1.1 12KB）锐利数字子集字体；方案 A（默认）彻底去除长备注大红卡片底框与内嵌子胶囊，改为左侧 `1.7px` 柔细引线 + 浅色行内元数据（`女 · 微信:兰姐 · 垫资`）+ 深酒红正文（`#881337`/`#fda4af`，上限 2 行，节点高度立省 ~33%，原 `m.note` 零篡改）；底栏 **`单行`** 按钮与侧栏复选框一键切换方案 B（全树 `23.9px` 等高单行，长备注收为尾部 `备注` 微标，单击 `0.00px` 原位直编、悬停 `0.2s` 浮卡阅 100% 全文，`localStorage` 持久化）；非红标行快捷标签与 `顶层` 采用 `6px` 语义圆点 + 彩字（纯红 `红标` 块自动反白高对比微胶囊）；Snowbrush 三级渐细柔弧贝塞尔曲线（`1.65→1.2→1.05px`）+ 跨分支呼吸距 + 静默隐藏展开态 `(−)`（悬停/选中浮现，`0.00px` 左端锚定）+ `24px` 零压字顶标尺与暖白 `#fafaf9` / 暗色 `#121418` 纸感底纹；并支持侧栏与右键一键导出标准 `.xmind` 文件（正版 XMind 直接打开，含标签/备注/红标/自由主题）与一键复制 `XMindMark` 缩进大纲发微信群。
-- **120Hz 零 Layout 根 `<svg>` 纯 GPU 滚轮缩放与 30 人同时在线零卡顿零互扰**：树状图交互滑行期冻结内层 `<g id="tree-viewport-g">`，仅动画独立提升的根 `<svg id="tree-svg">` 相对合成矩阵（`CDP LayoutCount Delta === 0`、主线程提速 8.5×–9.5×、零 DirectWrite 中文字形缓存穿透）并配合 `overflow: visible` 零白边过扫、解耦 `48ms` 毛玻璃恢复 / `150ms` 跨滚轮齿隙持有与同帧 `0.015px` 1:1 ClearType 锐化落盘、`0.000px` 对数光标锁死、小地图/列标尺/缩放比 3 处 HUD 零 Layout 改造、`<70%` 自适应精简过扫与零破坏增量差量挂载（放大 `rebuildDelta=0`、深度平移保留屏内节点 DOM 身份）；大清 1820 地图沙盘滚轮按 `deltaY` 成比例微滑对数缩放并在停稳 `32ms` 锐化；30 人并发下 Go 服务端走 `O(1)` 索引与独立 SSE 连接池，前端走 `tryFastPathRemotePatch` 屏外静默 0 重建 + 屏内单 `<g>` 手术刀替换、同事改他人绝不重置已打开右侧抽屉的滚动位置与折叠高级栏、右键菜单与搜索聚焦期间自动暂存远端结构变更并在关闭后无缝合入。
+- **120Hz 零 Layout 根 `<svg>` 纯 GPU 滚轮缩放与 30 人同时在线零卡顿零互扰**：树状图交互滑行期冻结内层 `<g id="tree-viewport-g">`，仅动画独立提升的根 `<svg id="tree-svg">` 相对合成矩阵（`CDP LayoutCount Delta === 0`、主线程提速 8.5×–9.5×、零 DirectWrite 中文字形缓存穿透）并配合 `overflow: visible` 零白边过扫、解耦 `62ms` 毛玻璃恢复（有齿滚轮 `tau=22ms`）/ `150ms` 跨滚轮齿隙持有与同帧 `0.012px` 1:1 ClearType 锐化落盘、`0.000px` 对数光标锁死、小地图/列标尺/缩放比 3 处 HUD 零 Layout 改造、`<70%` 自适应精简过扫与零破坏增量差量挂载（放大 `rebuildDelta=0`、深度平移保留屏内节点 DOM 身份）；大清 1820 地图沙盘滚轮按 `deltaY` 成比例微滑对数缩放并在停稳 `32ms` 锐化；30 人并发下 Go 服务端走 `O(1)` 索引与独立 SSE 连接池，前端走 `tryFastPathRemotePatch` 屏外静默 0 重建 + 屏内单 `<g>` 手术刀替换（含完整非枚举 `BigInt` 金融字段拷贝防丢金额）、同事改他人绝不重置已打开右侧抽屉的滚动位置与折叠高级栏、右键菜单与搜索聚焦期间自动暂存远端结构变更并在关闭后无缝合入。
 
 - **代理雷达底部「周末 / 法定节假日增值订单偷跟排查」（周六/周日/中国法定节假日 · 20:05 & 21:05 锁场 · 粘贴白名单秒算偷跟）**：仅在周六、周日及中国国务院法定节假日自动开启 Stage 5 采集（工作日 0ms 自动跳过，亦支持勾选「今日工作日临时加场强制采集」）；后台跨 TopNav 全菜单动态定位「增值订单」，严格只抓目标日结束时间为 **`20:05:xx`** 与 **`21:05:xx`** 的有效订单；在代理雷达最底部（餐费榜下方）全宽绯红陶瓷双栏工作台中，左侧直接整段粘贴微信/Excel 符合条件可跟单手机号自动提取去重并 0ms 零失焦实时预览，保存后 50ms SSE 全员同步（重抓订单绝不清空已存白名单，更新白名单绝不覆盖已抓订单）；右侧 `BigInt` 整分精准算出未在白名单内的偷跟账号与偷跟金额（通过全量树交叉识别 `phone/account/userId/脱敏号` 绝不冤枉合规用户），支持 `全部 / 20:05 / 21:05` 场次切换、`偷跟明细 / 顶层汇总` 展开、点击直达树枝、一键复制、标准防科学计数 `.xlsx` 导出、核对明细弹窗、工作日自动回显最近周末快照及离线 `.xlsx/.csv` 导入（0 改树）。
 - **代理雷达底部「当天顶层代理伞下报销餐费排行榜」（严格 2 词「聚餐报销」「餐费」× 仅认「金额」列 × 跨轨零 2× 双算 × 所属上级归属 × 一键导出 `.xlsx` · 树状图与搜索 100% 原样不动）**：后台一键同步自动进入 `资金管理 → 资金明细`（独立 `70s` / `120` 页 100% 非阻断，`SchemaVersion=3`），三端同构严格锁定仅识别 **`备注`** 列精确命中 **`聚餐报销`** 与 **`餐费`** 两词（严拒裸 `聚餐` 如 `首次聚餐分享奖励`、严拒松散 `餐+报销`、严拒关键词仅在变动类型列），通过 Tier 0 精准 `^金额$` + `+600` 会计恒等式（$B_{\text{前}} \pm \Delta = B_{\text{后}}$）数学锁死真实「金额」列并永久封杀前后余额列，严禁将任何负额/余额减少/扣费/红冲/退单翻正；跨轨单号键与分钟指纹键交叉去重彻底消除轨道 A∪B 2× 重复统计；以 **`用户名`** 作为申请报销人、**`所属上级`** 作为推荐人（申请人不在树时自动经 `所属上级` 1× 归属最近顶层代理并标注 **`经所属上级归属`**），排行榜仅展示当天有报销顶层代理且严格 `0.00` 守恒（零双算、隐藏下级不漏算），支持原地展开 **`伞下明细`**（展示 `所属上级` 并支持点击直达树枝/定位上级）、核对明细透明诊断弹窗（完整 `YYYY-MM-DD HH:MM`、`用户名`/`所属上级` 列、绿色「账变方程锁定」徽章与 **`一键导出核对 (.xlsx)`**）及离线导入 `.xlsx/.csv`（0 改树）；清爽树枝画布与顶栏搜索框 100% 零侵入。
