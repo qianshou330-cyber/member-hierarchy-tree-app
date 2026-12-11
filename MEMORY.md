@@ -6,13 +6,13 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-11（**v7.5.41 / 桌面端 v1.3.55**）
+- **最后更新**：2026-12-11（**v7.5.42 / 桌面端 v1.3.56**）
 
 ---
 
 ## 一、项目定位与双仓库架构
 
-本系统是一套面向多级代理/会员团队运营的 **XMind 级 120Hz 树状层级可视化、大清 1820 全盛秋海棠像素级县域战略沙盘/军事作战要图、战力诊断与 30 人级 50ms 实时协同系统**，支持三大运行形态：
+本系统是一套面向多级代理/会员团队运营的 **XMind × 腾讯文档风 120Hz 无限层级树状可视化、大清 1820 全盛秋海棠像素级县域战略沙盘/军事作战要图、战力诊断与 30 人级 50ms 实时协同系统**，支持三大运行形态：
 1. **Windows 桌面端单文件 EXE**（Go 1.24 + WebView2 / Edge App 模式，Per-Monitor V2 HiDPI 锐利渲染，启动自动清理历史 `127.0.0.1` Host 缩放残留，内置纯 Go 本地 CDP 五阶段后台自动导出、红标「首存 / 首提」、「本月充值 + 本月实提」、「资金明细 · 当天报销餐费（会计恒等式锁列 + 严格 2 词「聚餐报销」「餐费」+ 零 2× 双算 + 所属上级归属）」与「周末/中国法定节假日 20:05 & 21:05 增值订单偷跟排查」双轨实单抓取引擎、Windows 原生 DPAPI 本机凭据加密存储、自动防残留与一键安全清理下载/缓存引擎与原生 `.xlsx`/`.csv`/`.xmind`/`.png` 伞下/多页签原生思维导图/餐费核对/偷跟/战区明细及 2× 战情与 1v1 PK 海报保存弹窗，内嵌离线大清 1820 全盛秋海棠 37 大疆域（现中国 34 省 + 外蒙古 22 盟 + 唐努乌梁海 + 外东北含库页岛）× 395 盟市 × 3,367 真实县/苏木矢量与 960×788 真山脉地形/96 河湖地图资产及前端 `desktop_exe/assets/desktop_app.html`）；
 2. **云端多人协同 Web Hub 服务端**（同一 Go 二进制 `--serve-web-hub` 模式，提供锁内零写盘 + `O(1)` `recordIdx` 与 `O(depth)` 环检 + 崩溃安全 WAL + 60ms 合并刷盘、50ms SSE 分级优先实时广播含 `radar_analytics` 今日首存/今日首提/今日报销餐费/周末节假日增值订单与白名单/本月充提实单/历史月基线/地图战略战旗与 HOI4 手绘协同作战线 `MapBattlePlans` 快照、池化 level-5 单成员 RFC 1952 Gzip 64 槽缓存 HTML 与 BestSpeed 透明 JSON Gzip、免密编辑/只读分享链接 `/s/<token>`、后台表智能合并（含静默 `[#teal:关联@TARGET|LABEL]`、`[#teal:锁上级]`、`[#teal:锁日期]` 全自动保护去重）、版本归档、桌面端专属在线更新接口 `/api/app/publish-release` 以及 **分享链接 Web UI 零重启热更新接口 `/api/app/publish-web-ui`**）；
 3. **Google Sheets + Apps Script（V8）后端**（`apps_script/Code.gs` + `TreeApp.html` 5 页签联动工作簿与公式保护引擎）。
@@ -30,8 +30,8 @@
 |---|---|
 | `assets/nevermind-num-{500,700}.woff2` & `assets/NEVERMIND_OFL_LICENSE.txt` | 源自 XMind 官方开源 `xmindltd/nevermind`（SIL OFL-1.1）的纯 ASCII 数字/符号 WOFF2 精简子集（共 `12 KB`，`U+0020–007E, ¥ · − …`，`tnum/lnum/kern`），100% 离线内嵌强化手机号、日期与精确金额锐利感，中文沿用系统 ClearType 雅黑 |
 | `scripts/build_china_sandbox_map.py`、`assets/china_sandbox_map.json` & `assets/china_counties_map.json.gz` | 开源大清 1820 全盛秋海棠战略地图离线编译管线与双资产包：基于 Apache ECharts 4.9.0（现中国 34 省 / 367 地级市 / 南海诸岛九段线）+ Natural Earth 1:10m/50m + geoBoundaries + 1800 大清外兴安岭界（外蒙古 22 盟/341 苏木、唐努乌梁海 19 区、外东北 5 区/101 区含海参崴/海兰泡/毕罗比詹/伯力/庙街与库页岛主岛）+ `960×788` Albers 真山脉浮雕 WebP + 96 条江河湖泊 + `lyhmyd1211/GeoMapData_CN`，共编译 **37 大疆域 × 395 盟市 × 3,367 个 `0.1px` 精度县/苏木多边形**（`417 KB` + `298 KB gzip`），内建 100% 覆盖的 `cityCoreCounty` 核心主城区索引、`provinceCapitalCity`、`countyAliasIndex` 与 `provinceAdjacency`，100% 离线 0 外网请求、0 业务数据 |
-| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；**v7.5.41 核心升级（大清 1820 战略沙盘 2.0 · 方案 A 全套 G1–G6 · 默认 120Hz 零杂物）**：① **G1 视觉质感与实时活地图**（EU4/HOI4 1.6px 领土轮廓增强、3 套持久化舆图皮肤 `studio`/`parchment`/`cyber`、大本营与军阀榜当日报销餐费 `犒赏` 徽章 & 周末增值订单异常警示、可选动态补给光流默认关闭守住 0% 空闲 CPU）；② **G2 大清动态封爵 + 12 枚功勋墙 + 37 省一统与蓝海探测**（`computeSandboxEmpireMeta()`、`#sandbox-empire-modal` 暖陶瓷弹窗与蓝海翡翠虚线高亮/直插 `开荒` 旗）；③ **G3 双雄争霸 1v1 PK + `2000×1400` 2× Retina PK 战报海报 PNG**（`#sandbox-pk-panel` 6 轴纯矢量雷达 + 6 项能量对比条 + `exportSandboxPkPosterPng()`）；④ **G4 HOI4 手绘协同作战箭头**（左键拖拽实绘弯曲渐宽进攻箭头 + 战令气泡 + 50ms SSE 全员同步 + 单条点击/右键撤除）；⑤ **G5 What-If 沙盘演习模拟器**（纯内存 `simOverlay` 推演增兵/加粮草或招安散兵、0ms 预览危城解围与排名跃升 `↑N`、退出 100% 还原零改动 `state.records`）；⑥ **G6 《大清编年简讯》演义字幕 + 0KB 纯 Web Audio 离线合成战鼓/玉磬/铜锣/竹简音效（默认静音）+ 地图搜 37 省/395 市/3,367 县（含 `华阴`/`海参崴`/`库伦` 别名）与军阀毫秒飞镜** |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.55"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、`int64` 整分财务引擎、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`、`AdminSyncStatus`、`AdminSyncStorageStats` / `AdminSyncCleanupResult`、`FirstDepositSnapshot`、`FirstWithdrawSnapshot`、`MealReimburseEntry`（含 `ParentPhone` 推荐人） / `MealReimburseDroppedSample` / `MealReimburseSnapshot`（`SchemaVersion=3`）、`ValueOrderEntry` / `ValueOrderSnapshot` / `ValueOrderWhitelistUpdate`、`RegionStrategicFlag`、`RegionBattlePlan`（G4 HOI4 手绘协同作战线）、`MonthlyCashSnapshot`、`RadarAnalyticsStore`（含 `MapBattlePlans`）、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
+| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；**v7.5.42 核心升级（无限层级 `L13+` 根治 × 腾讯文档风 5 大清爽丝滑基因方案 A × 11 项树状图 BUG 全清）**：① 无限层级 `L13`–`L20+` 根治（原叶子变父节点自动展开 + `currentLevel` 自动向上跟进 + 合并桥接祖先展开 + 底栏可点 `最深L16`/`L12·原L15` 一键飞镜直达）；② 腾讯文档 5 基因（默认 1.25px 翠绿圆角直角共干折线 + 一键切回曲线持久化；清爽树枝零点阵纯纸底 `#f5f6f8`/`#111318`；双轴极细纯 GPU 滚动条 `#canvas-scroll-x`/`#canvas-scroll-y` 坚守 `CDP LayoutDelta === 0` + `Space+左键` 拖拽平移且轻点仍折叠；小地图默认收起为底栏 `导航` 按钮停掉后台重绘；去除清爽树枝重型 `backdrop-filter: blur(18px)` 停滚顿挫并 `95ms` GPU 锐化）；③ 清零 11 项树状图深度 BUG（F3 定位对端零报错 & 选点防误拖、30 人快通道搜索索引/自由主题移动/F2 围栏外扩、F5 `省·市` 中点与标准 `待补号_NNN`、1280px 零重叠、多选/聚焦条移至标尺下方 0 裁切、F2 相邻围栏/汇总防撞及 PNG 异常根分隔栏、F3 外侧走廊零压字、浮卡叶子双行精确彩字零截断 & 自由主题告别 `提现0`、65% 低缩放直编 `0.15px` 对齐与零漂移、47% 紧凑标尺/`Alt+C`/`Alt+1~5`） |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.56"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、`int64` 整分财务引擎、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`、`AdminSyncStatus`、`AdminSyncStorageStats` / `AdminSyncCleanupResult`、`FirstDepositSnapshot`、`FirstWithdrawSnapshot`、`MealReimburseEntry`（含 `ParentPhone` 推荐人） / `MealReimburseDroppedSample` / `MealReimburseSnapshot`（`SchemaVersion=3`）、`ValueOrderEntry` / `ValueOrderSnapshot` / `ValueOrderWhitelistUpdate`、`RegionStrategicFlag`、`RegionBattlePlan`（G4 HOI4 手绘协同作战线）、`MonthlyCashSnapshot`、`RadarAnalyticsStore`（含 `MapBattlePlans`）、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
 | `desktop_exe/cdp_client.go` | 纯 Go 标准库本地回环（仅 `127.0.0.1`）RFC 6455 WebSocket + Chrome DevTools Protocol（CDP）客户端（零第三方依赖，`CGO_ENABLED=0` 跨平台可编译） |
 | `desktop_exe/admin_cred_windows.go` / `admin_cred_other.go` | 后台同步本机加密凭据库：Windows 使用原生 DPAPI（`CryptProtectData` / `CryptUnprotectData`）加密存储账号密码至 `admin_sync_cred.dat`（绝不保存/硬编码验证码、绝不明文落盘、绝不上传云端）；非 Windows 使用本机 AES-256-GCM 便于开发与 E2E 测试 |
 | `desktop_exe/admin_proc_windows.go` / `admin_proc_other.go` | 定向孤儿进程清理模块：仅在检测到单实例交接占用 `AdminSyncBrowserProfile` 且无 CDP 端口时，精准清理命令行含该独立 Profile 的残留 `msedge.exe/chrome.exe`（隐藏窗口无黑框闪烁，绝不触碰用户个人日常浏览器或主程序 `WebView2Cache`） |
@@ -47,7 +47,8 @@
 | `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注与静默系统标签过滤 `自由主题@`/`人工留显`/`关联@`/`锁上级`/`锁日期`、四端统一实提列别名、北京时间当天首存自动对齐 `regTime` 及次日防回退、带 `[#teal:锁上级]`/`[#teal:锁日期]` 批量合并权威保护、同构字段级 CAS 安全撤销与 `changedFields` 局部合并） |
 | `tests/test_code_gs.mjs` | GAS V8 24 项全量单元测试（T01–T24） |
 | `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release 并通过仓库加密 Secrets 自动完成三通道同步 |
-| **`verify_v7_5_41_map_gamification.py`** | **100% 合成零隐私全链路 E2E + 4 张 2× Retina 视觉验收（T1–T6）：T1 3 套舆图皮肤/EU4 发光边界/当日餐费微标/0 滤镜 0 Emoji/M18 空闲休眠；T2 动态封爵/12 枚功勋墙/37 省一统与蓝海探测；T3 双雄 1v1 PK 聚光/6 轴雷达/`2000×1400` 2× PK 海报导出；T4 双浏览器 HOI4 手绘作战箭头 50ms SSE/刷新持久化/清空同步；T5 What-If 沙盘演习危城解围 + `state.records` 字节级零变动；T6 编年简讯/0KB 离线音效开关/搜 `华阴` & `海参崴` 毫秒飞镜** |
+| **`verify_v7_5_42_l13_tencent_and_bugs.py`** | **100% 合成零隐私全链路 E2E + 4 张 2× Retina 视觉验收（T1–T8）：T1 无限层级 `L12·原L15` 一键显露飞镜 + 远端新增 `L16` 自动展开原叶子 `L15` 并自动跟进层级 + 双轴滚动条拖拽；T2 腾讯文档 5 大基因（默认圆角折线/曲线切换持久化、零点阵纯纸底、0 重型模糊、小地图默认收起与 `导航` 开关、双轴滚动条、`Space+Drag` 平移/轻点折叠）；T3–T8 覆盖全部 11 项树状图 BUG（`BUG-01`–`BUG-11`，含双浏览器 SSE 快通道、F5 `省·市` 中点、1280px 零重叠、多选/聚焦条零裁切、F2/F3 零碰撞与导出分隔栏、浮卡零截断与自由主题、65% 低缩放 `0.15px` 对齐、47% 标尺与 `Alt+C`）** |
+| `verify_v7_5_41_map_gamification.py` | 100% 合成零隐私全链路 E2E + 4 张 2× Retina 视觉验收（T1–T6）：T1 3 套舆图皮肤/EU4 发光边界/当日餐费微标/0 滤镜 0 Emoji/M18 空闲休眠；T2 动态封爵/12 枚功勋墙/37 省一统与蓝海探测；T3 双雄 1v1 PK 聚光/6 轴雷达/`2000×1400` 2× PK 海报导出；T4 双浏览器 HOI4 手绘作战箭头 50ms SSE/刷新持久化/清空同步；T5 What-If 沙盘演习危城解围 + `state.records` 字节级零变动；T6 编年简讯/0KB 离线音效开关/搜 `华阴` & `海参崴` 毫秒飞镜 |
 | `verify_v7_5_40_manual_parent_and_date_locks.py` | 100% 合成零隐私全链路 E2E + 3 张 2× Retina 视觉验收（D1–D3, P1–P2, V1）：D1 清爽树枝多格式直编改日期（`12-08`/`12.09`/`2026-12-06`/`12月5日`）0ms 生效/搜命中/0 可见胶囊/50ms SSE/`Ctrl+Z`/非法 `02-30` 红拦；D2 今日首存不覆写人工锁日期；D3 抽屉短日期 + 单行翠绿微标 + 一键解锁；P1 抽屉+拖拽自动加 `[#teal:锁上级]`/50ms SSE/`Ctrl+Z`；P2-A/B/C 导入默认保护存量与锁定 + 取消勾选仍三端锁死 + 解锁恢复同步 |
 | `verify_v7_5_39_black_font_and_xmind_native.py` | 100% 合成零隐私全链路 E2E + 4 张 2× Retina 视觉验收（T0–T6）：T0 默认全关闭门禁（5 项 XMind 层全 `False`/`0/5`/`0` 围栏/汇总/关联/页签隐藏/`0` 滤镜）；T1 亮色地区/日期/姓名/年龄（`12.0px`）/手机号全 `#000000` + 暗色全 `#f8fafc`；T2+T3 F1 彩线分团 + F2 顶层围栏 & 右侧大括号 `BigInt` 精确汇总；T4 F3 跨分支关联线 + 双浏览器 50ms SSE 同步 + 静默标签零泄漏 + 局部补丁金额保持；T5 F4 底部顶层页签（距底栏 `8px` 零重叠、一键聚焦/还原）+ 多页签原生 `.xmind` ZIP（`markers`/`summaries`/`boundaries`/`relationships`/`multi-line-colors`）；T6 `.xmind` 往返解析 + `XMindMark` 导入 + 单步 `Ctrl+Z` 撤回 + `Alt+1/Alt+0/Alt+C` |
 | `verify_v7_5_38_ultra_clean_branch.py` | 100% 合成零隐私全链路 E2E + 2× Retina 视觉验收（U1–U6）：清爽树枝 2.0 无框精确金额、`NeverMindNum`、方案 A+B 共存、Snowbrush 渐细柔弧曲线、零压字顶标尺、原生 `.xmind` 导出与 `XMindMark` 大纲复制 |
@@ -77,7 +78,7 @@
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.41 / v1.3.55）
+## 三、版本演进里程碑（v1.0 → v7.5.42 / v1.3.56）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并；分层卡片显示注册日期与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -139,6 +140,10 @@
   - **G4 HOI4 手绘协同作战箭头（30 人 50ms SSE 实时同步）**：左键拖拽实绘弯曲渐宽进攻箭头 + 战令气泡（红/蓝/绿/金 4 色），经 Go 后端 `setmapplan` 持久化 `radar_analytics.json`（`MapBattlePlans`，0 改 Excel 表结构）并 50ms SSE 全员实时同步，支持点击/右键单条撤除、一键清空与 2× 海报合入。
   - **G5 What-If 沙盘演习模拟器（100% 零篡改真实数据）**：纯内存 `simOverlay` 模拟增兵/加粮草或招安省内独立散兵，0ms 预览危城解围、疆域易主与排名跃升（`↑N`），退出即清零还原，`state.records` 字节级零改动。
   - **G6 《大清编年简讯》演义字幕 + 0KB 离线战鼓音效 + 搜地名毫秒飞镜**：回放/PK/演习/下令自动浮现演义简讯并智能避让右侧面板与底栏；纯 Web Audio 0KB 离线战鼓/玉磬/铜锣/竹简合成音效（默认静音）；内置搜索 37 省/395 市/3,367 县（含 `华阴`/`海参崴`/`库伦` 历史别名）与军阀，回车毫秒飞镜雷达锁定。
+- **v1.3.56（v7.5.42 无限层级 `L13+` 根治 × 腾讯文档风 5 大「清爽 × 丝滑」基因方案 A × 11 项树状图深度 BUG 全清）**：
+  - **无限层级 `L13` / `L15` / `L20+` 彻底根治（`BUG-D1/D2/D3`）**：重算保留期检测旧直推 `0` → 新直推 `>0` 原叶子自动加入 `expandedSet`；`state.currentLevel` 随新 `maxDepth` 自动向上跟进；合并新增与桥接断代祖先全自动展开；`summary.rawMaxDepth`/`deepestPhones`/`rawDeepestPhones` 驱动底栏可点 `最深L16` / `L12·原L15` 一键飞镜直达（遇隐藏深层自动显露并定位）。
+  - **腾讯文档思维导图 5 大清爽丝滑基因（坚守 `CDP LayoutDelta === 0`）**：① 默认 1.25px 翠绿圆角直角共干折线（底栏 `#btn-branch-line-style` 与侧栏一键切换「折线 / 曲线」并持久化）；② 清爽树枝零点阵纯纸底（亮 `#f5f6f8` / 暗 `#111318`，卡片/分层保留原工作室点阵）；③ 画布双轴极细纯 GPU 滚动条（`#canvas-scroll-x` / `#canvas-scroll-y` 滑行期零 Layout，支持拖拽滑块/点击轨道）+ `Space + 左键` 拖拽平移（轻点仍折叠且不清空选中）；④ 小地图默认收起为底栏「导航」按钮（`minimapOpen: false` 持久化，停掉后台常驻重绘）；⑤ 清爽树枝顶栏/底栏去除重型 `backdrop-filter: blur(18px)` 停滚顿挫、`95ms` GPU 锐化（1,132 全展 `avgFrame 15.7ms` 反超上版）。
+  - **11 项树状图深度 BUG 全清（`BUG-01`–`BUG-11`）**：修复 F3 定位对端 `ReferenceError`、F3 选点模式防误拖、30 人快通道 `tryFastPathRemotePatch` 同步搜索索引/自由主题坐标/F2 围栏外扩、F5 XMindMark 保留 `省·市` 中点与标准 `待补号_NNN`、1280px–1580px 底栏/小地图/脚标/F4 页签零重叠、`#studio-banner-stack`/`#multi-select-bar` 移至 `#tree-view-wrap` 标尺下方 0 裁切、F2 同代理线相邻围栏/汇总防撞及导出 SVG/PNG 补全 `待归属异常根` 分隔栏、F3 外侧清道走廊零压字、悬停浮卡叶子充/提双行精确彩字零省略号 & 已充自由主题告别 `提现0`、65% 低缩放原位直编 `0.15px` 对齐与零漂移、47% 紧凑标尺（`L0`/`L1`/`L2` 并显）与 `Alt+C` / `Alt+1~5` 修正。
 
 ---
 
@@ -185,7 +190,8 @@ python3 scripts/build_china_sandbox_map.py && python3 build_frontend.py
 # 3. Google Apps Script V8 24 项引擎测试
 node tests/test_code_gs.mjs
 
-# 4. 全套 Playwright 端到端 & 2x Retina 视觉/地图2.0/人工改日期与调线双锁/纯黑排版+XMind原生F1-F5/清爽树枝2.0/零Layout GPU缩放/120Hz滚轮丝滑/30人并发零互扰/报销餐费严格2词/增值订单偷跟/真实存取差/当天首存对齐/严格当月现金王/像素县级/安全清理回归门禁（27 套）
+# 4. 全套 Playwright 端到端 & 2x Retina 视觉/无限层级L13+与腾讯文档风/地图2.0/人工改日期与调线双锁/纯黑排版+XMind原生F1-F5/清爽树枝2.0/零Layout GPU缩放/120Hz滚轮丝滑/30人并发零互扰/报销餐费严格2词/增值订单偷跟/真实存取差/当天首存对齐/严格当月现金王/像素县级/安全清理回归门禁（28 套）
+python3 verify_v7_5_42_l13_tencent_and_bugs.py
 python3 verify_v7_5_41_map_gamification.py
 python3 verify_v7_5_40_manual_parent_and_date_locks.py
 python3 verify_v7_5_39_black_font_and_xmind_native.py
@@ -215,16 +221,18 @@ python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
 # 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.55" -o /tmp/member-hierarchy-server-v1355 .)
+(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.56" -o /tmp/member-hierarchy-server-v1356 .)
 
 # 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.55 -m "Release v1.3.55 (v7.5.41)"
+git tag -a v1.3.56 -m "Release v1.3.56 (v7.5.42)"
 git push origin main --follow-tags
 ```
 
 ---
 
 ## 六、已验证用户核心交互偏好与中长期扩展规划
+
+- **无限层级 `L13` / `L15` / `L20+` 无上限显露 × 腾讯文档风清爽丝滑树状图（方案 A 默认）**：严禁存在任何 `L12` 硬上限或叶子变父节点后漏展开/层数不跟进盲区；底栏常驻可点 **`最深L16` / `L12·原L15`** 一键飞镜直达徽章（若更深层因 `隐>7天/0充` 被隐藏，点击即显露并定位）；清爽树枝默认采用 **腾讯文档风 1.25px 翠绿圆角直角共干折线**（底栏与侧栏支持一键切回「柔和曲线」并持久化）+ **零点阵纯纸底画布**（亮 `#f5f6f8` / 暗 `#111318`，卡片/分层模式保留原工作室点阵）+ **画布双轴极细纯 GPU 滚动条**（底部水平 + 右侧垂直，坚守 `CDP LayoutDelta === 0`）& **`Space + 左键` 拖拽平移**（轻点 Space 仍折叠/展开且松手不清空选中）+ **小地图默认收起为底栏「导航」按钮**（0 遮挡右下视野、停掉后台重绘，点击随时开合持久化）+ 去除清爽树枝顶栏/底栏重型 `backdrop-filter: blur(18px)` 停滚顿挫。
 
 - **大清 1820 战略沙盘 2.0（默认 120Hz 零杂物 · 一键进出 6 大战略互动玩法）**：全景默认保持呼吸感零杂物与 FX 空闲休眠（`fxRafActive=false`），支持一键切换 3 套持久化舆图皮肤（`现代工作室` / `羊皮古舆图` / `暗夜赛博`）与 EU4 势力轮廓增强、大本营实时显示当日报销餐费 `犒赏` 微标与周末偷跟警示；军阀榜自动授爵（`摄政王`/`镇国公`/`辅国公`/`塞外先锋`/`闪击猛将`/`九州总督`/`慷慨大帅`/`铁血统帅`）并可打开暖陶瓷功勋墙查看 12 枚纯矢量成就勋章与 37 省一统/蓝海拓荒雷达；支持 **双雄争霸 1v1 PK**（聚光蓝/红疆域 + 6 轴纯矢量雷达 + 一键导出 `2000×1400` 2× PK 海报 PNG）、**HOI4 手绘协同作战箭头**（左键拖拽画箭头 + 战令 50ms SSE 全员同步，0 改 Excel）、**What-If 沙盘演习模拟器**（危城解围/排名跃升推演，退出 100% 还原零改真实树数据），以及 **《大清编年简讯》演义字幕 + 0KB 离线战鼓音效 + 搜 37 省/395 市/3,367 县（含 `华阴`/`海参崴`/`库伦` 别名）毫秒飞镜**。
 
