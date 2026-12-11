@@ -6,20 +6,20 @@
 
 - **公开记忆浏览链接**：https://github.com/qianshou330-cyber/member-hierarchy-tree-app/blob/main/MEMORY.md
 - **公开记忆 Raw 直链**：https://raw.githubusercontent.com/qianshou330-cyber/member-hierarchy-tree-app/main/MEMORY.md
-- **最后更新**：2026-12-11（**v7.5.44 / 桌面端 v1.3.58**）
+- **最后更新**：2026-12-11（**v7.5.45 / 桌面端 v1.3.59**）
 
 ---
 
 ## 一、项目定位与双仓库架构
 
 本系统是一套面向多级代理/会员团队运营的 **XMind × 腾讯文档风 120Hz 零马赛克双引擎无限层级树状可视化、大清 1820 全盛秋海棠像素级县域战略沙盘/军事作战要图、战力诊断与 30 人级 50ms 实时协同系统**，支持三大运行形态：
-1. **Windows 桌面端单文件 EXE**（Go 1.24 + WebView2 / Edge App 模式，Per-Monitor V2 HiDPI 锐利渲染，启动自动清理历史 `127.0.0.1` Host 缩放残留，内置纯 Go 本地 CDP 五阶段后台自动导出、红标「首存 / 首提」、「本月充值 + 本月实提」、「资金明细 · 当天报销餐费（会计恒等式锁列 + 严格 2 词「聚餐报销」「餐费」+ 零 2× 双算 + 所属上级归属）」与「周末/中国法定节假日 20:05 & 21:05 增值订单偷跟排查」双轨实单抓取引擎、Windows 原生 DPAPI 本机凭据加密存储、自动防残留与一键安全清理下载/缓存引擎与原生 `.xlsx`/`.csv`/`.xmind`/`.png` 伞下/多页签原生思维导图/餐费核对/偷跟/战区明细及 2× 战情与 1v1 PK 海报保存弹窗，内嵌离线大清 1820 全盛秋海棠 37 大疆域（现中国 34 省 + 外蒙古 22 盟 + 唐努乌梁海 + 外东北含库页岛）× 395 盟市 × 3,367 真实县/苏木矢量与 960×788 真山脉地形/96 河湖地图资产及前端 `desktop_exe/assets/desktop_app.html`）；
-2. **云端多人协同 Web Hub 服务端**（同一 Go 二进制 `--serve-web-hub` 模式，提供锁内零写盘 + `O(1)` `recordIdx` 与 `O(depth)` 环检 + 崩溃安全 WAL + 60ms 合并刷盘、50ms SSE 分级优先实时广播含 `radar_analytics` 今日首存/今日首提/今日报销餐费/周末节假日增值订单与白名单/本月充提实单/历史月基线/地图战略战旗与 HOI4 手绘协同作战线 `MapBattlePlans` 快照、池化 level-5 单成员 RFC 1952 Gzip 64 槽缓存 HTML 与 BestSpeed 透明 JSON Gzip、免密编辑/只读分享链接 `/s/<token>` 及 **5 层分享链接 IP 白名单访问控制 + 迪拜(`AE`)/格鲁吉亚(`GE`)/马来西亚(`MY`) 3 源地理库自动加白与防误封一键放行**、后台表智能合并（含静默 `[#teal:关联@TARGET|LABEL]`、`[#teal:锁上级]`、`[#teal:锁日期]` 全自动保护去重）、版本归档、桌面端专属在线更新接口 `/api/app/publish-release` 以及 **分享链接 Web UI 零重启热更新接口 `/api/app/publish-web-ui`**）；
+1. **Windows 桌面端单文件 EXE（壳核分离热更架构）**（Go 1.24 + WebView2 / Edge App 模式，Per-Monitor V2 HiDPI 锐利渲染，启动自动清理历史 `127.0.0.1` Host 缩放残留；**内置 `DesktopHotUI` 零重编 UI 热更引擎 + 4.5s 防白屏自动回滚看门狗与声明式 `sync_rules.json` 热同步，日常前端与规则改动 15 秒推送、0.3 秒原地切换免重装 EXE**；内置纯 Go 本地 CDP 五阶段后台自动导出、红标「首存 / 首提」、「本月充值 + 本月实提」、「资金明细 · 当天报销餐费（会计恒等式锁列 + 严格 2 词「聚餐报销」「餐费」+ 零 2× 双算 + 所属上级归属）」与「周末/中国法定节假日 20:05 & 21:05 增值订单偷跟排查」双轨实单抓取引擎、Windows 原生 DPAPI 本机凭据加密存储、自动防残留与一键安全清理下载/缓存引擎与原生 `.xlsx`/`.csv`/`.xmind`/`.png` 伞下/多页签原生思维导图/餐费核对/偷跟/战区明细及 2× 战情与 1v1 PK 海报保存弹窗，内嵌离线大清 1820 全盛秋海棠 37 大疆域 × 395 盟市 × 3,367 真实县/苏木矢量与 960×788 真山脉地形/96 河湖地图资产及前端 `desktop_exe/assets/desktop_app.html`）；
+2. **云端多人协同 Web Hub 服务端**（同一 Go 二进制 `--serve-web-hub` 模式，提供锁内零写盘 + `O(1)` `recordIdx` 与 `O(depth)` 环检 + 崩溃安全 WAL + 60ms 合并刷盘、50ms SSE 分级优先实时广播含 `radar_analytics` / `ui_updated` / `rules_updated` 快照、池化 level-5 单成员 RFC 1952 Gzip 64 槽缓存 HTML 与 BestSpeed 透明 JSON Gzip、免密编辑/只读分享链接 `/s/<token>` 及 **5 层分享链接 IP 白名单访问控制 + 迪拜(`AE`)/格鲁吉亚(`GE`)/马来西亚(`MY`) 3 源地理库自动加白与防误封一键放行**、后台表智能合并、版本归档、桌面端专属在线更新接口 `/api/app/publish-release`、**分享链接与桌面端共用的零重启热更新接口 `/api/app/publish-web-ui` + `/api/app/web-ui-manifest` + `/api/app/web-ui-bundle`**，以及 **声明式规则热下发接口 `/api/app/sync-rules` + `/api/app/publish-sync-rules`**）；
 3. **Google Sheets + Apps Script（V8）后端**（`apps_script/Code.gs` + `TreeApp.html` 5 页签联动工作簿与公式保护引擎）。
 
 | 仓库 | 可见性 | 职责 |
 |---|---|---|
-| `qianshou330-cyber/member-hierarchy-tree-desktop` | Private（私有主开发仓） | 完整业务源码、内部私有发布 CI（`.github/workflows/build-windows-exe.yml`）、完整端到端 Playwright 验证脚本、私有运维记忆 `MEMORY.md` |
+| `qianshou330-cyber/member-hierarchy-tree-desktop` | Private（私有主开发仓） | 完整业务源码、内部私有三通道发布 CI（`hot-push-ui.yml` + `build-windows-exe.yml`）、完整端到端 Playwright 验证脚本、私有运维记忆 `MEMORY.md` |
 | `qianshou330-cyber/member-hierarchy-tree-app` | Public（公开代码与公开记忆仓） | 公开零数据发行框架与本公开跨会话项目记忆 `MEMORY.md`（供任何智能体随时免密直读，永不失忆） |
 
 ---
@@ -29,26 +29,29 @@
 | 路径 | 职责说明 |
 |---|---|
 | `assets/nevermind-num-{500,700}.woff2` & `assets/NEVERMIND_OFL_LICENSE.txt` | 源自 XMind 官方开源 `xmindltd/nevermind`（SIL OFL-1.1）的纯 ASCII 数字/符号 WOFF2 精简子集（共 `12 KB`，`U+0020–007E, ¥ · − …`，`tnum/lnum/kern`），100% 离线内嵌强化手机号、日期与精确金额锐利感，中文沿用系统 ClearType 雅黑 |
-| `scripts/build_china_sandbox_map.py`、`assets/china_sandbox_map.json` & `assets/china_counties_map.json.gz` | 开源大清 1820 全盛秋海棠战略地图离线编译管线与双资产包：基于 Apache ECharts 4.9.0（现中国 34 省 / 367 地级市 / 南海诸岛九段线）+ Natural Earth 1:10m/50m + geoBoundaries + 1800 大清外兴安岭界（外蒙古 22 盟/341 苏木、唐努乌梁海 19 区、外东北 5 区/101 区含海参崴/海兰泡/毕罗比詹/伯力/庙街与库页岛主岛）+ `960×788` Albers 真山脉浮雕 WebP + 96 条江河湖泊 + `lyhmyd1211/GeoMapData_CN`，共编译 **37 大疆域 × 395 盟市 × 3,367 个 `0.1px` 精度县/苏木多边形**（`417 KB` + `298 KB gzip`），内建 100% 覆盖的 `cityCoreCounty` 核心主城区索引、`provinceCapitalCity`、`countyAliasIndex` 与 `provinceAdjacency`，100% 离线 0 外网请求、0 业务数据 |
-| `build_frontend.py` | 前端统一构建器（CSS + HTML + JS 单源生成）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；v7.5.43 接入零马赛克 HiDPI Canvas 2D 引擎（`< 42%` 零马赛克、`CDP LayoutDelta === 0`、`0.000px` SVG 接力）；**v7.5.44 新增管理员专属「IP 白名单 & 地区自动加白」暖陶瓷控制卡（`#share-ip-whitelist-card`，默认关闭零中断、默认激活迪拜 `AE` / 格鲁吉亚 `GE` / 马来西亚 `MY`、自动展示当前 IP 与归属地、单条/批量添加、已放行列表含中文城市/运营商与「移出并拉黑」、禁自动放行解封区与最近拦截/放行申请区）以及主画布管理员专属 50ms SSE「放行申请」审批横幅 `#share-access-req-banner`（普通访客自动隐藏）** |
-| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.58"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、`int64` 整分财务引擎、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`、`AdminSyncStatus`、`AdminSyncStorageStats` / `AdminSyncCleanupResult`、`FirstDepositSnapshot`、`FirstWithdrawSnapshot`、`MealReimburseEntry`（含 `ParentPhone` 推荐人） / `MealReimburseDroppedSample` / `MealReimburseSnapshot`（`SchemaVersion=3`）、`ValueOrderEntry` / `ValueOrderSnapshot` / `ValueOrderWhitelistUpdate`、`RegionStrategicFlag`、`RegionBattlePlan`（G4 HOI4 手绘协同作战线）、`MonthlyCashSnapshot`、`RadarAnalyticsStore`（含 `MapBattlePlans`）、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
-| `desktop_exe/share_ip_whitelist.go` & `desktop_exe/share_ip_whitelist_test.go` | **v7.5.44 新增**：基于 `net/netip` 的零分配 IP/CIDR/范围/通配/批量解析规则引擎 + 真实 TCP `r.RemoteAddr`（免疫 `X-Forwarded-For` / `X-Real-IP` 伪造）提取器 + 3 源交叉 GeoIP 解析器（`ip-api.com` + `ipwho.is` + `geojs.io`）+ 7 天磁盘缓存 `ip_geo_detail_cache.json` + Singleflight 并发去重 + AE/GE/MY 本土电信运营商互证（严排埃及 `Etisalat Misr`、美国佐治亚州 `US-GA` 与新加坡/文莱）+ 浏览器时区防误封线索 + 离线射线法多边形 HTTPS GPS 围栏 + 最近 15 条拦截/申请环形追踪器及全套 Go `-race` 单元测试 |
+| `scripts/build_china_sandbox_map.py`、`assets/china_sandbox_map.json` & `assets/china_counties_map.json.gz` | 开源大清 1820 全盛秋海棠战略地图离线编译管线与双资产包：基于 Apache ECharts 4.9.0（现中国 34 省 / 367 地级市 / 南海诸岛九段线）+ Natural Earth 1:10m/50m + geoBoundaries + 1800 大清外兴安岭界 + `960×788` Albers 真山脉浮雕 WebP + 96 条江河湖泊 + `lyhmyd1211/GeoMapData_CN`，共编译 **37 大疆域 × 395 盟市 × 3,367 个 `0.1px` 精度县/苏木多边形**（`417 KB` + `298 KB gzip`），100% 离线 0 外网请求、0 业务数据 |
+| `build_frontend.py` | 前端统一构建器（支持 `--zero-data-only` 供 Lane 1 极速直出）：输出 `apps_script/TreeApp.html`、`desktop_exe/assets/desktop_app.html`（默认 `zero_data=True`，严禁在 Git 提交中内嵌真实业务数据！）与本地预览 HTML；v7.5.44 接入管理员专属「IP 白名单 & 地区自动加白」暖陶瓷控制卡与 50ms SSE「放行申请」审批横幅；**v7.5.45 全面打通桌面端 EXE 零重编 UI 热更新与规则热下发交互（首帧 `resetViewportToOrigin()` 后联网前即刻确认 `window.__UI_BOOT_OK__ = true` + `/api/ui-hot/boot-ok` 防离线误触发看门狗、监听 50ms SSE `ui_updated` & `rules_updated` 与连云 900ms 自动同步、顶栏单行 `#web-ui-update-banner` 一键 0.3s 原地生效免重启 EXE、`...` 更多菜单仅热更生效态展示单行「回退内置原版界面」、`#mode-badge` 展示当前热更版本与内置壳悬停提示）** |
+| `desktop_exe/models.go` | 版本常量（当前 `AppVersion = "v1.3.59"`）、北京时间 UTC+8 统一时区工具 `beijingCSTZone` / `beijingNowYmd()` / `beijingNowYm()`、`int64` 整分财务引擎、可选编译期默认配置变量（公开构建全空）、成员结构、`BackupEntry` / `LocalRecoveryCandidate`、`AdminSyncStatus`、`AdminSyncStorageStats` / `AdminSyncCleanupResult`、`FirstDepositSnapshot`、`FirstWithdrawSnapshot`、`MealReimburseEntry` / `MealReimburseDroppedSample` / `MealReimburseSnapshot`（`SchemaVersion=3`）、`ValueOrderEntry` / `ValueOrderSnapshot` / `ValueOrderWhitelistUpdate`、`RegionStrategicFlag`、`RegionBattlePlan`、`MonthlyCashSnapshot`、`RadarAnalyticsStore`、`PendingCloudEdit` 与字段级 CAS 撤销结构 |
+| `desktop_exe/hot_ui.go` & `desktop_exe/hot_ui_test.go` | **v7.5.45 阶段一新增**：桌面端零重编热更引擎 `DesktopHotUI`（管理 `%AppData%/MemberHierarchyTree/ui_cache/` 含原子写盘 `manifest.json` / `desktop_app.html` / `bad_sha.json`）；强制校验 SHA-256 + `isValidZeroDataWebUI` 零数据守卫 + `minShellVersion <= shellVersion` 内核兼容性门禁 + 防降级 + 坏 SHA 黑名单；注入运行时元信息与 **4.5 秒防白屏自动回滚看门狗**（启动异常或超时未见 `__UI_BOOT_OK__` 自动调用 `POST /api/ui-hot/rollback` 拉黑坏 SHA 并重载回退 EXE 内置原版）；内置全套 Stage 1 + Stage 2 `-race` 单元测试 |
+| `desktop_exe/sync_rules.go` & `rules/sync_rules.json` | **v7.5.45 阶段二新增**：声明式后台同步规则引擎 `SyncRulesBundle` 与受控零隐私默认包 `rules/sync_rules.json`（纯 JSON 校验，0 远程代码执行），支持免编译热下发餐费关键词与排除词、增值订单目标场次（默认 `20:05`/`21:05`）、中国法定节假日增补与调休覆盖、以及全部 7 组 RuoYi 顶栏/侧栏菜单文字别名；内置确定性规范 SHA-256（隔离易变时间戳）、`sync_rules_cache.json` 磁盘持久化与云端自动拉取 |
+| `desktop_exe/share_ip_whitelist.go` & `desktop_exe/share_ip_whitelist_test.go` | v7.5.44 新增：基于 `net/netip` 的零分配 IP/CIDR/范围/通配/批量解析规则引擎 + 真实 TCP `r.RemoteAddr`（免疫 `X-Forwarded-For` / `X-Real-IP` 伪造）提取器 + 3 源交叉 GeoIP 解析器（`ip-api.com` + `ipwho.is` + `geojs.io`）+ 7 天磁盘缓存 `ip_geo_detail_cache.json` + Singleflight 并发去重 + AE/GE/MY 本土电信运营商互证（严排埃及 `Etisalat Misr`、美国佐治亚州 `US-GA` 与新加坡/文莱）+ 浏览器时区防误封线索 + 离线射线法多边形 HTTPS GPS 围栏 + 最近 15 条拦截/申请环形追踪器及全套 Go `-race` 单元测试 |
 | `desktop_exe/cdp_client.go` | 纯 Go 标准库本地回环（仅 `127.0.0.1`）RFC 6455 WebSocket + Chrome DevTools Protocol（CDP）客户端（零第三方依赖，`CGO_ENABLED=0` 跨平台可编译） |
-| `desktop_exe/admin_cred_windows.go` / `admin_cred_other.go` | 后台同步本机加密凭据库：Windows 使用原生 DPAPI（`CryptProtectData` / `CryptUnprotectData`）加密存储账号密码至 `admin_sync_cred.dat`（绝不保存/硬编码验证码、绝不明文落盘、绝不上传云端）；非 Windows 使用本机 AES-256-GCM 便于开发与 E2E 测试 |
-| `desktop_exe/admin_proc_windows.go` / `admin_proc_other.go` | 定向孤儿进程清理模块：仅在检测到单实例交接占用 `AdminSyncBrowserProfile` 且无 CDP 端口时，精准清理命令行含该独立 Profile 的残留 `msedge.exe/chrome.exe`（隐藏窗口无黑框闪烁，绝不触碰用户个人日常浏览器或主程序 `WebView2Cache`） |
-| `desktop_exe/admin_sync.go` | 桌面端专属受控 Edge/Chromium（`1440×900`）五阶段后台一键同步与安全硬盘瘦身清理引擎：Stage 1 导出用户表 + Stage 2 今日红标「首存」+ Stage 2B 今日红标「首提」+ Stage 3 本月充提实单 + Stage 4 今日报销餐费（v7.5.36 `SchemaVersion=3` 严格 2 词 `["聚餐报销","餐费"]` + `用户名`/`所属上级` 列识别 + Tier 0 精准 `^金额$` 方程锁定 + 零负翻正 + 跨轨防 2× 双算）+ Stage 5 周末/中国法定节假日增值订单自动采集（工作日 0ms 自动跳过、跨 TopNav 发现「增值订单」锁抓 `20:05`/`21:05`）；退出 4 次退避重试删除 + 孤儿目录清扫 + 白名单清理引擎 |
-| `desktop_exe/dialogs_windows.go` / `dialogs_stub.go` | Windows 原生文件打开/保存对话框（含 `showSaveExportFileDialog` 与 `/api/save-png` 支持伞下/原生 `.xmind` 导图/餐费核对/偷跟/战区明细 `.xlsx`/`.csv`/`.xmind` 及 2× 战情与 PK 海报 `.png` 原生另存为与非 Windows 自动化测试桩） |
-| `desktop_exe/xlsx_io.go` | 5 页签 `master.xlsx` 读写、后台用户表列映射、通用资金订单表解析器 `parseFinanceOrdersFile(raw, kind, targetMonth)`、严格 2 词 + Tier 0 `^金额$` + `+600` 方程锁定 + `所属上级` 资金明细餐费解析器 `parseFundDetailMealFile(raw, targetDate)`（`SchemaVersion=3`），以及增值订单解析器 `parseValueOrderFile(raw, targetDate, dayType)` |
-| `desktop_exe/storage.go` | 配置持久化、备份与水位线、`radar_analytics.json` 读写与整分规范化：内置 2025–2028 中国国务院法定节假日日历与 `isChinaValueOrderEligibleDay`、严格 2 词 `matchStrictMealReimburse` + 跨轨单号/分钟双键交叉防 2× 去重 + 严禁负翻正 + `cleanMealParentKey` 持久化 `ParentPhone`、`normalizeMealReimburseSnapshot`、`normalizeValueOrderSnapshot` / `upsertValueOrderSnapshot` / `upsertValueOrderWhitelist`（60 天保留 + 订单↔白名单双向零覆盖保护）、`normalizeRegionBattlePlan` / `upsertMapBattlePlan`（最多 60 条上限 + `upsert`/`delete`/`clear_all` 深拷贝落盘）与 `resetStaleWebView2HostZoom()` |
-| `desktop_exe/collab_hub.go` | 30 人并发 50ms SSE 实时协同中枢：锁内零写盘零网络 I/O（`< 0.5ms`）、全 8 处变更统一接入 `O(1)` `recordIdx` 与 `O(depth)` `wouldCreateCycleLocked`、WAL + 60ms 合并刷盘、`compactResp` 增量响应、Presence 去重 + 128 槽分级优先 SSE 队列、字段级局部合并（`updatemember` 改 `parent`/`regTime` 与 `deletemember` 上移自动补锁）、防覆盖锁（`protectManualEditsOnBatchMerge` 强制保护 `[#teal:锁上级]`、`[#teal:锁日期]` 与 `[#teal:关联@TARGET|LABEL]` 并去重）、字段级 CAS 安全撤销、`/collab/op` 支持 `syncfirstdeposits` / `syncfirstwithdraws` / `syncmealreimburses` / `syncvalueorders` / `savevalueorderwhitelist` / `syncmonthlycash` / `synccashbaseline` / `setmapflag` / `setmapplan` 通过 SSE `"radar_analytics"` 50ms 全员实时同步、免密分享链接 `/s/<token>`，以及 **v7.5.44 管理员专属 `BroadcastAdminEvent`（严格仅推 `c.shareID == ""` 防访客泄漏）与 `DisconnectUnauthorizedShareClients`（移除/拉黑 IP 后 `<2s` 下发 `event: revoked` 即时踢下线）** |
-| `desktop_exe/web_server.go` | 协同 Web Hub HTTP 路由（严格不暴露桌面端 `/api/admin-sync/*` 与 `/api/save-export-file`）、**5 层分享链接 IP 白名单与 AE/GE/MY 自动加白鉴权（`/s/`、`/`、`/api/share/redeem`、`verifySessionCookieEx`、`resolveRequestAuth`，`CollabHub.mu` 外 Geo 预解析 30 人零阻塞、管理员永久豁免）、暖陶瓷 403「未授权访问」页与 `POST /api/share/whitelist` / `POST /api/share/request-access` / `GET /api/share/check-access` / `POST /api/share/verify-location` 四大接口**、池化 level-5 单成员 RFC 1952 Gzip 64 槽缓存 HTML、`/health`、归档发布 `/api/app/publish-release` 与 Web UI 零重启热更新 `/api/app/publish-web-ui` |
-| `desktop_exe/updater_github.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护、云端同步快路径安心备份并持久化 `LastCloudSyncedUpdateAt` 水位线，以及版本归档 `/api/app/download` |
-| `desktop_exe/main.go` | 桌面端入口、32 长连接常规代理池 + 独立 64 槽无超时无压缩 `collabSSEHTTPClient` 专线服务 `/api/collab/proxy-events`、`/api/collab/proxy-share`（支持 `whitelist` 代理）、双池化 Gzip、云端同步更新静默恢复清理、`/api/save-export-file`（支持 `xlsx`/`csv`/`xmind`）、`/api/doc/mirror-cloud`、`/api/backups/recovery-candidates`、`/api/recovery/dismiss`、`/api/admin-sync/*`、`/api/radar/analytics`（支持 `mapPlan` 本地持久化）、`/api/save-png`、SIGTERM 优雅停机与 Per-Monitor V2 DPI 声明 |
-| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含 `TestMapBattlePlansSyncAndPersistence`、`TestManualParentAndRegDateLocksSurviveBatchMerge`、`TestRelationTagSurvivesBackendBatchMerge`、`.xmind` 原生导出往返测试、v7.5.36 餐费严格 2 词与 30 人并发 `O(1)` 压测、v7.5.34 会计恒等式 6 大场景、v7.5.33 增值订单、Gzip 压测门禁及全量 `-race` 零竞态检测） |
-| `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注与静默系统标签过滤 `自由主题@`/`人工留显`/`关联@`/`锁上级`/`锁日期`、四端统一实提列别名、北京时间当天首存自动对齐 `regTime` 及次日防回退、带 `[#teal:锁上级]`/`[#teal:锁日期]` 批量合并权威保护、同构字段级 CAS 安全撤销与 `changedFields` 局部合并） |
+| `desktop_exe/admin_cred_windows.go` / `admin_cred_other.go` | 后台同步本机加密凭据库：Windows 使用原生 DPAPI 加密存储账号密码至 `admin_sync_cred.dat`（绝不保存/硬编码验证码、绝不明文落盘、绝不上传云端）；非 Windows 使用本机 AES-256-GCM 便于开发与 E2E 测试 |
+| `desktop_exe/admin_proc_windows.go` / `admin_proc_other.go` | 定向孤儿进程清理模块：仅在检测到单实例交接占用 `AdminSyncBrowserProfile` 且无 CDP 端口时精准清理该隔离 Profile 的残留浏览器进程（绝不触碰用户日常浏览器或 `WebView2Cache`） |
+| `desktop_exe/admin_sync.go` | 桌面端专属受控 Edge/Chromium（`1440×900`）五阶段后台一键同步与安全硬盘瘦身清理引擎：支持 `buildAdminSyncHelperJS()` 动态注入 `window.__MHT_SYNC_RULES__`，全部 7 组 RuoYi 菜单寻路别名、Stage 4 餐费严格词典与 Stage 5 增值订单目标场次均已接入热下发声明式规则 |
+| `desktop_exe/dialogs_windows.go` / `dialogs_stub.go` | Windows 原生文件打开/保存对话框（支持 `.xlsx`/`.csv`/`.xmind`/`.png` 原生另存为与非 Windows 自动化测试桩） |
+| `desktop_exe/xlsx_io.go` | 5 页签 `master.xlsx` 读写、后台用户表列映射、资金订单解析、餐费资金明细解析（`SchemaVersion=3`）与接入声明式目标场次的增值订单解析器 `parseValueOrderFile` |
+| `desktop_exe/storage.go` | 配置持久化、备份与水位线、`radar_analytics.json` 读写与整分规范化：餐费匹配 `matchStrictMealReimburse`、中国法定节假日 `isChinaValueOrderEligibleDay` 与增值订单场次判定 `isTargetValueOrderSlot` 均已无缝接入热下发 `GetActiveSyncRules()` |
+| `desktop_exe/collab_hub.go` | 30 人并发 50ms SSE 实时协同中枢：锁内零写盘零网络 I/O（`< 0.5ms`）、WAL + 60ms 合并刷盘、`compactResp`、128 槽分级优先 SSE 队列、字段级局部合并与防覆盖锁、字段级 CAS 安全撤销、管理员专属 `BroadcastAdminEvent` 与 `DisconnectUnauthorizedShareClients` |
+| `desktop_exe/web_server.go` | 协同 Web Hub HTTP 路由（严格不暴露桌面端回环接口）、5 层分享链接 IP 白名单与 AE/GE/MY 自动加白鉴权、池化 level-5 单成员 RFC 1952 Gzip 64 槽缓存 HTML、`/health`（含 `webUiVersion`/`minShellVersion`/`rulesVersion`）、归档发布 `/api/app/publish-release`，以及 **v7.5.45 新增/增强：`POST /api/app/publish-web-ui`（支持 `X-Min-Shell-Version` 与 `X-Release-Notes-B64`）、`GET /api/app/web-ui-manifest`、`GET /api/app/web-ui-bundle`（预压缩 ~550KB Gzip）、`GET /api/app/sync-rules` 与管理员专属 `POST /api/app/publish-sync-rules`（落盘 `data/sync_rules.json` + 广播 50ms SSE `rules_updated`）** |
+| `desktop_exe/updater_github.go` | 专属服务器优先在线更新引擎、三层 Windows 文件锁防护、云端同步快路径安心备份与版本归档 `/api/app/download` |
+| `desktop_exe/main.go` | 桌面端入口、32 长连接常规代理池 + 独立 64 槽无超时无压缩 `collabSSEHTTPClient`、双池化 Gzip、**v7.5.45 挂载 `DesktopHotUI` 与启动加载 `sync_rules_cache.json`、首页 `/` 自动服务校验通过的热更 HTML（注入 4.5s 看门狗）、`/api/state` 暴露 `uiVersion`/`uiHotLoaded`/`uiHotSha`/`uiHotNotes`/`rulesVersion`/`rulesSha`，以及仅桌面回环暴露 `/api/ui-hot/sync`、`/api/ui-hot/boot-ok`、`/api/ui-hot/rollback`、`/api/sync-rules/sync`、`/api/sync-rules/current`** |
+| `desktop_exe/desktop_exe_test.go` | Go 后端单元测试套件（含并发压测、会计恒等式、手绘作战线、双系统锁、`.xmind` 往返、Gzip 门禁与全量 `-race` 零竞态检测） |
+| `apps_script/Code.gs` | Google Sheets V8 后端引擎（15 个公开 API、整分 `round2_`、循环依赖检测、公式零破坏、结构化备注与静默系统标签过滤、四端统一实提列别名、当天首存对齐与双锁保护、同构字段级 CAS 安全撤销） |
 | `tests/test_code_gs.mjs` | GAS V8 24 项全量单元测试（T01–T24） |
-| `.github/workflows/build-windows-exe.yml` | 打 `v*` Tag 自动编译三产物（Win64 EXE、Linux 64 位服务端二进制、零数据 `web_ui_desktop_app.html`）、生成 `SHA256SUMS.txt`、发布 GitHub Release 并通过仓库加密 Secrets 自动完成三通道同步 |
-| **`verify_v7_5_44_share_ip_whitelist.py`** | **100% 合成零隐私 + 真实多源回环 TCP Forwarder（`127.0.0.2–.6`）+ 本地 Mock GeoIP + 4 张 2× Retina 视觉验收（W1–W4）：W1 默认关闭零中断、管理员专属可见与默认 AE/GE/MY 激活；W2 开启后新加坡 VPN 拦截 403、防 XFF 伪造、`/api/share/redeem` 403、一键申请 50ms SSE 推管理员（含疑似马来西亚时区提示）与一键放行自动免刷新进入工作台；W3 美国佐治亚州 `US-GA` 严格 403、迪拜(`AE`)/格鲁吉亚(`GE`)/马来西亚(`MY`) 自动放行入库并标注中文城市与运营商；W4 移出并拉黑实时 `<2s` SSE 踢下线、防反弹持续 403 与管理员永久豁免** |
+| `.github/workflows/hot-push-ui.yml` & `.github/workflows/build-windows-exe.yml` | **v7.5.45 三通道 CI 发布体系**：Lane 1 `hot-push-ui.yml`（`ui-v*` / `rules-v*` / 手动触发，~15–25s 0 Go 编译 0 服务端重启直推前端热更或声明式规则）；Lane 2 `build-windows-exe.yml`（`srv-v*` / `deploy_mode=server_only`，~50s 仅升服务端 + 热更 UI 跳过 EXE）；Lane 3 `build-windows-exe.yml`（`v*` 全量三产物构建 + GitHub Release + 加密自动三通道同步） |
+| **`verify_v7_5_45_hot_ui_and_sync_rules.py`** | **v7.5.45 新增：100% 合成零隐私 + 真双进程 Cloud WebHub & Desktop EXE + 3 张 2× Retina 视觉验收（H1–H4）：H1 验证 50ms SSE `ui_updated` → 单行轻提示 → 0.3s 原地切换 `v1.3.60` 且同一 EXE 进程 PID 零重启 + 更多菜单自动显露「回退内置原版界面」；H2 验证 `minShellVersion=v2.0.0` 内核门禁精准拒装；H3 验证损坏包 `v1.3.62` 触发 4.5s 看门狗自动回退内置 `v1.3.59` 并拉黑坏 SHA；H4 验证 `sync_rules.json` `r20261211.9` 经 50ms SSE 零编译热同步至桌面端并落盘 `sync_rules_cache.json`** |
+| `verify_v7_5_44_share_ip_whitelist.py` | 100% 合成零隐私 + 真实多源回环 TCP Forwarder（`127.0.0.2–.6`）+ 本地 Mock GeoIP + 4 张 2× Retina 视觉验收（W1–W4）：IP 白名单默认关闭零中断、开启拦截 403/防 XFF 伪造、一键申请 50ms SSE 推管理员并免刷新自动进入、AE/GE/MY 自动加白（严排 US-GA）及移出拉黑 `<2s` SSE 踢下线 |
 | `verify_v7_5_43_zero_mosaic_canvas_zoom.py` | 100% 合成零隐私 E2E + CDP + RGB 像素审计 + 4 张 2× Retina 视觉验收（Z-M1–Z-M4）：Z-M1 校验 `8%/15%/25%/35%` 均 `lod=canvas`、0 灰块/摘要 DOM、0 动态 SVG 节点、均值 `2.97–8.0ms`、`15%` RGB 审计实测纯红告警像素 + 翠绿折线像素 + 墨黑微缩字像素；Z-M2 校验 `10%→116%` 连续 `Ctrl+滚轮` `CDP LayoutDelta === 0`、`+6` 次 `1.45×` 渐进高清重绘与 `0.000px` SVG 接力；Z-M3 校验 `18%` 全景悬停速览/单击/右键/实点 `+N` 展开/搜索/双击飞镜直编全部 0 报错 |
 | `verify_v7_5_42_l13_tencent_and_bugs.py` | 100% 合成零隐私全链路 E2E + 4 张 2× Retina 视觉验收（T1–T8）：T1 无限层级 `L12·原L15` 一键显露飞镜 + 远端新增 `L16` 自动展开原叶子 `L15` 并自动跟进层级 + 双轴滚动条拖拽；T2 腾讯文档 5 大基因；T3–T8 覆盖全部 11 项树状图 BUG（`BUG-01`–`BUG-11`） |
 | `verify_v7_5_41_map_gamification.py` | 100% 合成零隐私全链路 E2E + 4 张 2× Retina 视觉验收（T1–T6）：T1 3 套舆图皮肤/EU4 发光边界/当日餐费微标/0 滤镜 0 Emoji/M18 空闲休眠；T2 动态封爵/12 枚功勋墙/37 省一统与蓝海探测；T3 双雄 1v1 PK 聚光/6 轴雷达/`2000×1400` 2× PK 海报导出；T4 双浏览器 HOI4 手绘作战箭头 50ms SSE/刷新持久化/清空同步；T5 What-If 沙盘演习危城解围 + `state.records` 字节级零变动；T6 编年简讯/0KB 离线音效开关/搜 `华阴` & `海参崴` 毫秒飞镜 |
@@ -81,7 +84,7 @@
 
 ---
 
-## 三、版本演进里程碑（v1.0 → v7.5.44 / v1.3.58）
+## 三、版本演进里程碑（v1.0 → v7.5.45 / v1.3.59）
 
 - **v1.2.1 – v1.2.5**：3 级智能缩放 LOD（<8% 全景鸟瞰 / 8–28% 摘要卡 / >28% 精细态）；双重启零数据丢失自更新；Web Hub + 50ms SSE 多人实时协同；智能后台表导入与 `📌` 防 VPN 锁地区保护；Windows Per-Monitor V2 HiDPI 渲染 + 免密协作/只读双分享链接。
 - **v1.3.0 – v1.3.6（Spatial Studio & 高对比交互）**：Obsidian 暗黑点阵与陶瓷质感卡片；三档响应式顶栏防重叠；Web/桌面后台表上传安全合并；分层卡片显示注册日期与姓名徽章；全卡片暖橙搜索聚光灯；高对比电光蓝选中/整支子树/标签过滤高亮；左键多选 + 右键批量改备注/标签/地区。
@@ -155,6 +158,10 @@
   - **5 层全链路 IP 白名单访问控制（默认关闭零中断 + 管理员永久豁免）**：新增 `desktop_exe/share_ip_whitelist.go` 基于 `net/netip` 实现单 IP / CIDR 网段 / IP 范围 / 通配符 / 批量粘贴零分配规则引擎，严格读取真实 TCP `r.RemoteAddr`（免疫 `X-Forwarded-For` / `X-Real-IP` 伪造），覆盖 `/s/<token>`、`/`、`/api/share/redeem`、`verifySessionCookieEx`、`resolveRequestAuth`（`/api/*`、`/collab/events`、`/collab/op`）全 5 层；非白名单一律返回暖陶瓷 **HTTP 403「未授权访问」**，管理员 `role == "admin"` 永久豁免绝不自锁；`/collab/events` 与 `/collab/op` 在 `CollabHub.mu` 外执行 Geo 预解析，30 人并发 0 阻塞；移除自动加白 IP 自动写入 `DeniedEntries` 防重刷反弹并通过 `DisconnectUnauthorizedShareClients` 在 `<2s` 内 SSE 踢下线。
   - **迪拜（`AE`）/ 格鲁吉亚（`GE`）/ 马来西亚（`MY`）默认自动打开并持久化加白**：默认开启地区自动加白并预选 `AE`（默认阿联酋全境防运营商漂移，可选仅限迪拜市）、`GE`（严格 ISO `GE`，严排美国佐治亚州 `US-GA`）、`MY`（严格 ISO `MY`，严排新加坡/文莱）且支持扩展国家码；授权地区同事首次点击有效分享链接即直接打开并持久化入 `share_links.json`（`source: "auto_geo"` + 自动标注中文城市与运营商）。
   - **3 级自动读取地址位置防误封闭环**：① Tier 1（HTTP/HTTPS）：3 源 GeoIP 交叉核验（`ip-api.com` + `ipwho.is` + `geojs.io`）+ 7 天磁盘缓存 `ip_geo_detail_cache.json` + Singleflight 去重 + 本土运营商互证（Etisalat/du、MagtiCom/Silknet、Telekom Malaysia/Maxis/CelcomDigi/TIME/U Mobile，严排埃及 `Etisalat Misr`）；② Tier 2（HTTP/HTTPS 专治开 VPN 误封）：403 页展示真实 IP + 一键复制 + 自动识别中文位置/运营商 + 浏览器时区 + 「向管理员申请放行」→ 经 `BroadcastAdminEvent` 严格仅推管理员 50ms SSE 暖琥珀审批条 → 管理员点击「一键放行」→ 被拦截页每 2.5s 自动轮询免刷新直接进入实时工作台；③ Tier 3（HTTPS 可选）：浏览器物理 GPS + 服务端离线射线法多边形围栏（`POST /api/share/verify-location`），纯 HTTP 自动优雅隐藏。
+- **v1.3.59（v7.5.45 桌面端壳核分离零重编 UI 热更新 × 4.5s 防白屏自动回滚 × 声明式后台同步规则热下发 × CI 三通道极速发布）**：
+  - **阶段一 · 桌面端 EXE 壳核分离零重编热更与四重防变砖安全护盾**：新增 `desktop_exe/hot_ui.go`（`DesktopHotUI` 管理 `%AppData%/MemberHierarchyTree/ui_cache/` 原子落盘 `manifest.json`/`desktop_app.html`/`bad_sha.json`）与服务端 `GET /api/app/web-ui-manifest`、`GET /api/app/web-ui-bundle`（预压缩单成员 ~550KB Gzip），扩展 `POST /api/app/publish-web-ui` 支持 `X-Min-Shell-Version` 与 `X-Release-Notes-B64`；连云后及收到 50ms SSE `ui_updated` 时后台静默拉包并强制校验 SHA-256 + `isValidZeroDataWebUI` 零数据校验 + `minShellVersion <= shellVersion` 内核门禁 + 防降级 + 坏 SHA 黑名单；顶栏单行 `#web-ui-update-banner` 一键 **0.3 秒原地无感切换新版**（同一 EXE PID 零重启、免下载十几 MB、0 Windows 文件锁）；注入 4.5 秒防白屏启动看门狗（`window.__UI_BOOT_OK__` 在 `resetViewportToOrigin()` 后、联网前即刻确认避免离线误回滚，异常自动 `POST /api/ui-hot/rollback` 拉黑坏 SHA 并回退 EXE 内置原版），`...` 菜单仅热更态展示单行「回退内置原版界面」。
+  - **阶段二 · 声明式后台同步规则 `sync_rules.json` 热下发（0 远程代码执行）**：新增 `desktop_exe/sync_rules.go` 与受控默认包 `rules/sync_rules.json`，纯数据 JSON 热分发餐费关键词与排除词、增值订单目标场次（`20:05`/`21:05`）、中国法定节假日增补与调休覆盖及 7 组 RuoYi 顶栏/侧栏菜单文字别名；服务端提供 `GET /api/app/sync-rules` 与管理员专属 `POST /api/app/publish-sync-rules`（落盘 `data/sync_rules.json` + 广播 50ms SSE `rules_updated`），桌面端自动拉取校验确定性规范 SHA-256 并持久化 `sync_rules_cache.json`，全链路接入 `storage.go`、`xlsx_io.go` 与 `admin_sync.go`（CDP 注入 `window.__MHT_SYNC_RULES__`）。
+  - **GitHub Actions 三通道极速发布**：新增 Lane 1 `.github/workflows/hot-push-ui.yml`（`ui-v*` / `rules-v*` / 手动触发，~15–25s 0 Go 编译 0 服务端重启），升级 `.github/workflows/build-windows-exe.yml` 支持 Lane 2（`srv-v*` / `deploy_mode=server_only` ~50s 跳过 EXE）与 Lane 3（`v*` 全量），今后 >85% 日常改动免重编免重装。
 
 ---
 
@@ -163,6 +170,7 @@
 1. **零隐私与零凭证提交红线**：
    - `desktop_exe/assets/desktop_app.html` 在 Git 提交中必须保持 **零数据态**（`python3 build_frontend.py` 默认 `zero_data=True`，即 `window.__INITIAL_COMPACT__ = [];`）；仅在私有 Win64 CI 发布流程中显式传 `zero_data_desktop=False`；通过 `/api/app/publish-web-ui` 发布的 Web UI 同样强制校验 `window.__INITIAL_COMPACT__ = [];`。
    - 公开仓库 `member-hierarchy-tree-app` 及其 `MEMORY.md` 严禁出现任何客户真实数据、私服/后台 IP 或端口、Sheet ID、房间密钥或 Token；后台同步默认网址仅通过私有 CI 加密 Secrets 注入或用户本机 `config.json` 配置，账号密码仅用 Windows DPAPI 加密存本机，绝不落盘明文、绝不回传前端、绝不上传云端。
+   - **桌面端热更 UI 与声明式规则安全红线**：桌面端热更 HTML 必须强制校验 SHA-256、`isValidZeroDataWebUI`（必须含 `window.__INITIAL_COMPACT__ = [];` 且 0 外链 `<script>`）、`minShellVersion <= shellVersion`、防降级及 `bad_sha.json` 黑名单；前端确认 `window.__UI_BOOT_OK__ = true` 必须在 `resetViewportToOrigin()` 后且**联网之前**执行（防止离线/慢网误触发 4.5s 防白屏看门狗回滚）；`/api/ui-hot/*` 与 `/api/sync-rules/*` 严禁暴露在 `web_server.go`，`POST /api/app/publish-sync-rules` 严格仅限管理员密钥且只接受纯声明式 JSON 数据（严禁下发可执行脚本、正则表达式执行代码或绕过验证码规则），`computeSyncRulesCanonicalSHA` 必须剥离易变 `UpdatedAt` 保证跨端确定性一致。
    - **分享链接 IP 白名单与反欺骗安全红线**：IP 白名单鉴权必须严格提取真实 TCP `r.RemoteAddr`（经 `netip.ParseAddr().Unmap()`），绝不可信任 `X-Forwarded-For` / `X-Real-IP`；管理员 `role == "admin"` 必须永久豁免防锁死；`BroadcastAdminEvent` 与 `buildShareInfoResponse` 返回的白名单规则/访客 IP/放行申请信息必须严格隔离仅限 `role == "admin"`（普通分享访客 0 泄漏）；`/collab/events` 与 `/collab/op` 的 GeoIP 网络预解析必须在 `CollabHub.mu` 外执行严守锁序（`CollabHub.mu` → `WebHubServer.shareMu`）；地区自动加白必须严格比对 ISO 国家码并排除美国佐治亚州 `US-GA`、新加坡 `SG`、文莱 `BN` 及埃及 `Etisalat Misr`；升级后主开关默认关闭（`Enabled: false`）零中断。
    - 验证码合规红线：后台登录页若存在验证码/动态口令，严禁自动填码、识别或绕过验证码；仅自动填充已保存账密并将焦点移至验证码框由用户人工完成。
    - 孤儿进程清理与缓存清理安全红线：`terminateOrphanAdminSyncBrowsers` 必须严格校验目标进程命令行包含完整隔离路径 `AdminSyncBrowserProfile`，绝不可终止用户的个人 Edge/Chrome 浏览器或主程序 `WebView2Cache`；`/api/admin-sync/storage-stats` 与 `/api/admin-sync/cleanup-cache` 严禁暴露在 `web_server.go`，路径清理必须做严格父目录边界校验与硬编码缓存白名单（只删 `mht_admin_dl_*` 非活跃临时目录与白名单浏览器缓存，绝不触碰 `admin_sync_cred.dat`、`Cookies`/`Local Storage`、`backups/` 安全备份或 `WebView2Cache`），且同步运行中（`m.active == true`）必须拒绝清理。
@@ -194,16 +202,17 @@
 ## 五、常用构建、测试与发版命令
 
 ```bash
-# 1. 编译离线大清 1820 全盛秋海棠 37 大疆域 × 3,367 县地图双资产并重建前端三件套（desktop_app.html 保持 zero_data=True）
+# 1. 编译离线大清 1820 全盛秋海棠 37 大疆域 × 3,367 县地图双资产并重建前端三件套（desktop_app.html 保持 zero_data=True；纯 UI 热推可用 --zero-data-only）
 python3 scripts/build_china_sandbox_map.py && python3 build_frontend.py
 
-# 2. Go 桌面端与协同服务端单元测试（含 Win64 交叉编译、手绘作战线同步与持久化、人工锁上级/锁日期合并防覆写、实表时间列/实提解析、完整v2快照防覆盖、静默标记持久化、清理安全测试、Gzip 压测门禁与全量 -race 竞态检测）
+# 2. Go 桌面端与协同服务端单元测试（含 Win64 交叉编译、热更 UI 与声明式规则、IP 白名单、手绘作战线、双系统锁、会计恒等式、清理安全、Gzip 压测门禁与全量 -race 竞态检测）
 (cd desktop_exe && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o /dev/null . && go test -count=1 ./... && go test -race -count=1 ./...)
 
 # 3. Google Apps Script V8 24 项引擎测试
 node tests/test_code_gs.mjs
 
-# 4. 全套 Playwright 端到端 & 2x Retina 视觉/分享链接IP白名单与迪拜格鲁吉亚马来西亚自动加白/零马赛克HiDPI Canvas缩放/无限层级L13+与腾讯文档风/地图2.0/人工改日期与调线双锁/纯黑排版+XMind原生F1-F5/清爽树枝2.0/零Layout GPU缩放/120Hz滚轮丝滑/30人并发零互扰/报销餐费严格2词/增值订单偷跟/真实存取差/当天首存对齐/严格当月现金王/像素县级/安全清理回归门禁（30 套）
+# 4. 全套 Playwright 端到端 & 2x Retina 视觉/零重编热更UI与声明式规则/IP白名单/零马赛克Canvas/无限层级L13+/地图2.0/人工双锁/XMind F1-F5/清爽树枝2.0/零Layout GPU/30人并发/餐费严格2词/增值订单/真实存取差/当天首存/当月现金王/像素县级/安全清理回归门禁（31 套）
+python3 verify_v7_5_45_hot_ui_and_sync_rules.py
 python3 verify_v7_5_44_share_ip_whitelist.py
 python3 verify_v7_5_43_zero_mosaic_canvas_zoom.py
 python3 verify_v7_5_42_l13_tencent_and_bugs.py
@@ -235,17 +244,22 @@ python3 verify_v6_2_share_link_and_hidpi.py
 python3 verify_v3_collab_and_ux.py
 python3 verify_v7_4_9_cloud_autosave_e2e.py
 
-# 5. 可选交叉编译 Linux 服务端二进制
-(cd desktop_exe && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.AppVersion=v1.3.58" -o /tmp/member-hierarchy-server-v1358 .)
-
-# 6. 私有主仓打 Tag 触发 GitHub Actions 三产物构建与自动三通道同步
-git tag -a v1.3.58 -m "Release v1.3.58 (v7.5.44)"
-git push origin main --follow-tags
+# 5. 三通道极速发布（按改动类型选最小通道，告别「改一行就全量重编重装 EXE」）
+# Lane 1A（~15-25s，0 Go编译 / 0 服务端重启 / 0 EXE弹窗）：纯前端 UI/CSS/JS 热更新
+git tag ui-v1.3.60 && git push origin ui-v1.3.60
+# Lane 1B（~15s，0 Go编译 / 0 服务端重启）：声明式后台同步规则 rules/sync_rules.json 热下发
+git tag rules-v2026.12.12 && git push origin rules-v2026.12.12
+# Lane 2（~50s，跳过 EXE 编译）：仅服务端 Go 逻辑热升 + 同步前端 UI
+git tag srv-v1.3.60 && git push origin srv-v1.3.60
+# Lane 3（完整 3 通道：Win64 EXE + Linux 服务端 + 热更 UI）：仅底层 Windows 原生壳改动
+git tag -a v1.3.59 -m "Release v1.3.59 (v7.5.45)" && git push origin main --follow-tags
 ```
 
 ---
 
 ## 六、已验证用户核心交互偏好与中长期扩展规划
+
+- **桌面端壳核分离零重编热更新 × 声明式规则热下发 × CI 三通道极速发布（默认优先免重编免重启）**：装完 `v1.3.59` 底座壳后，所有纯界面/排版/配色/搜索/地图/雷达/快捷键更新走 **Lane 1 (`ui-v*`)** 15–25 秒推送，桌面端 EXE 与分享链接经 50ms SSE 静默拉取校验，点击顶栏单行提示 **0.3 秒免重启原地切换新版**（0 文件锁、4.5 秒防白屏看门狗自动回退保底、更多菜单热更态提供单行「回退内置原版界面」）；所有餐费关键词/排除词、增值订单场次、中国法定节假日增补/调休、7 组 RuoYi 菜单文字别名调整直接改 `rules/sync_rules.json` 走 **Lane 1 (`rules-v*`)** 15 秒推送静默生效；仅服务端改动走 **Lane 2 (`srv-v*`)** 50 秒不打扰桌面端重装；仅底层 Windows 原生壳改动才走 **Lane 3 (`v*`)** 重编 EXE。
 
 - **分享链接 IP 白名单 × 迪拜 / 格鲁吉亚 / 马来西亚自动加白 × 3 级自动读取位置防误封**：支持管理员在「分享链接」弹窗内一键启用 IP 白名单（升级默认关闭零中断，管理员永久豁免防锁死）；开启后仅白名单 IP 持有效分享链接可访问，非白名单一律提示 **HTTP 403「未授权访问」**；迪拜/阿联酋（`AE`）、格鲁吉亚（`GE`，严排美国佐治亚州 `US-GA`）、马来西亚（`MY`，严排新加坡/文莱）网络访问自动打开并持久化加入白名单；为彻底防止误封，内置 3 源地理库交叉核验 + 本土运营商互证 + 列表/403 页自动显示中文归属地址与运营商 + 403 页展示浏览器时区并提供「向管理员申请放行」50ms SSE 专属审批条（管理员点「一键放行」后被拦截同事页免刷新自动进入），并预留 HTTPS 离线多边形物理 GPS 围栏可选增强；移除自动加白 IP 自动防反弹并 `<2s` 实时踢下线。
 
